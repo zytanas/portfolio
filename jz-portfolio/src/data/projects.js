@@ -292,6 +292,20 @@ export const projects = [
       },
     ],
   },
+    {
+    slug: 'marlboro',
+    title: 'Marlboro.ph — Sustainability Page',
+    description:
+      'Campaign page for Marlboro.ph pairing store-code entry with an environmental pledge. Designed mobile-first in Figma, with every module mapped across its states — the layout became the template for the brand’s 2027 promo pages.',
+    imageAlt:
+      'Three mobile screens from the Marlboro.ph sustainability page: pledge confirmation, impact stats, and store-code entry',
+    /* `imageFocus`: overrides the thumbnail's default top-centre crop. The shot
+       is three phones side by side rather than a full-page screenshot, so the
+       crop is centred to keep the middle phone in frame. See ProjectThumb. */
+    imageFocus: 'center',
+    tech: ['Consumer','Rewards', 'Campaign', 'Figma'],
+    links: [{ label: '↗', href: 'https://marlboro.ph/' }],
+  },
   {
     slug: 'my-shopping-box',
     title: 'My Shopping Box',
@@ -325,6 +339,7 @@ export const projects = [
     tech: ['Portfolio', 'TSX', 'Tailwind'],
     links: [{ label: '↗', href: 'https://lemonadezzz.vercel.app/' }],
   },
+
 ]
 
 export default projects

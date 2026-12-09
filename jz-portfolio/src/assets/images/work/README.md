@@ -23,6 +23,7 @@ Current slugs:
 | `my-shopping-box` | My Shopping Box |
 | `prestige-paper-products` | Prestige Paper Products |
 | `adrians-portfolio` | Adrian's Portfolio |
+| `marlboro` | Marlboro.ph — Sustainability Page |
 
 ## Sizing
 
@@ -34,7 +35,9 @@ roughly 350 CSS px — so 1440 covers retina with room to spare.
 `npm run optimize-images` after adding files.
 
 Images are cropped from the top (`object-position: top center`), which suits a
-full-page screenshot — the masthead and hero stay in frame.
+full-page screenshot — the masthead and hero stay in frame. A shot composed
+around its middle (e.g. a row of phones) can set `imageFocus: 'center'` on its
+project entry to override that.
 
 ## Alt text
 

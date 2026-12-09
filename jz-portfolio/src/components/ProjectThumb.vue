@@ -19,6 +19,7 @@
       :alt="alt"
       loading="lazy"
       decoding="async"
+      :style="project.imageFocus ? { objectPosition: project.imageFocus } : null"
       :width="WIDTHS[variant]"
       :height="Math.round((WIDTHS[variant] * 10) / 16)"
     />
