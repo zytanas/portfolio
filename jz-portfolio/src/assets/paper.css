@@ -240,7 +240,8 @@ html.is-book .page {
 
 /* Headings that receive focus after a turn are not controls, so they do not
    wear the focus ring. */
-[data-page-heading]:focus {
+[data-page-heading]:focus,
+.sheet:focus {
   outline: none;
 }
 
@@ -273,10 +274,18 @@ html.is-book .page {
    sheets a strip of the desk shows while a page is turning; at rest the
    sheet fills the screen. */
 html.is-swipe {
-  /* what sits above the sheets: the section bar (and, from round 5's
-     navigation step, the page dots) */
-  --swipe-top: var(--bar-h);
+  /* what sits above the sheets: the section bar and, under it, the strip
+     of page dots (SectionBar) */
+  --dots-h: 28px;
+  --swipe-top: calc(var(--bar-h) + var(--dots-h));
   --sheet-gap: 8px;
+}
+/* a phone on its side: a slimmer bar with the dots inside it */
+@media (max-height: 500px) and (pointer: coarse) {
+  html.is-swipe {
+    --bar-h: 52px;
+    --swipe-top: var(--bar-h);
+  }
 }
 html.is-swipe body {
   overflow: hidden;
@@ -462,6 +471,48 @@ html.is-swipe .drop::first-letter {
   }
   100% {
     opacity: 0;
+  }
+}
+
+/* ---------- swipe mode: the first-visit hint ---------- */
+.swipe-hint {
+  display: none;
+}
+html.is-swipe .swipe-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: fixed;
+  right: var(--margin-x);
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  pointer-events: none;
+  padding: 10px 14px 11px;
+  background: var(--panel);
+  color: var(--on-panel);
+  font: italic 16px/1.2 var(--font-serif);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  transition: opacity 0.45s var(--ease);
+}
+html.is-swipe .swipe-hint.gone {
+  opacity: 0;
+}
+.swipe-hint span {
+  font: 700 18px/1 var(--font-display);
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .swipe-hint span {
+    animation: hint-nudge 1.4s var(--ease) infinite;
+  }
+}
+@keyframes hint-nudge {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateX(5px);
   }
 }
 

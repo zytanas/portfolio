@@ -59,7 +59,9 @@ export function useSwipeBook(bookRef, { onChange, isLocked } = {}) {
 
   function focusHeading(k = current.value) {
     const s = sheets[k]
-    const h = s?.querySelector('[data-page-heading]') || s?.querySelector('h1, h2, h3')
+    // A sheet that continues a page may have no heading; then the sheet
+    // itself, which is named ("Recommendations, 3 of 3").
+    const h = s?.querySelector('[data-page-heading]') || s?.querySelector('h1, h2, h3') || s
     if (!h) return
     if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1')
     h.focus({ preventScroll: true })

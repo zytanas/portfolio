@@ -27,6 +27,14 @@
       <slot :swipe="swipe" />
     </main>
 
+    <!-- The phone edition, first visit of a session only: a quiet word that
+         the pages turn sideways. It leaves on the first turn or after four
+         seconds. With reduced motion it is the same words, without the fade
+         or the nudging arrow. -->
+    <p v-if="hint" class="swipe-hint" :class="{ gone: hintGone }" aria-hidden="true">
+      Swipe to turn the page <span>→</span>
+    </p>
+
     <!-- "Page 3 of 14, What I Build" after every turn. -->
     <p class="sr-only" aria-live="polite">{{ announcement }}</p>
   </div>
@@ -121,6 +129,7 @@ const { current } = book
 function onSheet(k, { source }) {
   const s = sheetList.value[k]
   if (!s) return
+  if (source !== 'start') dismissHint()
   if (source !== 'start') {
     const part = s.parts > 1 ? `, part ${s.part + 1} of ${s.parts}` : ''
     announcement.value = `Page ${k + 1} of ${sheetList.value.length}, ${s.label}${part}`
@@ -251,6 +260,43 @@ function onSkip(e) {
   else swipeBook.focusHeading()
 }
 
+/* ---------- the first-visit hint ---------- */
+const HINT_KEY = 'jz:swipe-hint'
+const HINT_FOR = 4000
+const hint = ref(false)
+const hintGone = ref(false)
+let hintTimer = 0
+function offerHint() {
+  try {
+    if (sessionStorage.getItem(HINT_KEY)) return
+  } catch {
+    return
+  }
+  let tries = 0
+  const show = () => {
+    // only once the intro overlay has gone, and only on the front page
+    if (document.getElementById('jz-preloader') && tries++ < 40) {
+      hintTimer = window.setTimeout(show, 150)
+      return
+    }
+    if (mode.value !== 'swipe' || swipeBook.current.value !== 0) return
+    try {
+      sessionStorage.setItem(HINT_KEY, '1')
+    } catch {
+      /* private mode: it may show again, which is harmless */
+    }
+    hint.value = true
+    hintTimer = window.setTimeout(dismissHint, HINT_FOR)
+  }
+  show()
+}
+function dismissHint() {
+  clearTimeout(hintTimer)
+  if (!hint.value || hintGone.value) return
+  hintGone.value = true
+  hintTimer = window.setTimeout(() => (hint.value = false), 450)
+}
+
 /* ---------- switching modes ---------- */
 const root = () => document.documentElement
 const wantMode = () => {
@@ -279,6 +325,7 @@ function setMode(next, at) {
       root().classList.remove('is-book')
     } else if (mode.value === 'swipe') {
       swipeBook.detach()
+      dismissHint()
       root().classList.remove('is-swipe')
     } else stopSpy()
 
@@ -297,6 +344,7 @@ function setMode(next, at) {
       // The sheets' widths come from the class just added.
       await nextTick()
       swipeBook.start(Math.max(at.sheet, 0))
+      offerHint()
     } else {
       if (at.page > 0) scrollToSheet(at.page, false)
       startSpy()
@@ -332,6 +380,7 @@ onBeforeUnmount(() => {
   window.removeEventListener(BOOK_OPEN, onOpen)
   swipeMq?.removeEventListener('change', onMq)
   stopSpy()
+  clearTimeout(hintTimer)
   root().classList.remove('is-book', 'is-swipe')
 })
 </script>

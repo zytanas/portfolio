@@ -39,6 +39,26 @@
       </div>
     </nav>
 
+    <!-- The phone edition: the section being read, beside the nameplate. -->
+    <p v-if="sheets" class="sb-now">{{ pages[current]?.label }}</p>
+
+    <!-- The phone edition's page dots, one per sheet, the current one red:
+         the sign that the pages lie side by side. Each is a button with a
+         44px-tall hit area, and together they cover the whole strip. -->
+    <nav v-if="sheets" class="sb-dots" aria-label="Pages">
+      <button
+        v-for="(s, k) in sheets"
+        :key="s.id"
+        type="button"
+        class="sb-dot"
+        :aria-current="k === sheet ? 'page' : null"
+        :aria-label="dotLabel(s, k)"
+        @click="emit('sheet', k)"
+      >
+        <span></span>
+      </button>
+    </nav>
+
     <div class="sb-right">
       <LiveViewers class="sb-live" />
       <ThemeSwitch class="sb-theme" />
@@ -78,6 +98,7 @@
       </ol>
       <div class="sb-index-foot">
         <ThemeSwitch />
+        <LiveViewers />
       </div>
     </div>
   </header>
@@ -98,8 +119,15 @@ const props = defineProps({
   indexOpen: { type: Boolean, default: false },
   /** On an inner route: where "← Back to the paper" goes. */
   back: { type: Object, default: null },
+  /** The phone edition's sheets, when it is on; null otherwise. */
+  sheets: { type: Array, default: null },
+  /** The current sheet. */
+  sheet: { type: Number, default: 0 },
 })
-const emit = defineEmits(['go', 'update:indexOpen'])
+const emit = defineEmits(['go', 'sheet', 'update:indexOpen'])
+
+const dotLabel = (s, k) =>
+  `Page ${k + 1}: ${s.label}${s.parts > 1 ? `, part ${s.part + 1} of ${s.parts}` : ''}`
 
 const route = useRoute()
 const home = route.path === '/'
@@ -330,7 +358,9 @@ button {
 }
 
 .sb-sections,
-.sb-index {
+.sb-index,
+.sb-now,
+.sb-dots {
   display: none;
 }
 
@@ -344,7 +374,8 @@ button {
   display: block;
   padding: 12px 0 10px;
   border-bottom: 1px solid var(--rule-faint);
-  font: 700 clamp(34px, 11vw, 54px) / 0.95 var(--font-display);
+  /* RECOMMENDATIONS, the longest name, fits a 360px phone */
+  font: 700 clamp(30px, 10vw, 54px) / 0.95 var(--font-display);
   text-transform: uppercase;
 }
 .sb-index li a[aria-current='page'] {
@@ -398,6 +429,8 @@ button {
     color: var(--bg);
   }
   html.js .section-bar .sb-index {
+    /* over the page dots: the menu is modal */
+    z-index: 3;
     display: flex;
     flex-direction: column;
     position: fixed;
@@ -420,6 +453,86 @@ button {
     transition:
       opacity 0.22s var(--ease),
       transform 0.22s var(--ease);
+  }
+}
+
+/* ---- the phone edition (html.is-swipe) ----
+   Upright: nameplate · the section being read · Sections, and under the
+   bar a strip of page dots. On its side the dots move into the bar, so the
+   sheet keeps the height. */
+html.is-swipe .section-bar {
+  gap: 12px;
+}
+html.is-swipe .section-bar .sb-now {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: center;
+  font: 700 17px/1 var(--font-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+html.is-swipe .section-bar .sb-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: var(--dots-h);
+  padding: 0 var(--margin-x);
+  background: var(--grain), var(--bg);
+  border-bottom: 1px solid var(--rule);
+}
+html.is-swipe .section-bar .sb-dot {
+  flex: 1 1 0;
+  max-width: 36px;
+  /* 44px tall, reaching 8px into the empty foot of the bar above and the
+     sheet's top margin below */
+  height: 44px;
+  margin: calc((var(--dots-h) - 44px) / 2) 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  position: relative;
+  z-index: 1;
+}
+html.is-swipe .section-bar .sb-dot span {
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--text-faint);
+  transition:
+    background 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    transform 0.2s var(--ease);
+}
+html.is-swipe .section-bar .sb-dot[aria-current='page'] span {
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: scale(1.35);
+}
+html.is-swipe .section-bar .sb-dot:focus-visible {
+  outline-offset: -6px;
+}
+@media (max-height: 500px) and (pointer: coarse) {
+  html.is-swipe .section-bar .sb-now {
+    flex: 0 1 auto;
+    text-align: left;
+  }
+  html.is-swipe .section-bar .sb-dots {
+    position: static;
+    flex: 1;
+    height: 100%;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  html.is-swipe .section-bar .sb-dot {
+    margin: 0;
   }
 }
 </style>
