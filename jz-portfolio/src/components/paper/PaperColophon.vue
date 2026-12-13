@@ -3,12 +3,10 @@
        line is the natural place for it. -->
   <footer class="colophon">
     <span>© {{ year }} {{ FULL_NAME }}</span>
-    <InkPicker />
   </footer>
 </template>
 
 <script setup>
-import InkPicker from '../InkPicker.vue'
 import { FULL_NAME } from '../../data/site'
 
 const year = new Date().getFullYear()

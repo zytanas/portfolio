@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-mode="light" data-ink="warm">
+<html lang="en" data-mode="light">
   <head>
     <meta charset="UTF-8">
     <link rel="icon" type="image/svg+xml" href="/src/assets/images/jzoa-favico.svg">
@@ -19,18 +19,15 @@
          wrong theme first and flashes; this runs blocking, ahead of #app, and
          useTheme.js then syncs with whatever it finds on <html>. */
       ;(function () {
-        var PAPER = {
-          neutral: { dark: '#262626', light: '#edebe6' },
-          warm: { dark: '#282521', light: '#efe7d6' },
-          cool: { dark: '#24272a', light: '#e8eaea' },
-        }
+        /* One palette, light and dark. Keep in step with useTheme.js. Older
+           saves also carry an `ink`, from when there were three; only the
+           mode is read, so any of them lands on the right paper. */
+        var PAPER = { dark: '#282521', light: '#efe7d6' }
         var mode = 'light'
-        var ink = 'warm'
         try {
           var saved = JSON.parse(localStorage.getItem('julia.theme.v2') || 'null')
-          if (saved && PAPER[saved.ink] && PAPER[saved.ink][saved.mode]) {
+          if (saved && PAPER[saved.mode]) {
             mode = saved.mode
-            ink = saved.ink
           } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
             mode = 'dark'
           }
@@ -40,9 +37,8 @@
         // row for the Sections index, which needs JavaScript to open.
         root.classList.add('js')
         root.dataset.mode = mode
-        root.dataset.ink = ink
         var meta = document.querySelector('meta[name=theme-color]')
-        if (meta) meta.setAttribute('content', PAPER[ink][mode])
+        if (meta) meta.setAttribute('content', PAPER[mode])
 
         /* Second visit in this session: the overlay still plays, but the
            condensed variant. Stamping the class before paint means the first

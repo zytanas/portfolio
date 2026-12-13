@@ -78,7 +78,6 @@
       </ol>
       <div class="sb-index-foot">
         <ThemeSwitch />
-        <InkPicker />
       </div>
     </div>
   </header>
@@ -88,7 +87,6 @@
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import LiveViewers from '../LiveViewers.vue'
-import InkPicker from '../InkPicker.vue'
 import ThemeSwitch from '../ThemeSwitch.vue'
 import { MASTHEAD } from '../../data/site'
 

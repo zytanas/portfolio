@@ -1,8 +1,7 @@
-/* WCAG contrast audit for the six theme combinations.
-   The palette lives in custom properties across a 2 x 3 matrix (mode x ink),
-   which no automated page scanner walks on its own — it only ever sees the one
-   theme that happens to be active. So the ramps are mirrored here and checked
-   exhaustively instead.
+/* WCAG contrast audit for the two themes, light and dark.
+   The palette lives in custom properties switched by data-mode on <html>,
+   and an automated page scanner only ever sees the one mode that happens to
+   be active. So the ramps are mirrored here and both are checked instead.
 
    Run with `npm run check-contrast`. Exits non-zero on any failure, so it can
    gate a build. */
@@ -37,41 +36,17 @@ const cell = (surfaces, text, accentText, panel) => ({
   },
 })
 const THEMES = {
-  'dark / neutral': cell(
-    { bg: '#262626', surface: '#2c2c2c', 'surface-2': '#323232' },
-    { text: '#efede8', 'text-dim': '#c4c1ba', 'text-faint': '#a9a59e' },
-    '#ff7b6f',
-    '#161616',
-  ),
-  'light / neutral': cell(
-    { bg: '#edebe6', surface: '#e6e3dd', 'surface-2': '#e0ddd6' },
-    { text: '#262626', 'text-dim': '#4a4845', 'text-faint': '#5c5955' },
-    '#b42a25',
-    '#262626',
-  ),
-  'dark / warm': cell(
-    { bg: '#282521', surface: '#2e2b26', 'surface-2': '#34302b' },
-    { text: '#efe7d6', 'text-dim': '#c6bca9', 'text-faint': '#aba190' },
-    '#ff7b6f',
-    '#161616',
-  ),
-  'light / warm': cell(
+  light: cell(
     { bg: '#efe7d6', surface: '#e9e0cd', 'surface-2': '#e3d9c4' },
     { text: '#262626', 'text-dim': '#4b4640', 'text-faint': '#5e574e' },
     '#b42a25',
     '#262626',
   ),
-  'dark / cool': cell(
-    { bg: '#24272a', surface: '#2a2d31', 'surface-2': '#303438' },
-    { text: '#e9edef', 'text-dim': '#bcc3c8', 'text-faint': '#a0a8ae' },
+  dark: cell(
+    { bg: '#282521', surface: '#2e2b26', 'surface-2': '#34302b' },
+    { text: '#efe7d6', 'text-dim': '#c6bca9', 'text-faint': '#aba190' },
     '#ff7b6f',
     '#161616',
-  ),
-  'light / cool': cell(
-    { bg: '#e8eaea', surface: '#e1e4e5', 'surface-2': '#d9dddf' },
-    { text: '#24272a', 'text-dim': '#464b50', 'text-faint': '#585e64' },
-    '#b42a25',
-    '#24272a',
   ),
 }
 

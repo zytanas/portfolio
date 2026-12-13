@@ -6,11 +6,10 @@
    POSTER-PRINT DESIGN TOKENS
    The page is a printed poster-newspaper: charcoal ink and one
    bright red on warm cream paper. Dark mode inverts the paper
-   (charcoal stock, cream ink) and keeps the same red. Three
-   "inks" (neutral / warm / cool) tilt the paper stock slightly —
-   warm cream is the default. Selected by data-mode / data-ink on
-   <html>, which is why the palette stays in custom properties:
-   Tailwind's `dark:` variant cannot express a 2 x 3 matrix.
+   (charcoal stock, cream ink) and keeps the same red. One
+   palette, two modes, selected by data-mode on <html>: the
+   blocking script in index.html sets it before first paint,
+   which is why the palette stays in custom properties.
 
    One accent, red #e5413f, used the way a poster uses it: as
    solid fills and large type (kicker tabs, the active section
@@ -100,36 +99,8 @@ html[data-mode='dark'] {
   --on-panel: #efe7d6;
 }
 
-/* ---------- neutral (grey stock) ---------- */
+/* ---------- the paper: warm cream, charcoal at night ---------- */
 html[data-mode='light'] {
-  --bg: #edebe6;
-  --paper-back: #e0ddd6;
-  --surface: #e6e3dd;
-  --surface-2: #e0ddd6;
-  --card: #e6e3dd;
-  --card-hi: #e0ddd6;
-  --border: #262626;
-  --border-soft: #a6a39c;
-  --text: #262626;
-  --text-dim: #4a4845;
-  --text-faint: #5c5955;
-}
-html[data-mode='dark'] {
-  --bg: #262626;
-  --paper-back: #303030;
-  --surface: #2c2c2c;
-  --surface-2: #323232;
-  --card: #2c2c2c;
-  --card-hi: #323232;
-  --border: #efede8;
-  --border-soft: #5c5a57;
-  --text: #efede8;
-  --text-dim: #c4c1ba;
-  --text-faint: #a9a59e;
-}
-
-/* ---------- warm (cream paper) — the default ---------- */
-html[data-mode='light'][data-ink='warm'] {
   --bg: #efe7d6;
   --paper-back: #e3d9c4;
   --surface: #e9e0cd;
@@ -142,7 +113,7 @@ html[data-mode='light'][data-ink='warm'] {
   --text-dim: #4b4640;
   --text-faint: #5e574e;
 }
-html[data-mode='dark'][data-ink='warm'] {
+html[data-mode='dark'] {
   --bg: #282521;
   --paper-back: #322e29;
   --surface: #2e2b26;
@@ -154,34 +125,6 @@ html[data-mode='dark'][data-ink='warm'] {
   --text: #efe7d6;
   --text-dim: #c6bca9;
   --text-faint: #aba190;
-}
-
-/* ---------- cool (bluish stock) ---------- */
-html[data-mode='light'][data-ink='cool'] {
-  --bg: #e8eaea;
-  --paper-back: #d9dddf;
-  --surface: #e1e4e5;
-  --surface-2: #d9dddf;
-  --card: #e1e4e5;
-  --card-hi: #d9dddf;
-  --border: #24272a;
-  --border-soft: #9fa6ab;
-  --text: #24272a;
-  --text-dim: #464b50;
-  --text-faint: #585e64;
-}
-html[data-mode='dark'][data-ink='cool'] {
-  --bg: #24272a;
-  --paper-back: #2e3236;
-  --surface: #2a2d31;
-  --surface-2: #303438;
-  --card: #2a2d31;
-  --card-hi: #303438;
-  --border: #e9edef;
-  --border-soft: #535a60;
-  --text: #e9edef;
-  --text-dim: #bcc3c8;
-  --text-faint: #a0a8ae;
 }
 
 /* Set by the blocking script in index.html when the intro has already played

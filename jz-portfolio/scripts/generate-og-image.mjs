@@ -16,7 +16,7 @@ const here = (p) => fileURLToPath(new URL(p, import.meta.url))
 const W = 1200
 const H = 630
 
-// Mirrors the dark / neutral ink in src/assets/main.css.
+// A dark card of its own, darker than the site's dark paper so it holds up as a thumbnail.
 const BG = '#0a0a0a'
 const TEXT = '#f4f4f4'
 const DIM = '#a0a0a0'

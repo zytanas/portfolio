@@ -18,7 +18,7 @@ The site is set as a newspaper, and turning the page is the navigation:
 
 | Token | Value |
 | --- | --- |
-| Paper | Newsprint (`#eee6d3` warm by default; grey and bluish stock for the other inks) with an SVG grain |
+| Paper | Warm cream newsprint (`#efe7d6`; charcoal `#282521` in dark mode) with an SVG grain |
 | Night edition | Inverted press run: warm off-white on deep warm black |
 | Accent (only) | Press red (`#9a2b1d` by day) for kicker tabs and pressed states |
 | Typography | Oswald (headlines, caps), Newsreader (body), JetBrains Mono (folios, labels) |
