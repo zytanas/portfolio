@@ -1,10 +1,40 @@
-# Copy review: newspaper revamp, round 2
+# Copy review: newspaper revamp, rounds 2 and 3
 
-Every sentence that is new or reworded in this round is listed here, with the page it appears on and the data field it lives in. Paths are relative to `jz-portfolio/src/data/`. Nothing here adds a client, a number, a year, a result or a quote; the source column shows the facts each line was built from.
+Every sentence that is new or reworded is listed here, with the page it appears on and the data field it lives in. Paths are relative to `jz-portfolio/src/data/`. Nothing here adds a client, a number, a year, a result or a quote; the source column shows the facts each line was built from.
 
 To change a line, edit the field. Components print the data and hold no copy of their own.
 
 Tick each box once you're happy with the line.
+
+## Round 3: developer vocabulary
+
+The newspaper framing stays; the section names now speak a frontend developer's language. Only the labels changed. The page ids (`#skills #work #vibeteams #experience #stack #recommendations #contact`) didn't, so old links still open the right page. Each label was run through the humanizer, which flagged nothing.
+
+| ✓ | Was | Now | Where |
+|---|---|---|---|
+| [ ] | What I Do | What I Build | `edition.js` → `HOME_PAGES`, section title, front-page button |
+| [ ] | Case Studies | Shipped | `edition.js`, section title |
+| [ ] | The Long Read | Deep Dive | `edition.js`, section title |
+| [ ] | Experience (once The Record) | Changelog | `edition.js`, section title |
+| [ ] | Toolbox | Stack | `edition.js`, section title |
+| [ ] | Letters / Letters to the editor | Code Reviews | `edition.js`, section title, /recommendation title |
+| [ ] | Contact | Open a Pull Request | `edition.js`, section title ("Classifieds" stays as its note) |
+| [ ] | Every project, in the archive supplement | All projects | Shipped, link to /selected-work (now at the top of the page) |
+| [ ] | The letters supplement | All code reviews | Code Reviews, link to /recommendation (now at the top of the page) |
+| [ ] | The full case study is The Long Read. | Read the deep dive | Shipped, under the lead story's headline |
+| [ ] | Visit vibeteams.ai | Live at vibeteams.ai | Deep Dive, under the headline (was in the sidebar) |
+| [ ] | 6 letters, printed in full | 6 reviews, printed in full | Code Reviews section note |
+| [ ] | Case studies *(supplement title)* | All projects | /selected-work heading, tab title and folio |
+| [ ] | Recommendations *(supplement title)* | Code reviews | /recommendation heading and folio |
+| [ ] | Letters 1–6 | Reviews 1–6 | /recommendation page label |
+| [ ] | N reading now | N online | Live readers in the section bar |
+| [ ] | The day/night edition button | A switch named "Dark mode" (on or off) | The section bar and the phone Sections menu |
+
+**Check:** "Code Reviews" is a metaphor: the page holds LinkedIn recommendations, not reviews of code. The dek under the title ("What leaders, teammates, and mentors say…") says what they are. If the metaphor reads as misleading, "Reviews" alone is the plain fallback.
+
+**Changelog.** Each role is set as a release entry: the period is the version line, the role is the release title, and the notes are the role's `description`, one sentence per line, then its Shipped links. Nothing is added, and there are no version numbers.
+
+**Removed.** The T keyboard shortcut and every hint that advertised it, including the colophon line. The front-page dateline (`Est. 2023 · Philippines · Design + Frontend` and the date), the two ear boxes ("Remote · gmt+8 / PH", "Shipping since / 2023") and the italic lede under the headline ("Most teams split that into two roles…", `HERO_LEDE`, deleted from `site.js`). Each of those facts is still on the front page: in the lead paragraph and in the By the numbers box.
 
 ## Front Page
 
@@ -108,9 +138,9 @@ All six recommendations now appear in full on the homepage. The teaser cut (`tea
 
 | ✓ | Copy | Where |
 |---|---|---|
-| [ ] | Front Page · What I Do · Case Studies · The Long Read · Experience · Toolbox · Letters · Contact | Section bar (`edition.js` → `HOME_PAGES[].label`) |
+| [ ] | Front Page · What I Build · Shipped · Deep Dive · Changelog · Stack · Code Reviews · Open a Pull Request | Section bar (`edition.js` → `HOME_PAGES[].label`), round 3 |
 | [ ] | Sections / Close | Phone section bar button |
 | [ ] | ← Back to the paper | Section bar on /selected-work and /recommendation |
-| [ ] | Every project, in the archive supplement | Case Studies, link to /selected-work (was "Full archive → /selected-work") |
-| [ ] | The full case study is The Long Read. | Case Studies lead story (was "The full case study: C2, The Long Read.") |
+| [ ] | All projects | Shipped, link to /selected-work (round 3; was "Every project, in the archive supplement") |
+| [ ] | Read the deep dive | Shipped lead story (round 3; was "The full case study is The Long Read.") |
 | [ ] | Page 1 … Page 8 | Folio at the foot of every page (replaces A1…G1) |

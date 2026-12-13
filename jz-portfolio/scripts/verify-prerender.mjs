@@ -245,6 +245,13 @@ console.log('\nchange request')
       fail(`homepage has no page with id="${id}" — old #${id} links would not land`)
   }
 
+  /* Round 3 — the front page's redundant furniture stays gone (the dateline,
+     the two ear boxes, the italic lede), and so does the T shortcut's hint.
+     The byline must still print the full name in the body (checked above). */
+  if (/class="dateline|class="ear\b|class="ears/.test(home)) fail('the dateline or an ear box is back')
+  if (home.includes('Most teams split that into two roles')) fail('the italic front-page lede is back')
+  if (/press\s*(<b>)?\s*T\b/i.test(home)) fail('a "press T" hint is back')
+
   // 08 — one term everywhere.
   if (home.includes('>Praise<')) fail('nav still says "Praise"')
 

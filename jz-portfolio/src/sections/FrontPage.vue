@@ -1,26 +1,9 @@
 <template>
-  <!-- The nameplate and dateline stay on screen while the page scrolls in the
-       book (sticky inside the sheet). The masthead is sized to fill the
-       measure between its two ears. -->
+  <!-- The nameplate, across the full measure on a heavy rule. Every fact the
+       old dateline and ears carried (2023, the Philippines, GMT+8) is in the
+       lead paragraph and the numbers box below. -->
   <header class="fp-head">
-    <div class="ears">
-      <p v-if="remote" class="ear">
-        <b>{{ remote.label }}</b
-        >{{ remote.value }}
-      </p>
-      <p class="masthead">{{ MASTHEAD }}</p>
-      <p v-if="since" class="ear ear-r">
-        <b>{{ since.label }}</b
-        >{{ since.value }}
-      </p>
-    </div>
-    <!-- The date is filled in on the client only, in onMounted: the
-         prerendered HTML stays byte-stable between builds and hydration has
-         nothing to disagree about. -->
-    <p class="dateline">
-      <span>{{ DATELINE }}</span>
-      <span class="today">{{ today }}</span>
-    </p>
+    <p class="masthead">{{ MASTHEAD }}</p>
   </header>
 
   <!-- DOM order is headline → lead story → rail → portrait column, and the
@@ -39,12 +22,17 @@
     </div>
 
     <article class="fp-lead">
-      <p class="dek fp-dek">{{ HERO_LEDE }}</p>
-      <p class="byline">
+      <!-- The lead paragraph, then its byline set right beneath it, flush
+           right, then the rest of the story. The byline is the page's one
+           printing of the full legal name in the body text. -->
+      <div class="body">
+        <p class="drop">{{ ABOUT[0] }}</p>
+      </div>
+      <p class="byline fp-byline">
         By <b>{{ FULL_NAME }}</b> · {{ JOB_TITLE }}
       </p>
       <div class="body">
-        <p v-for="(para, i) in ABOUT" :key="i" :class="{ drop: i === 0 }">{{ para }}</p>
+        <p v-for="para in ABOUT.slice(1)" :key="para" class="noindent">{{ para }}</p>
       </div>
 
       <!-- In-book links replace rather than push: like a page turn, jumping
@@ -121,7 +109,7 @@
       <div class="stats numbers">
         <h2 class="rail-head">By the numbers</h2>
         <dl>
-          <template v-for="m in metrics" :key="m.label">
+          <div v-for="m in metrics" :key="m.label">
             <dt>{{ m.value }}</dt>
             <dd>
               <RouterLink
@@ -133,7 +121,7 @@
               >
               <template v-else>{{ m.label }}</template>
             </dd>
-          </template>
+          </div>
         </dl>
       </div>
     </div>
@@ -141,17 +129,14 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import PortraitFrame from '../components/PortraitFrame.vue'
 import {
   ABOUT,
   AVAILABILITY,
   AVAILABLE_NOTE,
-  DATELINE,
   EMAIL,
   FULL_NAME,
-  HERO_LEDE,
   JOB_TITLE,
   MASTHEAD,
   PORTRAIT_CAPTION,
@@ -161,8 +146,6 @@ import {
 import { metrics } from '../data/metrics'
 import { FRONT_FEATURED, projectBySlug, storyLink } from '../data/edition'
 
-const since = metrics.find((m) => m.key === 'since')
-const remote = metrics.find((m) => m.key === 'remote')
 const linkedin = PROFILES.find((u) => u.includes('linkedin.com'))
 
 /* The availability line minus its "open" flag, which the box's heading
@@ -176,90 +159,30 @@ const featuredItems = FRONT_FEATURED.map((slug) => ({
   to: storyLink(slug),
 }))
 
-const today = ref('')
-onMounted(() => {
-  today.value = new Intl.DateTimeFormat('en-US', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  }).format(new Date())
-})
 </script>
 
 <style scoped>
-/* ---------- nameplate ---------- */
+/* ---------- nameplate ----------
+   The masthead fills the measure: Oswald Bold sets THE JZOA DAILY about
+   6.07em wide (6.15 leaves room for rounding and the fallback face), so
+   the measure divided by that fills the line. Capped at 240px on very wide
+   screens. */
 .fp-head {
-  background: var(--grain), var(--bg);
+  border-bottom: 5px solid var(--border);
+  padding-bottom: clamp(6px, 1vh, 12px);
+  margin-bottom: clamp(16px, 2.6vh, 30px);
 }
-/* In the book the nameplate and dateline hold at the top of the sheet while
-   the page scrolls under them. The sheet's top margin is pulled inside the
-   sticky block, so nothing peeks above it. */
-:global(html.is-book .fp-head) {
-  position: sticky;
-  top: calc(-1 * var(--margin-y));
-  z-index: 4;
-  margin-top: calc(-1 * var(--margin-y));
-  padding-top: var(--margin-y);
-}
-.ears {
-  --ear: clamp(110px, 10vw, 180px);
-  display: grid;
-  grid-template-columns: var(--ear) minmax(0, 1fr) var(--ear);
-  align-items: center;
-  gap: var(--gutter);
-}
-.ear {
-  border: 1px solid var(--border);
-  padding: 8px 10px;
-  font: 600 clamp(17px, 1.4vw, 22px) / 1.15 var(--font-display);
-  text-transform: uppercase;
-}
-.ear b {
-  display: block;
-  font: 500 11px var(--font-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  margin-bottom: 4px;
-}
-.ear-r {
-  text-align: right;
-}
-/* Sized to the measure between the ears: Oswald Bold sets THE JZOA DAILY
-   about 6.4em wide (6.6 leaves room for rounding), so the width left over divided by that fills the line.
-   Capped near 200px on very wide screens. */
 .masthead {
-  font: 700
-    min(
-      calc((100vw - 2 * var(--margin-x) - 2 * var(--ear) - 2 * var(--gutter) - 12px) / 6.6),
-      200px
-    ) /
-    0.84 var(--font-display);
-  text-align: center;
+  font: 700 min(calc((100vw - 2 * var(--margin-x) - 12px) / 6.15), 240px) / 0.84
+    var(--font-display);
   text-transform: uppercase;
   white-space: nowrap;
   letter-spacing: -0.005em;
 }
-.dateline {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  border-top: 2px solid var(--border);
-  border-bottom: 4px double var(--border);
-  padding: 7px 2px;
-  margin: clamp(8px, 1.2vh, 14px) 0 clamp(14px, 2.2vh, 26px);
-  font: 500 12px/1.2 var(--font-mono);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
-.today:empty {
-  display: none;
-}
 
 /* ---------- the page ----------
-   desktop:  portrait | headline (9 cols)
-             portrait | lead story (5) | rail (4)                       */
+   desktop:  portrait (4) | headline (8)
+             portrait     | lead story (4) | rail (4)                   */
 .fp-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -267,14 +190,14 @@ onMounted(() => {
   align-items: start;
 }
 .fp-hedblock {
-  grid-column: 4 / -1;
+  grid-column: 5 / -1;
   grid-row: 1;
   padding-bottom: clamp(12px, 1.8vh, 22px);
   margin-bottom: clamp(12px, 1.8vh, 22px);
   border-bottom: 1px solid var(--border);
 }
 .fp-lead {
-  grid-column: 4 / 9;
+  grid-column: 5 / 9;
   grid-row: 2;
 }
 .fp-rail {
@@ -284,7 +207,7 @@ onMounted(() => {
   border-left: 1px solid var(--border);
 }
 .fp-photo-col {
-  grid-column: 1 / 4;
+  grid-column: 1 / 5;
   grid-row: 1 / 3;
   padding-right: var(--gutter);
   border-right: 1px solid var(--border);
@@ -303,11 +226,15 @@ onMounted(() => {
   background: linear-gradient(var(--accent), var(--accent)) 0 62% / 100% 0.9em no-repeat;
   color: var(--on-accent);
 }
-.fp-dek {
-  margin-top: 0;
-}
 .fp-lead .body p + p {
   margin-top: 0.5em;
+}
+/* the byline, flush right under the lead paragraph */
+.fp-byline {
+  text-align: right;
+  margin: 6px 0 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-soft);
 }
 .fp-cta {
   display: flex;
@@ -432,19 +359,25 @@ onMounted(() => {
 .numbers {
   border-top: 0;
 }
+/* Flush left: each figure in red over its label, every figure and label
+   on the same left edge, two to a row. */
 .numbers dl {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 4px 12px;
-  align-items: baseline;
-  margin: 6px 0 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px var(--gutter);
+  margin: 10px 0 0;
+}
+.numbers dl > div {
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
 }
 .numbers dt {
-  font: 700 clamp(28px, 2.3vw, 40px) / 1 var(--font-display);
-  text-align: right;
+  font: 700 clamp(36px, 3.2vw, 56px) / 0.95 var(--font-display);
+  color: var(--accent);
+  text-align: left;
 }
 .numbers dd {
-  margin: 0;
+  margin: 2px 0 0;
   font: 400 15px/1.25 var(--font-serif);
   color: var(--text-dim);
 }
@@ -460,15 +393,6 @@ onMounted(() => {
 
 /* ---------- tablet: two columns ---------- */
 @media (max-width: 1199.98px) {
-  .ears {
-    grid-template-columns: 1fr;
-  }
-  .ear {
-    display: none;
-  }
-  .masthead {
-    font-size: calc((100vw - 2 * var(--margin-x) - 12px) / 6.6);
-  }
   .fp-hedblock {
     grid-column: 1 / -1;
   }
@@ -520,9 +444,6 @@ onMounted(() => {
   }
   .fp-hed {
     font-size: clamp(36px, 11vw, 56px);
-  }
-  .dateline {
-    font-size: 11px;
   }
 }
 </style>
