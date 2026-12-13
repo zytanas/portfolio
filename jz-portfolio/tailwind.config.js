@@ -7,10 +7,10 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        // Newsreader carries body copy, so `sans` (Tailwind's default family)
+        // PT Sans carries body copy, so `sans` (Tailwind's default family)
         // points at it too rather than at a face the page no longer loads.
-        sans: ['Newsreader', 'Georgia', '"Times New Roman"', 'serif'],
-        serif: ['Newsreader', 'Georgia', '"Times New Roman"', 'serif'],
+        sans: ['"PT Sans"', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+        serif: ['"PT Sans"', '"Helvetica Neue"', 'Arial', 'sans-serif'],
         display: ['Oswald', '"Arial Narrow"', 'Impact', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', '"SF Mono"', 'monospace'],
       },

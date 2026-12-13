@@ -1,4 +1,4 @@
-/* Emits src/assets/images/jzoa-logo.svg.
+/* Emits src/assets/images/julia-logo.svg.
 
    The previous wordmark was a 390x160 raster with the pixel blocks and a hard
    drop shadow baked in. At the nav's 26px the Z ran into the O and the mark
@@ -16,7 +16,7 @@
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-const OUT = fileURLToPath(new URL('../src/assets/images/jzoa-logo.svg', import.meta.url))
+const OUT = fileURLToPath(new URL('../src/assets/images/julia-logo.svg', import.meta.url))
 
 /* 7 wide, 9 tall, 2-unit stroke — heavy enough to match the weight of the
    original mark. Written out as bitmaps rather than rect coordinates because
@@ -63,6 +63,41 @@ const GLYPHS = {
     '1111111',
     '1111111',
   ],
+  U: [
+    '1100011',
+    '1100011',
+    '1100011',
+    '1100011',
+    '1100011',
+    '1100011',
+    '1100011',
+    '1111111',
+    '1111111',
+  ],
+  L: [
+    '1100000',
+    '1100000',
+    '1100000',
+    '1100000',
+    '1100000',
+    '1100000',
+    '1100000',
+    '1111111',
+    '1111111',
+  ],
+  // A 3-unit stem rather than 2: an even stem cannot sit centred in an odd
+  // cell, and an off-centre I reads as a typo at nav size.
+  I: [
+    '1111111',
+    '1111111',
+    '0011100',
+    '0011100',
+    '0011100',
+    '0011100',
+    '0011100',
+    '1111111',
+    '1111111',
+  ],
   A: [
     '1111111',
     '1111111',
@@ -76,7 +111,7 @@ const GLYPHS = {
   ],
 }
 
-const WORD = 'JZOA'
+const WORD = 'JULIA'
 const CELL_W = 7
 const CELL_H = 9
 const TRACK = 1 // units of space between letters

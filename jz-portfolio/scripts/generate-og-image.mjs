@@ -27,7 +27,7 @@ const BORDER = '#282828'
    The outer <svg> wrapper is stripped and the inner drawing re-placed at the
    size and position wanted here; currentColor is resolved explicitly because
    there is no document to inherit from. */
-const logoSrc = readFileSync(here('../src/assets/images/jzoa-logo.svg'), 'utf8')
+const logoSrc = readFileSync(here('../src/assets/images/julia-logo.svg'), 'utf8')
 const logoInner = logoSrc.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')
 const logoViewBox = logoSrc.match(/viewBox="([^"]+)"/)[1]
 const [, , logoW, logoH] = logoViewBox.split(/\s+/).map(Number)

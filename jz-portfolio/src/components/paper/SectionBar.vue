@@ -17,8 +17,8 @@
       :to="{ path: home ? route.path : '/', hash: home ? `#${pages[0]?.id}` : '#top' }"
       :replace="home"
       @click="onName"
-      >{{ MASTHEAD }}</RouterLink
-    >
+      ><img class="logo-ink" :src="logo" :alt="SITE_NAME" width="78" height="32" decoding="async"
+    /></RouterLink>
 
     <nav class="sb-nav" aria-label="Sections">
       <RouterLink v-if="back" class="sb-back" :to="back.to">← {{ back.label }}</RouterLink>
@@ -88,7 +88,8 @@ import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import LiveViewers from '../LiveViewers.vue'
 import ThemeSwitch from '../ThemeSwitch.vue'
-import { MASTHEAD } from '../../data/site'
+import { SITE_NAME } from '../../data/site'
+import logo from '../../assets/images/jzoa-logo.webp'
 
 const props = defineProps({
   /** @type {{ id: string, label: string }[]} */
@@ -207,16 +208,18 @@ button {
 
 .sb-name {
   flex: none;
-  font: 700 22px/1 var(--font-display);
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
 }
-.sb-name:hover {
-  color: var(--accent-text);
+.sb-name img {
+  display: block;
+  width: auto;
+  height: 32px;
+  transition: opacity 0.15s var(--ease);
+}
+.sb-name:hover img {
+  opacity: 0.7;
 }
 
 .sb-nav {
@@ -324,9 +327,6 @@ button {
   .sb-right {
     gap: 10px;
   }
-  .sb-name {
-    font-size: 19px;
-  }
 }
 
 .sb-sections,
@@ -365,11 +365,6 @@ button {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-}
-@media (max-width: 767.98px) {
-  .sb-name {
-    font-size: 21px;
-  }
 }
 </style>
 

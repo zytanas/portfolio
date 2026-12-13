@@ -8,12 +8,6 @@
         <h3 class="ad-big-head">Available for work</h3>
         <p class="avail"><span class="dot" aria-hidden="true"></span>{{ AVAILABILITY }}</p>
         <a class="ad-big-mail" :href="`mailto:${EMAIL}`">{{ EMAIL }}</a>
-        <p class="ad-name">{{ FULL_NAME }} · {{ JOB_TITLE }}</p>
-      </div>
-
-      <div class="ad mail tint-panel">
-        <h3 class="ad-head tint-panel-label">Email</h3>
-        <a class="ad-mail" :href="`mailto:${EMAIL}`">{{ EMAIL }}</a>
       </div>
       <div v-for="p in profiles" :key="p.href" class="ad">
         <h3 class="ad-head">{{ p.label }}</h3>
@@ -188,7 +182,6 @@ async function send(e) {
   align-items: center;
   min-height: 44px;
   margin-top: 10px;
-  font: 600 clamp(20px, 2vw, 32px) var(--font-serif);
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 6px;
@@ -205,11 +198,6 @@ async function send(e) {
   margin-right: 8px;
   background: var(--accent);
   vertical-align: 1px;
-}
-.ad-name {
-  margin-top: 8px;
-  text-align: center;
-  font: italic 16px var(--font-serif);
 }
 /* The email ad, in the tinted panel (paper.css): an address someone has to
    read and copy, so it is never set on red. It spans the row so the address

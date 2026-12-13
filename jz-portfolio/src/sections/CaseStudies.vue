@@ -1,6 +1,6 @@
 <template>
   <SectionHead
-    title="Shipped"
+    title="Projects"
     note="The colours are hiding in the case studies."
     :link="{ label: 'All projects', to: '/selected-work' }"
   />

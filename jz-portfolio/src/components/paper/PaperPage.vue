@@ -13,7 +13,14 @@
                foot. Navigation is the section bar's job. -->
           <div class="folio-gap" aria-hidden="true"></div>
           <footer v-if="number > 0" class="folio">
-            <span>{{ MASTHEAD }}</span>
+            <img
+              class="logo-ink folio-logo"
+              :src="logo"
+              :alt="SITE_NAME"
+              width="39"
+              height="16"
+              decoding="async"
+            />
             <span>{{ section || label }}</span>
             <span>Page {{ number }}</span>
           </footer>
@@ -26,7 +33,8 @@
 
 <script setup>
 import { computed, inject } from 'vue'
-import { MASTHEAD } from '../../data/site'
+import { SITE_NAME } from '../../data/site'
+import logo from '../../assets/images/jzoa-logo.webp'
 
 const props = defineProps({
   id: { type: String, required: true },

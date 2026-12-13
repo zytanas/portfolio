@@ -28,11 +28,11 @@ export const sideStories = featured.filter((p) => p !== lead)
 export const HOME_PAGES = [
   { id: 'top', label: 'Front Page' },
   { id: 'skills', label: 'What I Build' },
-  { id: 'work', label: 'Shipped' },
+  { id: 'work', label: 'Projects' },
   ...(lead?.study ? [{ id: lead.slug, label: 'Deep Dive' }] : []),
-  { id: 'experience', label: 'Changelog' },
+  { id: 'experience', label: 'Experience' },
   { id: 'stack', label: 'Stack' },
-  { id: 'recommendations', label: 'Code Reviews' },
+  { id: 'recommendations', label: 'Recommendations' },
   { id: 'contact', label: 'Open a Pull Request' },
 ]
 

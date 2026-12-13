@@ -1,6 +1,6 @@
 <template>
   <SectionHead
-    title="Code reviews"
+    title="Recommendations"
     :note="`${recommendations.length} reviews, printed in full`"
     :link="{ label: 'All code reviews', to: '/recommendation' }"
   />

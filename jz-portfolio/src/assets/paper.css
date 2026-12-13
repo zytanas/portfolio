@@ -279,17 +279,23 @@ html.is-book .page {
   padding-top: 10px;
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
   font: 500 11px/1 var(--font-mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-dim);
 }
-.folio > span:first-child {
-  font: 700 14px/1 var(--font-display);
-  letter-spacing: 0.02em;
-  color: var(--text);
+.folio-logo {
+  display: block;
+  width: auto;
+  height: 16px;
+}
+
+/* The logo is a white wordmark on transparency; on day-edition newsprint it
+   prints in ink instead. */
+html[data-mode='light'] .logo-ink {
+  filter: invert(1);
 }
 
 /* Kicker tab: a solid ink block with paper-coloured type; red when it leads. */
@@ -309,13 +315,11 @@ html.is-book .page {
 }
 
 /* Tinted panel: where a sentence has to stand out. Red fills are for short
-   things only (see the rule in main.css), so a claim or an address worth
-   reading sits on a ground a shade off the paper, in normal ink, with the
-   red as a rule down its left edge. */
+   things only (see the rule in main.css), so a claim worth reading sits
+   on the paper in normal ink, boxed by a dashed rule. */
 .tint-panel {
-  background: var(--tint);
   color: var(--text);
-  border-left: 4px solid var(--accent);
+  border: 1px dashed var(--rule-strong);
   padding: 14px 18px;
 }
 .tint-panel-label {

@@ -21,10 +21,10 @@ export const experience = [
     role: 'Jr UI/UX Engineer',
     org: 'CoreProc, Inc. — Remote',
     description:
-      'I take products from Figma to production. Led design and frontend on VibeTeams (live at vibeteams.ai), a multi-agent AI platform, and on client products — Synerpark, a smart-parking platform, and Prestige Paper, an editorial e-commerce revamp. Also supporting UI/dev on the CoreProc corporate site.',
+      'I take products from Figma to production. Led design and frontend on VibeTeams (live at vibeteams.ai), a multi-agent AI platform, and on client products — Synerpark, a smart-parking platform, Prestige Paper, an editorial e-commerce revamp, and My Shopping Box, an e-commerce storefront. Also supporting UI/dev on the CoreProc corporate site.',
     period: '2024 — present',
     now: true,
-    shipped: ['vibeteams', 'synerpark', 'prestige-paper-products', 'coreproc-website'],
+    shipped: ['vibeteams', 'synerpark', 'prestige-paper-products', 'my-shopping-box', 'coreproc-website'],
   },
   {
     role: 'UI/UX Developer — Freelance',

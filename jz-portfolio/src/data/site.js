@@ -26,7 +26,7 @@ export const SITE_NAME = 'Julia Almoite'
    could not rank for a page that never said it. It appears in the
    description, the Person schema and the footer for that reason. The tab
    title uses the short name, by choice. */
-export const FULL_NAME = 'Julia Zyrene Almoite'
+export const FULL_NAME = 'Julia Almoite'
 export const NAME_VARIANTS = ['Julia Almoite', 'Julia Zyrene Almoite', 'Julia Z. Almoite']
 
 export const JOB_TITLE = 'UI/UX Engineer'
@@ -52,7 +52,7 @@ export const EMAIL = 'juliazyrene23@gmail.com'
    these are its fixed lines: the nameplate on the front page and in every
    folio bar, and the availability notice in the classifieds.
    ------------------------------------------------------------------ */
-export const MASTHEAD = 'The JZOA Daily'
+export const MASTHEAD = 'The Julia Daily'
 // The paper is published from Manila, so the front page's date is Manila's
 // date, wherever the reader is.
 export const EDITION_TIME_ZONE = 'Asia/Manila'
@@ -69,13 +69,9 @@ export const AVAILABILITY = 'open · frontend · ui/ux · design systems · free
 /* The lead story's body, under the claim: who she is, then
    what she is doing now (the two current roles in experience.js). */
 export const ABOUT = [
-  'I design and I build. UI/UX engineer, working remote from the Philippines on GMT+8, and shipping since 2023.',
+  'I design and I build. UI/UX engineer, working remote from the Philippines.',
   'At CoreProc I take products from Figma to production. I led design and frontend on VibeTeams, and on client products SynerPark and Prestige Paper. On the side I freelance on Clowder, an iOS app for a US-based client: Figma prototypes, design tokens, and checking each build against the spec.',
 ]
-
-// Printed under the front-page portrait.
-export const PORTRAIT_CAPTION =
-  'Julia Almoite, UI/UX engineer, working remote from the Philippines.'
 
 // The front page's "Available for work" box, under the availability line.
 export const AVAILABLE_NOTE = 'Email me, or clip the coupon on the Contact page.'

@@ -9,7 +9,7 @@
          already there), so a static build never prints a stale date and
          hydration has nothing to disagree about. The slot's width is
          reserved in CSS, so the masthead does not move when it fills. -->
-    <time class="fp-date" :datetime="today.iso || null">{{ today.label || ' ' }}</time>
+    <time class="fp-date" :datetime="today.iso || null">{{ today.label || " " }}</time>
   </header>
 
   <!-- DOM order is headline → lead story → rail → portrait column, and the
@@ -96,7 +96,9 @@
               class="feat-link"
             >
               <span class="feat-title">{{ item.project.hed || item.project.title }}</span>
-              <span class="feat-blurb">{{ item.project.blurb || item.project.description }}</span>
+              <span class="feat-blurb">{{
+                item.project.blurb || item.project.description
+              }}</span>
             </RouterLink>
           </li>
         </ol>
@@ -106,7 +108,6 @@
     <div class="fp-photo-col">
       <figure class="fp-photo">
         <PortraitFrame />
-        <figcaption class="cap">{{ PORTRAIT_CAPTION }}</figcaption>
       </figure>
 
       <!-- Only what metrics.js says. -->
@@ -133,9 +134,9 @@
 </template>
 
 <script setup>
-import { onMounted, reactive } from 'vue'
-import { RouterLink } from 'vue-router'
-import PortraitFrame from '../components/PortraitFrame.vue'
+import { onMounted, reactive } from "vue";
+import { RouterLink } from "vue-router";
+import PortraitFrame from "../components/PortraitFrame.vue";
 import {
   ABOUT,
   AVAILABILITY,
@@ -145,53 +146,56 @@ import {
   FULL_NAME,
   JOB_TITLE,
   MASTHEAD,
-  PORTRAIT_CAPTION,
   PROFILES,
-} from '../data/site'
-import { metrics } from '../data/metrics'
-import { FRONT_FEATURED, projectBySlug, storyLink } from '../data/edition'
+} from "../data/site";
+import { metrics } from "../data/metrics";
+import { FRONT_FEATURED, projectBySlug, storyLink } from "../data/edition";
 
-const linkedin = PROFILES.find((u) => u.includes('linkedin.com'))
+const linkedin = PROFILES.find((u) => u.includes("linkedin.com"));
 
 /* The availability line minus its "open" flag, which the box's heading
    already says: frontend · ui/ux · design systems · freelance. */
-const offers = AVAILABILITY.split('·')
+const offers = AVAILABILITY.split("·")
   .map((s) => s.trim())
-  .filter((s) => s && s !== 'open')
+  .filter((s) => s && s !== "open");
 
 const featuredItems = FRONT_FEATURED.map((slug) => ({
   project: projectBySlug(slug),
   to: storyLink(slug),
-}))
+}));
 
 /* The date beside the nameplate, e.g. SUNDAY, DECEMBER 13, 2026 (the caps
    are CSS), and its machine form, 2026-12-13, both in Manila. Browser only:
    see the comment on the <time> above. */
-const today = reactive({ label: '', iso: '' })
+const today = reactive({ label: "", iso: "" });
 onMounted(() => {
-  const now = new Date()
-  const zone = { timeZone: EDITION_TIME_ZONE }
-  today.label = new Intl.DateTimeFormat('en-US', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
+  const now = new Date();
+  const zone = { timeZone: EDITION_TIME_ZONE };
+  today.label = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
     ...zone,
-  }).format(now)
+  }).format(now);
   const part = Object.fromEntries(
-    new Intl.DateTimeFormat('en-US', { year: 'numeric', month: '2-digit', day: '2-digit', ...zone })
+    new Intl.DateTimeFormat("en-US", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      ...zone,
+    })
       .formatToParts(now)
-      .map((p) => [p.type, p.value]),
-  )
-  today.iso = `${part.year}-${part.month}-${part.day}`
-})
-
+      .map((p) => [p.type, p.value])
+  );
+  today.iso = `${part.year}-${part.month}-${part.day}`;
+});
 </script>
 
 <style scoped>
 /* ---------- nameplate ----------
-   The masthead fills the measure: Oswald Bold sets THE JZOA DAILY about
-   6.07em wide (6.15 leaves room for rounding and the fallback face), so
+   The masthead fills the measure: Oswald Bold sets THE JULIA DAILY about
+   6.45em wide (6.5 leaves room for rounding and the fallback face), so
    the measure divided by that fills the line. Capped at 240px on very wide
    screens. From 768px up the date shares the line, on the nameplate's
    baseline, so the nameplate fills what the date leaves. */
@@ -211,8 +215,10 @@ onMounted(() => {
 }
 .masthead {
   font: 700
-    min(calc((100vw - 2 * var(--margin-x) - 12px - var(--date-w) - var(--gutter)) / 6.15), 240px) /
-    0.84 var(--font-display);
+    min(
+      calc((100vw - 2 * var(--margin-x) - 12px - var(--date-w) - var(--gutter)) / 6.5),
+      140px
+    ) / 0.84 var(--font-display);
   text-transform: uppercase;
   white-space: nowrap;
   letter-spacing: -0.005em;
@@ -326,7 +332,7 @@ onMounted(() => {
   margin-bottom: 8px;
 }
 .avail-head::before {
-  content: '';
+  content: "";
   display: inline-block;
   width: 0.36em;
   height: 0.36em;
@@ -468,15 +474,18 @@ onMounted(() => {
     gap: 8px;
   }
   .masthead {
-    font-size: min(calc((100vw - 2 * var(--margin-x) - 12px) / 6.15), 240px);
+    font-size: min(calc((100vw - 2 * var(--margin-x) - 12px) / 6.5), 240px);
   }
   .fp-date {
     width: auto;
     text-align: left;
   }
+  /* stretch: the grid's align-items: start would shrink every block to its
+     content (the portrait, whose print is absolutely positioned, to nothing) */
   .fp-grid {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
   }
   /* the portrait under the headline, the numbers last */
   .fp-photo-col {
@@ -491,6 +500,15 @@ onMounted(() => {
   }
   .fp-rail {
     order: 4;
+  }
+  /* the calls to action as a block: the filled one across the measure, the
+     ghosts sharing the row beneath, so none is left alone on a ragged line */
+  .fp-cta .btn {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+  .fp-cta .btn.solid {
+    flex-basis: 100%;
   }
   .numbers {
     order: 5;

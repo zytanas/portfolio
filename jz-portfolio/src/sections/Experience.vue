@@ -1,5 +1,5 @@
 <template>
-  <SectionHead title="Changelog" :note="sinceNote" />
+  <SectionHead title="Experience" :note="sinceNote" />
 
   <div class="xp-grid">
     <!-- Each role set as a release entry, newest first: the period is the

@@ -12,10 +12,10 @@
       section="Supplement · Code reviews"
     >
       <template v-if="i === 0">
-        <SectionHead level="h1" title="Code reviews" />
+        <SectionHead level="h1" title="Recommendations" />
         <p class="dek">{{ LETTERS_DEK }}</p>
       </template>
-      <SectionHead v-else title="Code reviews" :note="`Continued · ${page.label}`" />
+      <SectionHead v-else title="Recommendations" :note="`Continued · ${page.label}`" />
 
       <div class="letters">
         <blockquote v-for="r in page.items" :key="r.name" class="letter">

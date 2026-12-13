@@ -19,7 +19,7 @@
       <slot />
     </main>
 
-    <!-- "Page 3, Shipped" after every turn. -->
+    <!-- "Page 3, Projects" after every turn. -->
     <p class="sr-only" aria-live="polite">{{ announcement }}</p>
   </div>
 </template>
