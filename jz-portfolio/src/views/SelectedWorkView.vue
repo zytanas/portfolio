@@ -1,48 +1,86 @@
 <template>
-  <!-- page-enter, not a one-off transition: this is a route component, so Vue
-       mounts a fresh element on every visit and the animation replays each
-       time rather than only on the first. -->
-  <main class="relative z-[1] page-enter">
-    <div class="wrap page">
-      <div class="page-head">
-        <RouterLink class="back" to="/#work">← Back</RouterLink>
-        <h1 data-reveal="up">case studies</h1>
-        <p class="lede" data-reveal="up">
+  <!-- The archive supplement: every project, four to a page, at equal weight
+       and in projects.js order. Same book as the homepage. -->
+  <FlipBook :pages="pages" title="Case studies — archive supplement">
+    <PaperPage
+      v-for="(page, i) in spreads"
+      :id="page.id"
+      :key="page.id"
+      :folio="page.folio"
+      :label="page.label"
+      section="Supplement · Case studies"
+    >
+      <template v-if="i === 0">
+        <p class="back">
+          <RouterLink class="print-link" to="/#work">← Back to C1, Case Studies</RouterLink>
+        </p>
+        <SectionHead level="h1" title="case studies" :note="`${projects.length} projects in this supplement`" />
+        <p class="dek">
           Every project in full — client sites, product UI, and prototypes, with the stack behind
           each one.
         </p>
+      </template>
+      <SectionHead v-else title="case studies" :note="`Continued · ${page.label}`" />
+
+      <div class="archive">
+        <article v-for="entry in page.items" :key="entry.project.slug" class="story entry">
+          <p class="entry-no">No. {{ entry.no }}</p>
+          <p class="kicker">{{ entry.project.tech.join(' · ') }}</p>
+          <h2 class="hed m">{{ entry.project.hed || entry.project.title }}</h2>
+          <PressPhoto class="entry-photo" :project="entry.project" variant="card" />
+          <p v-if="entry.project.role" class="credit">{{ entry.project.role }}</p>
+          <div class="body">
+            <p>{{ entry.project.description }}</p>
+          </div>
+          <p v-if="entry.project.outcome?.body?.trim()" class="result">
+            <b>The result</b>{{ entry.project.outcome.body }}
+          </p>
+          <a
+            v-if="linkOf(entry.project)"
+            class="print-link"
+            :href="linkOf(entry.project).href"
+            target="_blank"
+            rel="noopener noreferrer"
+            :aria-label="`${linkText(entry.project)}: ${entry.project.title} (opens in a new tab)`"
+            >{{ linkText(entry.project) }} ↗</a
+          >
+          <p v-else-if="entry.project.status" class="credit">{{ entry.project.status }}</p>
+        </article>
       </div>
 
-      <!-- Card by card rather than the whole grid at once: the first row is
-           already in view on load and the rest rise as they are scrolled to.
-           The stagger wraps at the widest column count (3) so the delay never
-           grows past one row's worth. -->
-      <div class="grid" data-reveal-stagger="3">
-        <ProjectCard
-          v-for="(project, i) in projects"
-          :key="project.title"
-          :project="project"
-          :index="String(i + 1).padStart(2, '0')"
-        />
-      </div>
-    </div>
-
-    <SiteFooter />
-  </main>
+      <PaperColophon v-if="i === spreads.length - 1" />
+    </PaperPage>
+  </FlipBook>
 </template>
 
 <script setup>
-import { nextTick, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
-import ProjectCard from '../components/ProjectCard.vue'
-import SiteFooter from '../components/SiteFooter.vue'
+import FlipBook from '../components/paper/FlipBook.vue'
+import PaperPage from '../components/paper/PaperPage.vue'
+import SectionHead from '../components/paper/SectionHead.vue'
+import PressPhoto from '../components/paper/PressPhoto.vue'
+import PaperColophon from '../components/paper/PaperColophon.vue'
 import { projects } from '../data/projects'
 import { usePageMeta } from '../composables/usePageMeta'
-import Reveal from '../reveal'
 
-// The list is what this page is; re-scanning once it has rendered is what makes
-// the cards reveal on a client-side navigation as well as on a cold load.
-onMounted(() => nextTick(() => Reveal.refresh()))
+const PER_PAGE = 4
+
+const spreads = []
+for (let start = 0; start < projects.length; start += PER_PAGE) {
+  const n = spreads.length + 1
+  const slice = projects.slice(start, start + PER_PAGE)
+  spreads.push({
+    id: `page-${n}`,
+    folio: `S${n}`,
+    label: slice.length > 1 ? `Projects ${start + 1}–${start + slice.length}` : `Project ${start + 1}`,
+    items: slice.map((project, j) => ({ project, no: String(start + j + 1).padStart(2, '0') })),
+  })
+}
+// What the book needs to know about each page — without the project lists.
+const pages = spreads.map(({ id, folio, label }) => ({ id, folio, label }))
+
+const linkOf = (p) => p.links?.find((l) => l.href) ?? null
+const linkText = (p) => (p.type === 'figma' ? 'Open the prototype' : 'View project')
 
 usePageMeta({
   title: 'Case studies',
@@ -53,64 +91,73 @@ usePageMeta({
 </script>
 
 <style scoped>
-/* padding-block, not the shorthand: this scoped rule is unlayered, so it would
-   outrank .wrap's padding-inline in @layer components and leave the page flush
-   against the screen edge on phones. */
-.page {
-  padding-block: 126px 60px;
-}
-.page-head {
-  margin-bottom: 44px;
-}
 .back {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-  transition: color 0.2s var(--ease);
+  margin-bottom: 14px;
 }
-.back:hover {
-  color: var(--text);
-}
-.page h1 {
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 3.4vw, 2rem);
-  letter-spacing: -0.03em;
-  margin: 16px 0 20px;
-}
-
-/* align-items is left at stretch so every card in a row matches the tallest */
-.grid {
+.archive {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 8px;
+}
+.entry {
+  padding: 0 20px 18px;
+  border-left: 1px solid var(--border);
+}
+.entry:nth-child(odd) {
+  padding-left: 0;
+  border-left: 0;
+}
+.entry:nth-child(even) {
+  padding-right: 0;
+}
+.entry:nth-child(n + 3) {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.entry-no {
+  font: 500 10.5px var(--font-mono);
+  letter-spacing: 0.12em;
+  color: var(--text-faint);
+  margin-bottom: 4px;
+}
+.entry .hed {
+  margin-bottom: 8px;
+}
+.entry-photo {
+  margin-bottom: 6px;
+}
+.entry .body {
+  margin: 4px 0 10px;
+}
+.result {
+  border: 3px double var(--border);
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  font: 400 14.5px/1.42 var(--font-serif);
+}
+.result b {
+  display: block;
+  font: 700 10.5px var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 3px;
 }
 
-/* Tablet: three columns squeeze the description to an unreadable measure. */
-@media (max-width: 1024px) {
-  .grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-/* Phones: matches /recommendation — the desktop rhythm leaves the short heading
-   floating once the grid collapses, so the whole block tightens with it. */
-@media (max-width: 620px) {
-  .page {
-    padding-block: 92px 48px;
-  }
-  .page-head {
-    margin-bottom: 26px;
-  }
-  .page h1 {
-    margin: 12px 0 14px;
-  }
-  .page-head .lede {
-    margin-bottom: 0;
-  }
-  .grid {
+@media (max-width: 900px) {
+  .archive {
     grid-template-columns: 1fr;
-    gap: 12px;
+  }
+  .entry,
+  .entry:nth-child(odd),
+  .entry:nth-child(even) {
+    padding: 16px 0;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+  .entry:first-child {
+    border-top: 0;
+    padding-top: 0;
   }
 }
 </style>
