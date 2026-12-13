@@ -549,9 +549,11 @@ onMounted(() => {
     align-items: center;
     min-height: 44px;
   }
+  /* the 44px tap box hangs below the label, so a linked label sits as
+     close under its figure as a plain one */
   .numbers dd a {
     display: inline-flex;
-    align-items: center;
+    align-items: flex-start;
     min-height: 44px;
   }
   /* the calls to action as a block: the filled one across the measure, the
@@ -592,6 +594,17 @@ onMounted(() => {
   }
   .feat-title {
     font-size: 18px;
+  }
+}
+
+/* a phone on its side: the nameplate held to a size that leaves the
+   headline on the first screen */
+@media (max-height: 500px) and (pointer: coarse) {
+  .masthead {
+    font-size: min(calc((100vw - 2 * var(--margin-x) - 12px) / 6.5), 72px);
+  }
+  .fp-hed {
+    font-size: clamp(36px, 6vw, 52px);
   }
 }
 </style>

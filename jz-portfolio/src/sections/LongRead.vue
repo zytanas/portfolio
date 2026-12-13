@@ -101,7 +101,8 @@ function paint() {
   const fill = barEl.value?.firstElementChild
   if (!sc || !fill) return
   const max = sc.scrollHeight - sc.clientHeight
-  fill.style.transform = `scaleX(${max > 0 ? Math.min(1, sc.scrollTop / max) : 1})`
+  // Empty until there is something to scroll (and before layout).
+  fill.style.transform = `scaleX(${max > 0 ? Math.min(1, sc.scrollTop / max) : 0})`
 }
 const onScroll = () => (raf ||= requestAnimationFrame(paint))
 function unhook() {
