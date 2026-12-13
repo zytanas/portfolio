@@ -28,11 +28,11 @@
     </main>
 
     <!-- The phone edition, first visit of a session only: a quiet word that
-         the pages turn sideways. It leaves on the first turn or after four
+         the next page is a swipe up. It leaves on the first turn or after four
          seconds. With reduced motion it is the same words, without the fade
          or the nudging arrow. -->
     <p v-if="hint" class="swipe-hint" :class="{ gone: hintGone }" aria-hidden="true">
-      Swipe to turn the page <span>→</span>
+      Swipe up for the next page <span>↑</span>
     </p>
 
     <!-- "Page 3 of 14, What I Build" after every turn. -->

@@ -2,7 +2,7 @@
    sheet by sheet, and can photograph every sheet.
 
    For each sheet it reports how many screens tall it is and fails on:
-   - a sheet over two screens tall (except the Deep Dive, a long read),
+   - a sheet over two screens tall (except the Deep Dive and the front page),
      upright only;
    - anything wider than the sheet (horizontal overflow);
    - reading text under 16px;
@@ -32,7 +32,9 @@ const sizes = (process.argv.slice(2).length ? process.argv.slice(2) : ['390x844'
 const DARK = Boolean(process.env.DARK)
 const SHOTS = process.env.SHOTS || ''
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean)
-const LONG_READS = new Set(['vibeteams']) // the Deep Dive may run long
+// may run long: the Deep Dive, and the front page, which keeps its full
+// portrait and featured blurbs on phones (Julia's call, round 5)
+const LONG_READS = new Set(['vibeteams', 'top'])
 // "About two screens": held strictly at the reference phone (390×844),
 // with a little give on other sizes, where the same copy wraps differently.
 const maxScreens = ({ width, height }) => (width === 390 && height === 844 ? 2.05 : 2.15)
@@ -60,11 +62,11 @@ async function launch() {
 /* Runs in the page: everything wrong with sheet k. */
 function inspect(k) {
   const sheet = document.querySelectorAll('.book > .sheet')[k]
-  const sc = sheet.querySelector('.scroll')
+  const book = sheet.parentElement
   const box = sheet.getBoundingClientRect()
   const out = {
     id: sheet.id,
-    screens: sc.scrollHeight / innerHeight,
+    screens: sheet.offsetHeight / innerHeight,
     overflow: [],
     small: [],
     taps: [],
@@ -79,7 +81,7 @@ function inspect(k) {
     return r.width > 0 && r.height > 0
   }
 
-  if (sc.scrollWidth > sc.clientWidth + 1) out.overflow.push(`scroll width ${sc.scrollWidth}`)
+  if (book.scrollWidth > book.clientWidth + 1) out.overflow.push(`scroll width ${book.scrollWidth}`)
   for (const el of sheet.querySelectorAll('.page *')) {
     if (!visible(el)) continue
     const r = el.getBoundingClientRect()
@@ -162,8 +164,7 @@ try {
       await page.evaluate((k) => {
         const b = document.querySelector('.book')
         const s = b.children[k]
-        b.scrollTo({ left: s.offsetLeft, behavior: 'instant' })
-        s.querySelector('.scroll').scrollTop = 0
+        b.scrollTo({ top: s.offsetTop, behavior: 'instant' })
       }, k)
       await page.waitForTimeout(250)
       const r = await page.evaluate(inspect, k)
@@ -190,8 +191,10 @@ try {
         for (let i = 0; i < screens; i++) {
           await page.evaluate(
             ([k, i]) => {
-              const sc = document.querySelector('.book').children[k].querySelector('.scroll')
-              sc.scrollTop = i * sc.clientHeight
+              const b = document.querySelector('.book')
+              const s = b.children[k]
+              const end = s.offsetTop + s.offsetHeight - b.clientHeight
+              b.scrollTo({ top: Math.min(end, s.offsetTop + i * b.clientHeight), behavior: 'instant' })
             },
             [k, i],
           )

@@ -4,25 +4,26 @@ import { onBeforeUnmount, ref } from 'vue'
  * The phone edition's book (round 5), behind components/paper/FlipBook.vue.
  *
  * Unlike useFlipBook, this one never handles the gesture. The book element is
- * a native horizontal scroller with mandatory scroll snapping (assets/paper.css,
- * html.is-swipe), every `.sheet` child is one snap point, and each sheet
- * scrolls vertically inside itself. The browser owns the swipe: sideways turns
- * the page, up and down reads it, and a flick can never skip a page
+ * a native vertical scroller with mandatory scroll snapping (assets/paper.css,
+ * html.is-swipe), and every `.sheet` child is one snap point at its top, at
+ * least a screen tall. The browser owns the swipe: up reads down the page and,
+ * at its foot, brings the next one in; a flick can never skip a page
  * (scroll-snap-stop: always). Nothing here can leave the book half-turned,
  * because nothing here turns it; it only watches and, when asked, scrolls.
  *
- *   watching   an IntersectionObserver on the sheets (root: the book,
- *              threshold 0.6) names the current sheet as it settles in.
+ *   watching   an IntersectionObserver on the sheets (root: the book, shrunk
+ *              to its middle line) names the sheet that line crosses. A
+ *              ratio would not do: a sheet two screens tall never shows
+ *              more than half of itself.
  *   asking     go(k) from the section bar, the dots or the keyboard. One
  *              page away it smooth-scrolls; further, the book fades out,
  *              jumps instantly and fades back, rather than sliding past
  *              every page in between.
- *   resizing   a rotation or a resize re-aligns the book on the current
- *              sheet, and the observer is ignored while that settles.
+ *   resizing   a rotation or a resize keeps the reader at the same point of
+ *              the sheet they were on, and the observer is ignored while that
+ *              settles.
  *
- * Vertical position: a sheet keeps its own scrollTop while it is off screen,
- * so swiping back returns to where the reader was. Opening a sheet from the
- * navigation starts it at the top.
+ * Opening a sheet from the navigation starts it at its top.
  *
  * Focus moves to the sheet's heading only for a turn the reader asked for
  * through the navigation or the keyboard, never for a swipe, so a screen
@@ -36,7 +37,6 @@ import { onBeforeUnmount, ref } from 'vue'
 export function useSwipeBook(bookRef, { onChange, isLocked } = {}) {
   const current = ref(0)
 
-  const THRESHOLD = 0.6
   const FADE = 140
   const RESIZE_QUIET = 250
 
@@ -48,10 +48,11 @@ export function useSwipeBook(bookRef, { onChange, isLocked } = {}) {
   let focusOn = -1
   let quietUntil = 0
   let fadeTimer = 0
+  let within = 0
+  let scrollRaf = 0
   const cleanups = []
 
   const reduced = () => Boolean(reduceMq?.matches)
-  const scrollerOf = (k) => sheets[k]?.querySelector('.scroll') || null
 
   function mark() {
     sheets.forEach((s, k) => s.classList.toggle('is-current', k === current.value))
@@ -78,18 +79,29 @@ export function useSwipeBook(bookRef, { onChange, isLocked } = {}) {
     }
   }
 
-  /* Put sheet k under the reader with no visible motion. */
-  function align(k) {
+  /* Put sheet k under the reader with no visible motion, `at` of the way
+     down it (0, its top). */
+  function align(k, at = 0) {
     const book = bookRef.value
     const s = sheets[k]
     if (!book || !s) return
-    book.scrollTo({ left: s.offsetLeft, behavior: 'instant' })
+    book.scrollTo({ top: s.offsetTop + at * s.offsetHeight, behavior: 'instant' })
   }
+
+  /* How far down the current sheet the reader is, for a rotation. */
+  function track() {
+    scrollRaf = 0
+    const book = bookRef.value
+    const s = sheets[current.value]
+    if (!book || !s || performance.now() < quietUntil) return
+    within = Math.max(0, (book.scrollTop - s.offsetTop) / (s.offsetHeight || 1))
+  }
+  const onScroll = () => (scrollRaf ||= requestAnimationFrame(track))
 
   function onIntersect(entries) {
     if (performance.now() < quietUntil) return
     for (const e of entries) {
-      if (!e.isIntersecting || e.intersectionRatio < THRESHOLD) continue
+      if (!e.isIntersecting) continue
       const k = sheets.indexOf(/** @type {HTMLElement} */ (e.target))
       if (k > -1) setCurrent(k, 'swipe')
     }
@@ -106,14 +118,13 @@ export function useSwipeBook(bookRef, { onChange, isLocked } = {}) {
     if (!book || !n) return
     k = Math.max(0, Math.min(n - 1, k))
     const from = current.value
-    const sc = scrollerOf(k)
+    within = 0
     if (k === from) {
       // Already here: the bar's "open this page" means its top.
-      if (sc) sc.scrollTo({ top: 0, behavior: reduced() ? 'instant' : 'smooth' })
+      book.scrollTo({ top: sheets[k].offsetTop, behavior: reduced() ? 'instant' : 'smooth' })
       if (focus) focusHeading(k)
       return
     }
-    if (sc) sc.scrollTop = 0
     focusOn = focus ? k : -1
     clearTimeout(fadeTimer)
     book.classList.remove('is-fading')
@@ -134,12 +145,12 @@ export function useSwipeBook(bookRef, { onChange, isLocked } = {}) {
       setCurrent(k, 'nav')
     } else {
       setCurrent(k, 'nav')
-      book.scrollTo({ left: sheets[k].offsetLeft, behavior: 'smooth' })
+      book.scrollTo({ top: sheets[k].offsetTop, behavior: 'smooth' })
     }
   }
 
-  /* ←/→ on an external keyboard. Up/down, Page keys and Space are left to
-     the browser, which scrolls the sheet holding focus. */
+  /* ←/→ on an external keyboard turn a whole page. Up/down, Page keys and
+     Space are left to the browser, which scrolls the book. */
   function onKeydown(e) {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || isLocked?.()) return
     const target = /** @type {Element} */ (e.target)
@@ -153,11 +164,23 @@ export function useSwipeBook(bookRef, { onChange, isLocked } = {}) {
     }
   }
 
-  /* A rotation or resize changes every sheet's width; keep the reader on the
-     sheet they were reading, and ignore the observer until it settles. */
+  /* A rotation or resize reflows every sheet, and a sheet above the reader
+     can still grow or shrink after a jump (pictures and fonts arriving, a
+     fold closing). Either way keep the reader at the same point of the sheet
+     they were reading, and ignore the observer until it settles. Never while
+     a finger is down or a fling is still coasting: that scroll is theirs. */
+  let touching = false
+  let lastTouch = 0
+  const COAST = 700
   function onResize() {
+    if (touching || performance.now() - lastTouch < COAST) return
     quietUntil = performance.now() + RESIZE_QUIET
-    align(current.value)
+    align(current.value, within)
+  }
+  const onTouchStart = () => (touching = true)
+  const onTouchEnd = () => {
+    touching = false
+    lastTouch = performance.now()
   }
 
   /**
@@ -177,7 +200,12 @@ export function useSwipeBook(bookRef, { onChange, isLocked } = {}) {
     align(k)
     onChange?.(k, { source: 'start' })
 
-    io = new IntersectionObserver(onIntersect, { root: book, threshold: [THRESHOLD] })
+    within = 0
+    io = new IntersectionObserver(onIntersect, {
+      root: book,
+      rootMargin: '-50% 0px -50% 0px',
+      threshold: [0],
+    })
     sheets.forEach((s) => io.observe(s))
     let first = true
     ro = new ResizeObserver(() => {
@@ -185,9 +213,24 @@ export function useSwipeBook(bookRef, { onChange, isLocked } = {}) {
       onResize()
     })
     ro.observe(book)
+    sheets.forEach((s) => ro.observe(s))
+    book.addEventListener('touchstart', onTouchStart, { passive: true })
+    book.addEventListener('touchend', onTouchEnd, { passive: true })
+    book.addEventListener('touchcancel', onTouchEnd, { passive: true })
+    cleanups.push(() => {
+      book.removeEventListener('touchstart', onTouchStart)
+      book.removeEventListener('touchend', onTouchEnd)
+      book.removeEventListener('touchcancel', onTouchEnd)
+    })
 
     window.addEventListener('keydown', onKeydown)
-    cleanups.push(() => window.removeEventListener('keydown', onKeydown))
+    book.addEventListener('scroll', onScroll, { passive: true })
+    cleanups.push(() => {
+      window.removeEventListener('keydown', onKeydown)
+      book.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(scrollRaf)
+      scrollRaf = 0
+    })
   }
 
   function stop() {

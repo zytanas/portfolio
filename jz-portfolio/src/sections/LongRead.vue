@@ -90,30 +90,33 @@ const study = props.project.study
 const link = props.project.links?.find((l) => l.href) ?? null
 const host = link ? link.href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : ''
 
-/* The reading bar follows the sheet's own scroll. */
+/* The reading bar follows the book's scroll through this sheet. */
 const book = inject('book', null)
 const swipe = computed(() => Boolean(book?.swipe?.value))
 const barEl = ref(null)
 let sc = null
+let sheet = null
 let raf = 0
 function paint() {
   raf = 0
   const fill = barEl.value?.firstElementChild
-  if (!sc || !fill) return
-  const max = sc.scrollHeight - sc.clientHeight
+  if (!sc || !sheet || !fill) return
+  const max = sheet.offsetHeight - sc.clientHeight
+  const read = sc.scrollTop - sheet.offsetTop
   // Empty until there is something to scroll (and before layout).
-  fill.style.transform = `scaleX(${max > 0 ? Math.min(1, sc.scrollTop / max) : 0})`
+  fill.style.transform = `scaleX(${max > 0 ? Math.min(1, Math.max(0, read / max)) : 0})`
 }
 const onScroll = () => (raf ||= requestAnimationFrame(paint))
 function unhook() {
   sc?.removeEventListener('scroll', onScroll)
   cancelAnimationFrame(raf)
   raf = 0
-  sc = null
+  sc = sheet = null
 }
 watch(barEl, (el) => {
   unhook()
-  sc = el?.closest('.scroll') || null
+  sheet = el?.closest('.sheet') || null
+  sc = el?.closest('.book') || null
   sc?.addEventListener('scroll', onScroll, { passive: true })
   paint()
 })

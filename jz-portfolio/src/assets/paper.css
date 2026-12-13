@@ -266,13 +266,14 @@ html.is-book .page {
 }
 
 /* ---------- swipe mode (phones, JavaScript on) ----------
-   The phone edition (round 5): the book is a horizontal scroller and every
-   sheet one full-screen snap point that scrolls vertically inside itself.
-   The browser owns the gesture: a sideways swipe turns exactly one page
-   (scroll-snap-stop), an upward one reads on. useSwipeBook.js only watches
-   which sheet is in view and, when asked, scrolls to one. Between the
-   sheets a strip of the desk shows while a page is turning; at rest the
-   sheet fills the screen. */
+   The phone edition (round 5): the book is one vertical scroller and every
+   sheet a snap point at its top, at least a screen tall. The browser owns
+   the gesture: swiping up reads down the page, and at its foot the next
+   page snaps into place (scroll-snap-stop, so a flick never skips one);
+   swiping down goes back. A sheet taller than the screen reads freely,
+   since a snap area larger than the screen lets the browser stop anywhere
+   inside it. useSwipeBook.js only watches which sheet is in view and, when
+   asked, scrolls to one. Between the sheets a strip of the desk shows. */
 html.is-swipe {
   /* what sits above the sheets: the section bar and, under it, the strip
      of page dots (SectionBar) */
@@ -305,12 +306,12 @@ html.is-swipe .book {
   left: 0;
   right: 0;
   bottom: 0;
-  display: flex;
-  column-gap: var(--sheet-gap);
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain;
+  display: block;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   background: var(--desk);
   transition: opacity 0.14s var(--ease);
@@ -324,34 +325,39 @@ html.is-swipe .book.is-fading {
 }
 html.is-swipe .sheet {
   position: relative;
-  flex: 0 0 100%;
-  height: 100%;
-  margin: 0;
+  min-height: 100%;
+  height: auto;
+  margin: 0 0 var(--sheet-gap);
   border: 0;
   scroll-snap-align: start;
   scroll-snap-stop: always;
+  /* the snap point is the sheet's own top: the bar sits outside the book */
+  scroll-margin-top: 0;
+  /* a page tipping over in the turn never widens the book */
+  overflow-x: clip;
+}
+html.is-swipe .sheet:last-child {
+  margin-bottom: 0;
+}
+/* the sheet grows with its page: no inner scroller, the book scrolls */
+html.is-swipe .face.front,
+html.is-swipe .scroll {
+  position: relative;
+  inset: auto;
+  height: auto;
+  min-height: inherit;
+  overflow: visible;
 }
 html.is-swipe .face.front {
-  position: absolute;
-  inset: 0;
-}
-html.is-swipe .scroll {
-  position: absolute;
-  inset: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
+  min-height: calc(100dvh - var(--swipe-top));
 }
 html.is-swipe .page {
-  min-height: 100%;
   padding-top: clamp(14px, 2.4vh, 24px);
 }
 
 /* ---------- swipe mode: the printed sheet ----------
    Each sheet is a sheet of newsprint: its own paper and grain, a soft edge
-   shadow that shows only against the desk while a page turns (at rest the
-   sheet fills the screen and the shadow falls outside it), a folio strip
+   shadow that shows only against the desk between pages, a folio strip
    across the top and "Page 3 of 14" at the foot. */
 html.is-swipe .sheet {
   /* no wider than the desk gap, so it never falls on the next page */
@@ -392,10 +398,11 @@ html.is-swipe .drop::first-letter {
 
 /* ---------- swipe mode: the turn ----------
    Progressive enhancement. Where scroll-driven animations exist, each
-   sheet's position in the scroller drives a turn: the page leaving to the
-   left lifts off its left edge (rotateY to -25deg) and darkens, and the page
-   coming in carries a soft shadow along its left edge that fades as it
-   lands. Everything is tied to the scroll position, not to time, so it
+   sheet's position in the scroller drives a turn: as its foot rises past
+   the bottom of the screen, the page leaving upward tips back from its top
+   edge (rotateX to 25deg, like a pad's sheet folding over) and darkens, and
+   the page coming up carries a soft shadow along its top edge that fades as
+   it lands. Everything is tied to the scroll position, not to time, so it
    follows the finger exactly, reverses when the finger does, and can never
    be left half-played. Only transform and opacity move, so the compositor
    runs it.
@@ -405,10 +412,10 @@ html.is-swipe .drop::first-letter {
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     html.is-swipe .sheet {
-      view-timeline: --sheet x;
+      view-timeline: --sheet y;
     }
     html.is-swipe .sheet .face.front {
-      transform-origin: left center;
+      transform-origin: center top;
       animation: leaf-lift linear both;
       animation-timeline: --sheet;
       animation-range: exit 0% exit 100%;
@@ -420,7 +427,7 @@ html.is-swipe .drop::first-letter {
       inset: 0;
       z-index: 3;
       pointer-events: none;
-      background: linear-gradient(to right, var(--shade), transparent 85%);
+      background: linear-gradient(to top, var(--shade), transparent 85%);
       opacity: 0;
       animation: leaf-shade linear both;
       animation-timeline: --sheet;
@@ -430,13 +437,13 @@ html.is-swipe .drop::first-letter {
     html.is-swipe .sheet .face.front::before {
       content: '';
       position: absolute;
-      top: 0;
-      bottom: 0;
-      left: -28px;
-      width: 28px;
+      left: 0;
+      right: 0;
+      top: -28px;
+      height: 28px;
       z-index: 3;
       pointer-events: none;
-      background: linear-gradient(to left, var(--shade), transparent);
+      background: linear-gradient(to top, var(--shade), transparent);
       opacity: 0;
       animation: leaf-shadow linear both;
       animation-timeline: --sheet;
@@ -446,10 +453,10 @@ html.is-swipe .drop::first-letter {
 }
 @keyframes leaf-lift {
   from {
-    transform: perspective(1400px) rotateY(0deg);
+    transform: perspective(1400px) rotateX(0deg);
   }
   to {
-    transform: perspective(1400px) rotateY(-25deg);
+    transform: perspective(1400px) rotateX(25deg);
   }
 }
 @keyframes leaf-shade {
@@ -512,7 +519,7 @@ html.is-swipe .swipe-hint.gone {
     transform: none;
   }
   50% {
-    transform: translateX(5px);
+    transform: translateY(-5px);
   }
 }
 

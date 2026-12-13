@@ -48,7 +48,7 @@ export const pageById = (id) => HOME_PAGES.find((p) => p.id === id)
 
 /* THE PHONE EDITION (round 5)
    On a phone each page is one or more full-screen sheets, turned by swiping
-   sideways. A page that would run long is split into several sheets; the
+   up. A page that would run long is split into several sheets; the
    first keeps the page's id, so every old link still opens it, and the rest
    get their own (#skills-systems). Desktop and tablet read HOME_PAGES and
    never see these.

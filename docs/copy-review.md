@@ -12,7 +12,6 @@ No sentence was reworded or shortened for phones, so there was nothing for the h
 
 | ✓ | On the phone | What the desktop prints | Where |
 |---|---|---|---|
-| [ ] | Featured this week: each project's blurb on **one line**, cut with "…" | The whole blurb | Front Page (`edition.js` → `FRONT_FEATURED`, each project's `blurb`) |
 | [ ] | Where it shows: the **first two** projects, **names only** | Three projects, each with its note | What I Build sheets (`skills.js` → `proof`) |
 | [ ] | The lead story's picture caption is left out | The caption under the VibeTeams picture | Projects, sheet 1 (`projects.js` → VibeTeams `imageAlt`; the picture keeps it as alt text) |
 | [ ] | The red "Current" tab is left out; the period ("2024 — present") says the same | A "Current" tab over each current role | Experience |
@@ -25,6 +24,7 @@ New interface text on phones (none of it comes from the data files, because it d
 | [ ] | Page 3 of 13 | Foot of every phone sheet (desktop keeps "Page 3") |
 | [ ] | WHAT I BUILD · 2/3 | Folio strip at the top of a sheet that is one of several |
 | [ ] | Read more / Show less | Experience, the folded entry |
+| [ ] | Swipe up for the next page ↑ | First-visit hint on the front page, once a session |
 | [ ] | Page 3 of 13, What I Build, part 2 of 3 | Screen-reader announcement after each turn |
 
 ## Round 3: developer vocabulary

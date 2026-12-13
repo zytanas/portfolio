@@ -354,17 +354,28 @@ function readPhone() {
     dot: [...document.querySelectorAll('.sb-dot')].findIndex(
       (d) => d.getAttribute('aria-current') === 'page',
     ),
-    offBy: sheet ? Math.abs(book.scrollLeft - sheet.offsetLeft) : 999,
+    // where the book rests: px below the sheet's top, and px outside the
+    // range in which the sheet fills the screen (0 when it does)
+    top: sheet ? Math.round(book.scrollTop - sheet.offsetTop) : 999,
+    outside: sheet
+      ? Math.max(
+          0,
+          sheet.offsetTop - book.scrollTop,
+          book.scrollTop - (sheet.offsetTop + sheet.offsetHeight - book.clientHeight),
+        )
+      : 999,
+    y: book.scrollTop,
     hitSheet: sheets.indexOf(hit?.closest('.sheet')),
     fading: book.classList.contains('is-fading'),
   }
 }
 
-function phoneProblems(s, { freshFront = false } = {}) {
+function phoneProblems(s, { freshFront = false, atTop = false } = {}) {
   const out = []
   if (!s.swipe) out.push('not in swipe mode')
   if (s.currents !== 1) out.push(`${s.currents} sheets marked current`)
-  if (s.offBy > 1) out.push(`sheet ${s.cur} is ${s.offBy}px off its snap point`)
+  if (s.outside > 1) out.push(`resting ${s.outside}px outside sheet ${s.cur}`)
+  if (atTop && Math.abs(s.top) > 1) out.push(`sheet ${s.cur} opened ${s.top}px below its top`)
   if (s.fading) out.push('still fading')
   if (s.hash !== `#${s.id}` && !(freshFront && s.hash === '' && s.cur === 0))
     out.push(`hash ${s.hash} but current is #${s.id}`)
@@ -390,23 +401,54 @@ async function phoneSettle(page, why, want, opts) {
   }
 }
 
-/* A real one-finger swipe across the sheet, through the DevTools protocol:
-   the browser scrolls and snaps it exactly as it would a thumb. */
+/* A real one-finger swipe up (dir 1) or down (dir -1), through the DevTools
+   protocol: the browser scrolls and snaps it exactly as it would a thumb. */
 async function swipe(page, cdp, dir) {
   const { width, height } = page.viewportSize()
-  const y = Math.round(height * 0.55)
-  const from = dir > 0 ? width * 0.85 : width * 0.15
-  const dx = -dir * width * 0.6
+  const x = Math.round(width * 0.5)
+  const from = dir > 0 ? height * 0.8 : height * 0.3
+  const dy = -dir * height * 0.45
   const steps = 10
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: from, y }] })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: from }] })
   for (let i = 1; i <= steps; i++) {
     await cdp.send('Input.dispatchTouchEvent', {
       type: 'touchMove',
-      touchPoints: [{ x: from + (dx * i) / steps, y: y + i }],
+      touchPoints: [{ x: x + i, y: from + (dy * i) / steps }],
     })
     await page.waitForTimeout(16)
   }
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+}
+
+/* Wait until the book has stopped moving and reads consistently. */
+async function phoneRest(page, why) {
+  const deadline = Date.now() + SETTLE_MS
+  let last = null
+  let still = 0
+  for (;;) {
+    const s = await page.evaluate(readPhone)
+    const p = phoneProblems(s, { freshFront: true })
+    still = last && Math.abs(s.y - last.y) < 0.5 ? still + 1 : 0
+    last = s
+    if (!p.length && still >= 3) return s
+    if (Date.now() > deadline) throw new Stuck(`after ${why}: ${p.join('; ') || 'still moving'}`)
+    await page.waitForTimeout(50)
+  }
+}
+
+/* Swipe in one direction until sheet `want` is current. A swipe may only
+   read on inside the page; it must never skip a page or rest between two. */
+async function swipeTo(page, cdp, dir, want) {
+  let s = await page.evaluate(readPhone)
+  const from = s.cur
+  for (let i = 0; i < 24; i++) {
+    await swipe(page, cdp, dir)
+    s = await phoneRest(page, `swipe toward ${want}`)
+    if (s.cur !== from && s.cur !== want)
+      throw new Stuck(`swiping from ${from} toward ${want} landed on ${s.cur}`)
+    if (s.cur === want) return s
+  }
+  throw new Stuck(`24 swipes from ${from} never reached ${want}`)
 }
 
 async function openPhone(browser, base, device, reduced, hash = '') {
@@ -444,15 +486,13 @@ async function phoneScenario(browser, base, device, reduced, r) {
 
     // every sheet by swiping, and back again
     for (let k = 1; k < n; k++) {
-      await swipe(page, cdp, 1)
-      await phoneSettle(page, `swipe forward to ${k}`, k)
+      s = await swipeTo(page, cdp, 1, k)
+      // a page reached by swiping up opens at its top
+      if (Math.abs(s.top) > 1) throw new Stuck(`swiped to ${k}, ${s.top}px below its top`)
     }
-    await swipe(page, cdp, 1) // past the last sheet: nothing moves
+    for (let i = 0; i < 6; i++) await swipe(page, cdp, 1) // on past the end
     await phoneSettle(page, 'swipe past the last sheet', n - 1)
-    for (let k = n - 2; k >= 0; k--) {
-      await swipe(page, cdp, -1)
-      await phoneSettle(page, `swipe back to ${k}`, k)
-    }
+    for (let k = n - 2; k >= 0; k--) await swipeTo(page, cdp, -1, k)
 
     // every section from the Sections menu, in a shuffled order
     const sections = await page.$$eval('#sb-index a', (as) => as.map((a) => a.getAttribute('href')))
@@ -461,20 +501,19 @@ async function phoneScenario(browser, base, device, reduced, r) {
       await page.click('.sb-sections')
       await page.waitForFunction(() => document.querySelector('.section-bar.is-open'))
       await page.click(`#sb-index a[href="${href}"]`)
-      s = await phoneSettle(page, `menu → ${href}`, ids.indexOf(href.slice(1)))
+      s = await phoneSettle(page, `menu → ${href}`, ids.indexOf(href.slice(1)), { atTop: true })
       if (await page.$('.section-bar.is-open')) throw new Stuck(`menu still open after ${href}`)
     }
 
     // turned on its side and back, the reader stays on the same sheet
     const k = Math.floor(r() * n)
     await page.tap(`.sb-dot >> nth=${k}`)
-    await phoneSettle(page, `dot ${k}`, k)
+    await phoneSettle(page, `dot ${k}`, k, { atTop: true })
     const upright = page.viewportSize()
     await page.setViewportSize({ width: upright.height, height: upright.width })
     await phoneSettle(page, 'turn to landscape', k)
-    await swipe(page, cdp, k === n - 1 ? -1 : 1)
     const side = k === n - 1 ? k - 1 : k + 1
-    await phoneSettle(page, 'swipe in landscape', side)
+    await swipeTo(page, cdp, side > k ? 1 : -1, side)
     await page.setViewportSize(upright)
     await phoneSettle(page, 'turn back upright', side)
 
@@ -484,7 +523,7 @@ async function phoneScenario(browser, base, device, reduced, r) {
       await page.goto(`${base}#${id}`, { waitUntil: 'load' })
       await page.waitForFunction(() => document.documentElement.classList.contains('is-swipe'))
       await overlayGone(page)
-      await phoneSettle(page, `cold load #${id}`, j)
+      await phoneSettle(page, `cold load #${id}`, j, { atTop: true })
     }
 
     const errs = realErrors(errors)
