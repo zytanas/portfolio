@@ -8,23 +8,43 @@ import { onBeforeUnmount, ref } from 'vue'
  * the stylesheet (assets/paper.css) turns into 3D:
  *
  *   .flipped   rotated -180deg around its left edge — already read
- *   .turning   mid-turn, wears the shade gradient
- *   .gone      flipped and landed, taken out of rendering (visibility)
+ *   .turning   mid-turn: both faces drawn, the shade and shadow on
+ *   .gone      out of rendering (visibility): a read sheet, or a sheet
+ *              waiting out of sight while another turns over it
+ *   .snap      transitions off for one state change, so a sheet can be
+ *              moved out of sight without animating
  *   .landed    the current sheet once its turn has finished; the page's
  *              arrival motion (rules drawing, heads setting) hangs on it
  *
  * Sheets are stacked with z-index n - k, so the first unflipped sheet is the
- * one on top. Turning forward flips the current sheet; turning back unflips
- * the one before it. A jump of several pages flips each sheet in between,
- * staggered, so the reader sees the paper go by.
+ * one on top.
+ *
+ * ONE TURN PER JUMP. However far the jump, exactly one sheet animates:
+ * forward, the page being left turns over and the target is already waiting
+ * underneath it (every sheet in between was put away instantly); back, the
+ * target turns back on top of the page being left (the sheets in between
+ * stay hidden until it lands).
+ *
+ * EVERY LOCK IS TIME-BOUNDED. A turn ends on the turning sheet's
+ * transitionend or after its duration + 100ms, whichever comes first; when it
+ * ends, every sheet is snapped to the state the current page implies, so a
+ * missed or interrupted transition can never leave the book half-turned.
+ *
+ * A REQUEST DURING A TURN RETARGETS IT. Going further forward while a sheet
+ * is turning forward only changes what is waiting underneath; anything else
+ * finishes the turn instantly and starts the new one.
  *
  * Classes and attributes are set on the elements directly rather than through
  * Vue bindings: the sheets are rendered by PaperPage with a static class, so
  * the renderer never patches them and nothing here is overwritten.
  *
- * Inputs: wheel and trackpad, keyboard, touch. Tall pages scroll internally
- * first and only turn at their scroll edge. Everything is wired in start()
- * — called from onMounted — so none of it runs during the static build.
+ * Inputs: wheel and trackpad, keyboard, touch. In the book every wheel event
+ * is handled here: the page scrolls by script (a short glide for mouse-wheel
+ * steps), so turning never depends on the browser agreeing to scroll a
+ * container inside a 3D scene. A page turns at its scroll edge only once the
+ * scroll has rested there for EDGE_REST and a fresh gesture starts, so the
+ * tail of a scroll never turns the page. Everything is wired in start(),
+ * called from onMounted, so none of it runs during the static build.
  *
  * @param {import('vue').Ref<HTMLElement|null>} bookRef the element whose
  *   `.sheet` children are the pages
@@ -37,35 +57,34 @@ import { onBeforeUnmount, ref } from 'vue'
 export function useFlipBook(bookRef, { onTurn, isLocked } = {}) {
   const current = ref(0)
 
-  const STAGGER = 140
   const COOLDOWN = 350
   const WHEEL_THRESHOLD = 70
-  const WHEEL_IDLE = 220
+  const WHEEL_IDLE = 180
+  const EDGE_REST = 150
   const SWIPE_X = 60
   const SWIPE_Y = 70
   const REDUCED_DUR = 200
+  const GRACE = 100
 
   /** @type {HTMLElement[]} */
   let sheets = []
-  let busy = false
-  let cooldownUntil = 0
-  let pending = null
-  let flipDur = 900
+  let flipDur = 700
   let reduceMq = null
-  const timers = new Set()
+  let cooldownUntil = 0
+  let lastScrollAt = 0
   const cleanups = []
 
-  const later = (fn, ms) => {
-    const t = setTimeout(() => {
-      timers.delete(t)
-      fn()
-    }, ms)
-    timers.add(t)
-  }
+  /**
+   * The turn in flight, if any.
+   * @type {null | { sheet: HTMLElement, dir: 1|-1, from: number, timer: number,
+   *   onEnd: (e: TransitionEvent) => void, focus: boolean }}
+   */
+  let turn = null
 
   const reduced = () => Boolean(reduceMq?.matches)
   const scroller = (k = current.value) => sheets[k]?.querySelector('.scroll') || null
   const locked = () => Boolean(isLocked?.())
+  const busy = () => turn !== null
 
   const atEnd = (sc) => !sc || sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2
   const atStart = (sc) => !sc || sc.scrollTop <= 2
@@ -88,17 +107,32 @@ export function useFlipBook(bookRef, { onTurn, isLocked } = {}) {
     sheets.forEach((s, k) => s.classList.toggle('landed', k === current.value))
   }
 
-  function settle() {
-    const book = bookRef.value
-    book.classList.add('instant')
-    sheets.forEach((s, k) => {
-      const read = k < current.value
+  /* Change a sheet's state without animating it. */
+  function snap(s, fn) {
+    s.classList.add('snap')
+    fn(s)
+    void s.offsetWidth // commit before transitions come back on
+    s.classList.remove('snap')
+  }
+
+  /* Put a sheet in a resting state — read (flipped, out of sight) or unread —
+     without animating, and only if it is not there already. */
+  function place(s, read) {
+    const ok =
+      s.classList.contains('flipped') === read &&
+      s.classList.contains('gone') === read &&
+      !s.classList.contains('turning')
+    if (ok) return
+    snap(s, () => {
       s.classList.toggle('flipped', read)
       s.classList.toggle('gone', read)
       s.classList.remove('turning')
     })
-    void book.offsetWidth // commit the jump before transitions come back on
-    book.classList.remove('instant')
+  }
+
+  /* Every sheet in the state the current page implies. */
+  function settle() {
+    sheets.forEach((s, k) => place(s, k < current.value))
     land()
   }
 
@@ -108,6 +142,51 @@ export function useFlipBook(bookRef, { onTurn, isLocked } = {}) {
     if (!h) return
     if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1')
     h.focus({ preventScroll: true })
+  }
+
+  /* End the turn in flight: on its transitionend, its timeout, or because a
+     new request interrupts it (then the next turn owns focus and cooldown).
+     Idempotent. */
+  function endTurn(interrupted = false) {
+    const t = turn
+    if (!t) return
+    turn = null
+    clearTimeout(t.timer)
+    t.sheet.removeEventListener('transitionend', t.onEnd)
+    settle()
+    if (interrupted) return
+    cooldownUntil = performance.now() + COOLDOWN
+    if (t.focus) focusHeading()
+  }
+
+  /**
+   * Animate one sheet: `sheet` ends flipped (dir 1) or unflipped (dir -1).
+   * The lock it takes is released by transitionend or by a timeout.
+   */
+  function animate(sheet, dir, from, focus) {
+    const dur = reduced() ? REDUCED_DUR : flipDur
+    const onEnd = (e) => {
+      if (e.target !== sheet) return
+      if (e.propertyName !== 'transform' && e.propertyName !== 'opacity') return
+      endTurn()
+    }
+    turn = { sheet, dir, from, focus, onEnd, timer: 0 }
+    turn.timer = setTimeout(endTurn, dur + GRACE)
+    sheet.addEventListener('transitionend', onEnd)
+    sheet.classList.remove('gone')
+    void sheet.offsetWidth // the start state is committed before the change
+    sheet.classList.add('turning')
+    sheet.classList.toggle('flipped', dir > 0)
+  }
+
+  /* Arrange everything except the turning sheet for a forward turn from
+     `from` that reveals `target`: the sheets in between are put away, the
+     target and everything after it wait unflipped underneath. */
+  function arrangeUnder(from, target) {
+    sheets.forEach((s, k) => {
+      if (k === from) return
+      place(s, k < target)
+    })
   }
 
   /**
@@ -124,17 +203,17 @@ export function useFlipBook(bookRef, { onTurn, isLocked } = {}) {
     const n = sheets.length
     if (!n) return
     target = Math.max(0, Math.min(n - 1, target))
-    if (busy) {
-      // Remember the latest request and honour it when this turn lands, so a
-      // click during a turn is not silently dropped.
-      pending = target
-      return
-    }
     if (target === current.value) return
 
+    // A forward turn in flight going further forward is retargeted: the same
+    // sheet keeps turning, only the page waiting underneath it changes.
+    // Anything else finishes the turn in flight first, instantly.
+    const retarget = Boolean(turn && !instant && turn.dir > 0 && target > turn.from)
+    if (!retarget) endTurn(true)
+
     const from = current.value
-    const dir = target > from ? 1 : -1
     current.value = target
+    lastScrollAt = performance.now() // a turn counts as movement for the wheel
 
     const landing = scroller(target)
     if (landing) landing.scrollTop = edge === 'bottom' ? landing.scrollHeight : 0
@@ -142,95 +221,129 @@ export function useFlipBook(bookRef, { onTurn, isLocked } = {}) {
     setAccess()
     onTurn?.(target, { instant })
 
+    if (retarget) {
+      arrangeUnder(turn.from, target)
+      turn.focus = focus
+      return
+    }
+
     if (instant) {
       settle()
       return
     }
 
-    const dur = reduced() ? REDUCED_DUR : flipDur
-    const stagger = reduced() ? 0 : STAGGER
-    const steps = []
-    if (dir > 0) for (let k = from; k < target; k++) steps.push(k)
-    else for (let k = from - 1; k >= target; k--) steps.push(k)
-
-    busy = true
-    steps.forEach((k, i) => {
-      const s = sheets[k]
-      if (dir < 0) s.classList.remove('gone')
-      later(() => {
-        requestAnimationFrame(() => {
-          s.classList.add('turning')
-          s.classList.toggle('flipped', dir > 0)
-        })
-        later(() => {
-          s.classList.remove('turning')
-          if (dir > 0) s.classList.add('gone')
-        }, dur)
-      }, i * stagger)
-    })
-
-    later(
-      () => {
-        busy = false
-        cooldownUntil = performance.now() + COOLDOWN
-        land()
-        if (focus) focusHeading()
-        if (pending !== null) {
-          const next = pending
-          pending = null
-          go(next)
-        }
-      },
-      dur + (steps.length - 1) * stagger + 20,
-    )
+    if (target > from) {
+      arrangeUnder(from, target)
+      animate(sheets[from], 1, from, focus)
+    } else {
+      // Back: the target turns back on top of the page being left. The sheets
+      // in between are unflipped out of sight and appear when it lands.
+      sheets.forEach((s, k) => {
+        if (k > target && k < from)
+          snap(s, () => {
+            s.classList.remove('flipped', 'turning')
+            s.classList.add('gone')
+          })
+      })
+      animate(sheets[target], -1, from, focus)
+    }
   }
 
   const next = (opts) => go(current.value + 1, opts)
   const prev = (opts) => go(current.value - 1, opts)
 
+  /* ---------- scrolling a page by script ----------
+     Trackpad deltas are small and frequent, so they apply as they come.
+     Mouse-wheel steps (100px or more) glide, so the page does not jump. */
+  let glide = null
+  let glideRaf = 0
+  function glideBy(sc, d) {
+    const max = sc.scrollHeight - sc.clientHeight
+    const base = glide?.sc === sc ? glide.to : sc.scrollTop
+    const to = Math.max(0, Math.min(max, base + d))
+    if (reduced() || Math.abs(d) < 40) {
+      stopGlide()
+      sc.scrollTop = to
+      return
+    }
+    glide = { sc, to }
+    if (!glideRaf) glideRaf = requestAnimationFrame(glideStep)
+  }
+  function glideStep() {
+    glideRaf = 0
+    const g = glide
+    if (!g) return
+    const now = g.sc.scrollTop
+    const step = (g.to - now) * 0.32
+    if (Math.abs(g.to - now) < 1) {
+      g.sc.scrollTop = g.to
+      glide = null
+      return
+    }
+    g.sc.scrollTop = now + step
+    glideRaf = requestAnimationFrame(glideStep)
+  }
+  function stopGlide() {
+    cancelAnimationFrame(glideRaf)
+    glideRaf = 0
+    glide = null
+  }
+
   /* ---------- wheel / trackpad ---------- */
   let acc = 0
   let lastWheel = 0
+  let gestureAt = 0
   function onWheel(e) {
     if (e.ctrlKey || locked()) return // ctrl+wheel is pinch-zoom
     const sc = scroller()
     if (!sc) return
+    e.preventDefault()
+
+    const now = performance.now()
+    // A pause in the stream starts a new gesture.
+    if (now - lastWheel > WHEEL_IDLE) {
+      acc = 0
+      gestureAt = now
+    }
+    lastWheel = now
+
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? sc.clientHeight : 1
     const dx = e.deltaX * unit
     const dy = e.deltaY * unit
     const horizontal = Math.abs(dx) > Math.abs(dy)
     const d = horizontal ? dx : dy
 
-    if (!horizontal) {
-      // Let the page scroll internally until it reaches an edge.
-      const canScroll = (d > 0 && !atEnd(sc)) || (d < 0 && !atStart(sc))
-      if (canScroll) {
-        // Over the section bar the wheel has nothing to scroll natively, so
-        // it scrolls the page on the reader's behalf.
-        if (!sc.contains(/** @type {Node} */ (e.target))) {
-          e.preventDefault()
-          sc.scrollTop += d
-        }
-        return
-      }
-    }
-
-    e.preventDefault()
-    const now = performance.now()
-    // Trackpad inertia keeps firing after a turn; the cooldown eats it so one
-    // gesture is one page.
-    if (busy || now < cooldownUntil) {
+    if (busy() || now < cooldownUntil) {
       acc = 0
       return
     }
-    if (now - lastWheel > WHEEL_IDLE) acc = 0
-    lastWheel = now
+
+    if (!horizontal && ((d > 0 && !atEnd(sc)) || (d < 0 && !atStart(sc)))) {
+      glideBy(sc, d)
+      acc = 0
+      return
+    }
+
+    // At the edge (or a sideways swipe): turn only once the page has rested
+    // for EDGE_REST and the gesture began after the last movement, so the
+    // tail of a scroll or of the previous turn never turns another page.
+    if (now - lastScrollAt < EDGE_REST || gestureAt < lastScrollAt) {
+      acc = 0
+      return
+    }
     acc += d
     if (Math.abs(acc) > WHEEL_THRESHOLD) {
       const dir = Math.sign(acc)
       acc = 0
       go(current.value + dir, { edge: dir < 0 && !horizontal ? 'bottom' : 'top' })
     }
+  }
+
+  /* Any movement of a page — wheel glide, keys, touch, a dragged scrollbar —
+     restarts the edge rest. Scroll does not bubble, so this listens in the
+     capture phase. */
+  function onScroll() {
+    lastScrollAt = performance.now()
   }
 
   /* ---------- touch ---------- */
@@ -345,8 +458,6 @@ export function useFlipBook(bookRef, { onTurn, isLocked } = {}) {
     const book = bookRef.value
     if (!book) return
     stop()
-    busy = false
-    pending = null
     current.value = 0
     sheets = Array.from(book.children).filter((el) => el.classList.contains('sheet'))
     sheets.forEach((s, k) => {
@@ -354,7 +465,7 @@ export function useFlipBook(bookRef, { onTurn, isLocked } = {}) {
     })
 
     const css = getComputedStyle(document.documentElement).getPropertyValue('--flip')
-    flipDur = (parseFloat(css) || 0.9) * (css.trim().endsWith('ms') ? 1 : 1000)
+    flipDur = (parseFloat(css) || 0.7) * (css.trim().endsWith('ms') ? 1 : 1000)
 
     reduceMq = window.matchMedia('(prefers-reduced-motion: reduce)')
 
@@ -368,14 +479,19 @@ export function useFlipBook(bookRef, { onTurn, isLocked } = {}) {
     }
     add(window, 'wheel', onWheel, { passive: false })
     add(window, 'keydown', onKeydown)
+    add(book, 'scroll', onScroll, { capture: true, passive: true })
     add(book, 'touchstart', onTouchStart, { passive: true })
     add(book, 'touchend', onTouchEnd, { passive: true })
   }
 
   function stop() {
     cleanups.splice(0).forEach((fn) => fn())
-    timers.forEach(clearTimeout)
-    timers.clear()
+    stopGlide()
+    if (turn) {
+      clearTimeout(turn.timer)
+      turn.sheet.removeEventListener('transitionend', turn.onEnd)
+      turn = null
+    }
   }
 
   /* Book mode off (the screen narrowed past the breakpoint): unwire the
@@ -383,10 +499,8 @@ export function useFlipBook(bookRef, { onTurn, isLocked } = {}) {
      current index is kept, so the stacked paper can scroll to it. */
   function detach() {
     stop()
-    busy = false
-    pending = null
     sheets.forEach((s) => {
-      s.classList.remove('flipped', 'gone', 'turning', 'landed', 'is-current')
+      s.classList.remove('flipped', 'gone', 'turning', 'landed', 'is-current', 'snap')
       s.inert = false
       s.removeAttribute('aria-hidden')
       s.style.zIndex = ''

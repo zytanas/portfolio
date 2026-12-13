@@ -60,18 +60,25 @@ const ids = () => props.pages.map((p) => p.id)
    shared link opens on the page the reader was looking at without a history
    entry per page. Through the router rather than history.replaceState, so the
    router's idea of the current location stays true; `quietNav` tells
-   scrollBehavior this navigation is a mirror, not a request to move. */
+   scrollBehavior this navigation is a mirror, not a request to move.
+
+   The router calls scrollBehavior after a nextTick it does not wait for, so
+   the replace() promise can settle first. The flag is therefore cleared a
+   macrotask later, and counted, so overlapping mirrors (a click during a
+   turn) never leave a stale page-open request behind to undo the click. */
 function mirror(k) {
   const page = props.pages[k]
   if (!page) return
   const hash = `#${page.id}`
   if (route.hash === hash) return
-  quietNav.on = true
+  quietNav.on++
   router
     .replace({ path: route.path, query: route.query, hash })
     .catch(() => {})
     .finally(() => {
-      quietNav.on = false
+      setTimeout(() => {
+        quietNav.on = Math.max(0, quietNav.on - 1)
+      }, 0)
     })
 }
 

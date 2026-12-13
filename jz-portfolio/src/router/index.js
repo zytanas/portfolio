@@ -36,8 +36,9 @@ export const BOOK_OPEN = 'book:open'
 
 /* Set while FlipBook mirrors the current page into the hash. That navigation
    reports where the reader already is, so scrollBehavior must not act on it —
-   in the stacked paper it would yank the window to the top of the page. */
-export const quietNav = { on: false }
+   in the stacked paper it would yank the window to the top of the page.
+   A count, not a flag: mirrors can overlap. */
+export const quietNav = { on: 0 }
 
 /* The section bar is fixed over the top of the stacked paper; an anchor has to
    land below it, not under it. Read from the token so the two cannot drift. */

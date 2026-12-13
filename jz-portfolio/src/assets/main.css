@@ -46,8 +46,8 @@
 
   /* The page-turn. Read by useFlipBook.js as well, so the timer that ends a
      turn and the transition that draws it cannot disagree. */
-  --flip: 0.9s;
-  --flip-ease: cubic-bezier(0.62, 0.04, 0.3, 1);
+  --flip: 0.7s;
+  --flip-ease: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 /* Tell the browser this page handles its own light and dark rendering.

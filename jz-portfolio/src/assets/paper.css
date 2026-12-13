@@ -107,18 +107,25 @@ html.is-book .sheet.flipped {
 html.is-book .sheet.gone {
   visibility: hidden;
 }
-html.is-book .book.instant .sheet {
-  transition: none;
+/* A state change that must not animate: a sheet put away under the one that
+   is turning, or the whole book settling after a turn. The doubled class
+   out-ranks the reduced-motion crossfade below, which is !important too. */
+html.is-book .book .sheet.snap.snap {
+  transition: none !important;
 }
 html.is-book .face {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
 }
+/* Both faces are drawn only while a sheet turns. At rest the back face is
+   not rendered and the front keeps ordinary backface visibility: Chrome will
+   not wheel- or touch-scroll a container inside a backface-hidden face, which
+   once left the book unable to scroll its page, and so unable to reach the
+   edge that turns it. */
 html.is-book .face.back {
   display: block;
+  visibility: hidden;
   transform: rotateY(180deg);
   background:
     repeating-linear-gradient(
@@ -128,8 +135,16 @@ html.is-book .face.back {
     ),
     var(--grain), var(--paper-back);
 }
-/* The shade that sweeps across a sheet while it turns, and the lifted edge
-   that shows it is a sheet and not a wipe. */
+html.is-book .sheet.turning .face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+html.is-book .sheet.turning .face.back {
+  visibility: visible;
+}
+/* The shade that sweeps across a turning sheet and the soft shadow it casts
+   both rise to the middle of the turn and fall away again, so the sheet
+   lifts off the page and settles instead of switching on. */
 html.is-book .face.front::after {
   content: '';
   position: absolute;
@@ -137,14 +152,31 @@ html.is-book .face.front::after {
   pointer-events: none;
   opacity: 0;
   z-index: 3;
-  background: linear-gradient(to left, var(--shade), transparent 55%);
-  transition: opacity calc(var(--flip) * 0.5) ease;
+  background: linear-gradient(to left, var(--shade), transparent 60%);
 }
 html.is-book .sheet.turning .face.front::after {
-  opacity: 1;
+  animation: sheet-shade var(--flip) var(--flip-ease) both;
 }
 html.is-book .sheet.turning .face {
-  box-shadow: 0 0 40px rgba(0, 0, 0, 0.25);
+  animation: sheet-shadow var(--flip) var(--flip-ease) both;
+}
+@keyframes sheet-shade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes sheet-shadow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  50% {
+    box-shadow: 0 0 56px 6px var(--shade);
+  }
 }
 html.is-book .scroll {
   position: absolute;
@@ -229,9 +261,6 @@ html.is-book .page {
     transition:
       opacity 0.2s ease,
       visibility 0s linear 0.2s !important;
-  }
-  html.is-book .book.instant .sheet {
-    transition: none !important;
   }
 }
 
