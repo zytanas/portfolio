@@ -233,8 +233,8 @@ onMounted(() => {
     min(
       calc((100vw - 2 * var(--margin-x) - 2 * var(--ear) - 2 * var(--gutter) - 12px) / 6.6),
       200px
-    )
-    / 0.84 var(--font-display);
+    ) /
+    0.84 var(--font-display);
   text-align: center;
   text-transform: uppercase;
   white-space: nowrap;

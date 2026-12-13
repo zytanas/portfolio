@@ -79,7 +79,8 @@ export const projects = [
        page prints under the blurb. Without it the page takes the sentences
        after the first; this description is a single sentence that the blurb
        already paraphrases, so the line is set apart here instead. */
-    detail: 'Built in Astro. The quote builder prices a job live from postcode, car size, package and add-ons.',
+    detail:
+      'Built in Astro. The quote builder prices a job live from postcode, car size, package and add-ons.',
     imageAlt:
       'Halden Mobile Detailing homepage — “Showroom finish. On your driveway.” beside a glossy red convertible.',
     tech: ['Concept', 'Landing Page', 'Astro'],
@@ -299,7 +300,7 @@ export const projects = [
       },
     ],
   },
-    {
+  {
     slug: 'marlboro',
     title: 'Marlboro.ph — Sustainability Page',
     description:
@@ -314,7 +315,7 @@ export const projects = [
     // front page (data/edition.js), which is why this entry has one.
     blurb:
       'Campaign page, designed mobile-first in Figma. The layout became the template for the brand’s 2027 promo pages.',
-    tech: ['Consumer','Rewards', 'Campaign', 'Figma'],
+    tech: ['Consumer', 'Rewards', 'Campaign', 'Figma'],
     links: [{ label: '↗', href: 'https://marlboro.ph/' }],
   },
   {
@@ -350,7 +351,6 @@ export const projects = [
     tech: ['Portfolio', 'TSX', 'Tailwind'],
     links: [{ label: '↗', href: 'https://lemonadezzz.vercel.app/' }],
   },
-
 ]
 
 export default projects

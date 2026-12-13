@@ -78,7 +78,8 @@ export const ABOUT = [
 ]
 
 // Printed under the front-page portrait.
-export const PORTRAIT_CAPTION = 'Julia Almoite, UI/UX engineer, working remote from the Philippines.'
+export const PORTRAIT_CAPTION =
+  'Julia Almoite, UI/UX engineer, working remote from the Philippines.'
 // The halftone's hint, wherever a print takes colour on hover or tap.
 export const PRINT_HINT = 'Hover or tap the print for colour.'
 

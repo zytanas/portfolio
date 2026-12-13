@@ -288,7 +288,13 @@ button {
   mask-image: linear-gradient(to right, transparent, #000 56px);
 }
 .sb-row.fade-l.fade-r {
-  mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 56px,
+    #000 calc(100% - 56px),
+    transparent
+  );
 }
 .sb-row a {
   flex: none;

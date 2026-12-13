@@ -18,9 +18,12 @@
             <span class="shipped-label">Shipped</span>
             <template v-for="(item, i) in shippedOf(job)" :key="item.project.slug"
               ><span v-if="i" class="sep" aria-hidden="true">·</span
-              ><RouterLink :to="item.to" :replace="item.to.path === '/'" aria-current-value="false">{{
-                item.project.title
-              }}</RouterLink></template
+              ><RouterLink
+                :to="item.to"
+                :replace="item.to.path === '/'"
+                aria-current-value="false"
+                >{{ item.project.title }}</RouterLink
+              ></template
             >
           </p>
         </div>
@@ -64,7 +67,9 @@ const roles = experience.filter((e) => !e.education)
 const schooling = experience.filter((e) => e.education)
 // "Shipping since 2023", from the same metric the front page prints.
 const since = metrics.find((m) => m.key === 'since')
-const sinceNote = since ? `${since.label[0].toUpperCase()}${since.label.slice(1)} ${since.value}.` : ''
+const sinceNote = since
+  ? `${since.label[0].toUpperCase()}${since.label.slice(1)} ${since.value}.`
+  : ''
 const pull = recommendations.find((r) => r.pull) ?? null
 
 const shippedOf = (job) =>

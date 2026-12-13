@@ -1,5 +1,8 @@
 <template>
-  <SectionHead title="Letters to the editor" :note="`${recommendations.length} letters, printed in full`" />
+  <SectionHead
+    title="Letters to the editor"
+    :note="`${recommendations.length} letters, printed in full`"
+  />
   <p class="dek letters-dek">{{ LETTERS_DEK }}</p>
 
   <!-- Every recommendation, as written, flowing down newspaper columns. No

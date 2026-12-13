@@ -4,7 +4,7 @@
    Global rather than scoped: the grammar (kicker tabs, rules, deks,
    halftone screens) is shared by every page component, and the book
    rules have to reach markup rendered by several components at once
-   (FlipBook's <main>, PaperPage's sheets, BookControls).
+   (FlipBook's <main>, PaperPage's sheets, SectionBar).
 
    Two modes, one markup:
    - Stacked (the default, and all a crawler or a no-JS visitor ever
@@ -378,7 +378,7 @@ html.is-book .page {
   text-transform: uppercase;
 }
 
-/* "Continued on C2" style links. */
+/* "Continued on The Long Read" style links. */
 .jump {
   display: block;
   margin-top: 8px;
@@ -453,8 +453,8 @@ html.is-book .page {
   /* Oswald Bold caps run about 0.55em a letter: past the poster size, the
      longest word is held to the measure. */
   font: 700
-    min(var(--section-size), calc((100vw - 2 * var(--margin-x)) / (var(--longest, 8) * 0.58)))
-    / 0.84 var(--font-display);
+    min(var(--section-size), calc((100vw - 2 * var(--margin-x)) / (var(--longest, 8) * 0.58))) /
+    0.84 var(--font-display);
   letter-spacing: -0.005em;
   text-transform: uppercase;
   overflow-wrap: break-word;

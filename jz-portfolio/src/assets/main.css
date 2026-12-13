@@ -79,49 +79,91 @@ html[data-mode='dark'] {
 
 /* ---------- neutral (grey stock) ---------- */
 html[data-mode='light'] {
-  --bg: #ebe9e4; --paper-back: #dcd9d2; --surface: #e4e2dc; --surface-2: #dcd9d2;
-  --card: #e4e2dc; --card-hi: #dcd9d2;
-  --border: #1a1a19; --border-soft: #a3a09a;
-  --text: #1a1a19; --text-dim: #474643; --text-faint: #5c5a55;
+  --bg: #ebe9e4;
+  --paper-back: #dcd9d2;
+  --surface: #e4e2dc;
+  --surface-2: #dcd9d2;
+  --card: #e4e2dc;
+  --card-hi: #dcd9d2;
+  --border: #1a1a19;
+  --border-soft: #a3a09a;
+  --text: #1a1a19;
+  --text-dim: #474643;
+  --text-faint: #5c5a55;
   --plate: #f2f1ee;
 }
 html[data-mode='dark'] {
-  --bg: #1a1a19; --paper-back: #252524; --surface: #1f1f1e; --surface-2: #252524;
-  --card: #1f1f1e; --card-hi: #252524;
-  --border: #e8e7e3; --border-soft: #55534f;
-  --text: #e8e7e3; --text-dim: #b3b1ab; --text-faint: #97958f;
+  --bg: #1a1a19;
+  --paper-back: #252524;
+  --surface: #1f1f1e;
+  --surface-2: #252524;
+  --card: #1f1f1e;
+  --card-hi: #252524;
+  --border: #e8e7e3;
+  --border-soft: #55534f;
+  --text: #e8e7e3;
+  --text-dim: #b3b1ab;
+  --text-faint: #97958f;
   --plate: #ecebe7;
 }
 
 /* ---------- warm (cream newsprint) — the default ---------- */
 html[data-mode='light'][data-ink='warm'] {
-  --bg: #eee6d3; --paper-back: #e3d9c2; --surface: #e7dfcb; --surface-2: #e3d9c2;
-  --card: #e7dfcb; --card-hi: #e3d9c2;
-  --border: #1c1a16; --border-soft: #a69c8a;
-  --text: #1c1a16; --text-dim: #4b453b; --text-faint: #62594b;
+  --bg: #eee6d3;
+  --paper-back: #e3d9c2;
+  --surface: #e7dfcb;
+  --surface-2: #e3d9c2;
+  --card: #e7dfcb;
+  --card-hi: #e3d9c2;
+  --border: #1c1a16;
+  --border-soft: #a69c8a;
+  --text: #1c1a16;
+  --text-dim: #4b453b;
+  --text-faint: #62594b;
   --plate: #f4f0e9;
 }
 html[data-mode='dark'][data-ink='warm'] {
-  --bg: #1b1915; --paper-back: #26231d; --surface: #211e19; --surface-2: #26231d;
-  --card: #211e19; --card-hi: #26231d;
-  --border: #ece4d2; --border-soft: #5a5244;
-  --text: #ece4d2; --text-dim: #b9af9c; --text-faint: #9c927f;
+  --bg: #1b1915;
+  --paper-back: #26231d;
+  --surface: #211e19;
+  --surface-2: #26231d;
+  --card: #211e19;
+  --card-hi: #26231d;
+  --border: #ece4d2;
+  --border-soft: #5a5244;
+  --text: #ece4d2;
+  --text-dim: #b9af9c;
+  --text-faint: #9c927f;
   --plate: #f4f0e9;
 }
 
 /* ---------- cool (bluish stock) ---------- */
 html[data-mode='light'][data-ink='cool'] {
-  --bg: #e6e9ea; --paper-back: #d6dbde; --surface: #dfe3e5; --surface-2: #d6dbde;
-  --card: #dfe3e5; --card-hi: #d6dbde;
-  --border: #15191c; --border-soft: #9aa3aa;
-  --text: #15191c; --text-dim: #424a51; --text-faint: #56606a;
+  --bg: #e6e9ea;
+  --paper-back: #d6dbde;
+  --surface: #dfe3e5;
+  --surface-2: #d6dbde;
+  --card: #dfe3e5;
+  --card-hi: #d6dbde;
+  --border: #15191c;
+  --border-soft: #9aa3aa;
+  --text: #15191c;
+  --text-dim: #424a51;
+  --text-faint: #56606a;
   --plate: #eef1f3;
 }
 html[data-mode='dark'][data-ink='cool'] {
-  --bg: #171a1d; --paper-back: #22272b; --surface: #1c2024; --surface-2: #22272b;
-  --card: #1c2024; --card-hi: #22272b;
-  --border: #e3e8eb; --border-soft: #4c555c;
-  --text: #e3e8eb; --text-dim: #aab3ba; --text-faint: #8e98a0;
+  --bg: #171a1d;
+  --paper-back: #22272b;
+  --surface: #1c2024;
+  --surface-2: #22272b;
+  --card: #1c2024;
+  --card-hi: #22272b;
+  --border: #e3e8eb;
+  --border-soft: #4c555c;
+  --text: #e3e8eb;
+  --text-dim: #aab3ba;
+  --text-faint: #8e98a0;
   --plate: #eef1f3;
 }
 
@@ -188,7 +230,9 @@ html[data-mode='dark'][data-ink='cool'] {
        the page never scrolls; the sheets do. */
     overflow-x: hidden;
     overflow-x: clip;
-    transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+    transition:
+      background var(--dur) var(--ease),
+      color var(--dur) var(--ease);
   }
   ::selection {
     background: var(--text);
@@ -206,7 +250,12 @@ html[data-mode='dark'][data-ink='cool'] {
     font: inherit;
     color: inherit;
   }
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: var(--font-display);
     font-weight: 700;
     margin: 0;
@@ -245,7 +294,9 @@ html[data-mode='dark'][data-ink='cool'] {
        its padding on every line fragment. */
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
-    transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+    transition:
+      background var(--dur) var(--ease),
+      color var(--dur) var(--ease);
   }
   .hl::selection {
     background: var(--bg);
@@ -267,7 +318,10 @@ html[data-mode='dark'][data-ink='cool'] {
     letter-spacing: 0.12em;
     text-transform: uppercase;
     cursor: pointer;
-    transition: background 0.15s var(--ease), color 0.15s var(--ease), border-color 0.15s var(--ease);
+    transition:
+      background 0.15s var(--ease),
+      color 0.15s var(--ease),
+      border-color 0.15s var(--ease);
   }
   .btn:hover {
     background: var(--text);

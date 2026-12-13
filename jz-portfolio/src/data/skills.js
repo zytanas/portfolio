@@ -58,7 +58,10 @@ export const skills = [
         slug: 'vibeteams',
         note: 'The same room concept works for a solo user, a family and an enterprise.',
       },
-      { slug: 'prestige-paper-products', note: 'A reusable layout system under the revamped storefront.' },
+      {
+        slug: 'prestige-paper-products',
+        note: 'A reusable layout system under the revamped storefront.',
+      },
     ],
   },
   {
@@ -77,7 +80,10 @@ export const skills = [
     proof: [
       { slug: 'vibeteams', note: 'Built the Vue 3 frontend. Live at vibeteams.ai.' },
       { slug: 'synerpark', note: 'Built the Nuxt frontend. It runs at real parking sites.' },
-      { slug: 'halden', note: 'Built in Astro, with a quote builder that prices the job as you go.' },
+      {
+        slug: 'halden',
+        note: 'Built in Astro, with a quote builder that prices the job as you go.',
+      },
     ],
   },
 ]

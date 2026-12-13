@@ -1,5 +1,5 @@
 <template>
-  <div class="flex items-center gap-[9px]">
+  <div class="flex items-center gap-[12px]">
     <span class="mono">ink</span>
     <button
       v-for="option in inks"
@@ -40,6 +40,13 @@ const inks = [
   border: 1px solid var(--border);
   position: relative;
   transition: 0.2s var(--ease);
+}
+/* 44px hit area around the 22px swatch; the gap between swatches is wide
+   enough that neighbouring areas only meet, never overlap. */
+.ink::before {
+  content: '';
+  position: absolute;
+  inset: -11px;
 }
 .ink:hover {
   transform: scale(1.12);

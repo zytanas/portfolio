@@ -5,7 +5,12 @@
   <h3 class="hed xl tb-hed">{{ stackTotal }} tools in circulation</h3>
 
   <div class="groups">
-    <section v-for="group in stack" :key="group.label" class="group" :aria-labelledby="`tb-${group.cat}`">
+    <section
+      v-for="group in stack"
+      :key="group.label"
+      class="group"
+      :aria-labelledby="`tb-${group.cat}`"
+    >
       <header class="group-head">
         <h4 :id="`tb-${group.cat}`" class="hed l">{{ group.label }}</h4>
         <p class="count">{{ group.items.length }} listed</p>

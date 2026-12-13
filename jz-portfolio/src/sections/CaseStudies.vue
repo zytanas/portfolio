@@ -36,8 +36,9 @@
           <p class="jump">
             <template v-if="leadPage">
               The full case study is
-              <RouterLink :to="{ path: '/', hash: `#${leadPage.id}` }" replace
-                >{{ leadPage.label }}</RouterLink
+              <RouterLink :to="{ path: '/', hash: `#${leadPage.id}` }" replace>{{
+                leadPage.label
+              }}</RouterLink
               >.
             </template>
             <template v-if="linkOf(lead)">

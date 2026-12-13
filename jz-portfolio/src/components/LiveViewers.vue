@@ -130,6 +130,4 @@ onUnmounted(leave)
     display: none;
   }
 }
-
-
 </style>
