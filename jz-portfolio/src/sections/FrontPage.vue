@@ -4,6 +4,12 @@
        box below, so nothing above the nameplate repeats them. -->
   <header class="fp-head">
     <p class="masthead">{{ MASTHEAD }}</p>
+    <!-- Today's date in Manila. Filled in onMounted only: the prerendered
+         HTML carries an empty slot (a no-break space, so the baseline is
+         already there), so a static build never prints a stale date and
+         hydration has nothing to disagree about. The slot's width is
+         reserved in CSS, so the masthead does not move when it fills. -->
+    <time class="fp-date" :datetime="today.iso || null">{{ today.label || ' ' }}</time>
   </header>
 
   <!-- DOM order is headline → lead story → rail → portrait column, and the
@@ -127,12 +133,14 @@
 </template>
 
 <script setup>
+import { onMounted, reactive } from 'vue'
 import { RouterLink } from 'vue-router'
 import PortraitFrame from '../components/PortraitFrame.vue'
 import {
   ABOUT,
   AVAILABILITY,
   AVAILABLE_NOTE,
+  EDITION_TIME_ZONE,
   EMAIL,
   FULL_NAME,
   JOB_TITLE,
@@ -156,6 +164,28 @@ const featuredItems = FRONT_FEATURED.map((slug) => ({
   to: storyLink(slug),
 }))
 
+/* The date beside the nameplate, e.g. SUNDAY, DECEMBER 13, 2026 (the caps
+   are CSS), and its machine form, 2026-12-13, both in Manila. Browser only:
+   see the comment on the <time> above. */
+const today = reactive({ label: '', iso: '' })
+onMounted(() => {
+  const now = new Date()
+  const zone = { timeZone: EDITION_TIME_ZONE }
+  today.label = new Intl.DateTimeFormat('en-US', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    ...zone,
+  }).format(now)
+  const part = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', { year: 'numeric', month: '2-digit', day: '2-digit', ...zone })
+      .formatToParts(now)
+      .map((p) => [p.type, p.value]),
+  )
+  today.iso = `${part.year}-${part.month}-${part.day}`
+})
+
 </script>
 
 <style scoped>
@@ -163,18 +193,39 @@ const featuredItems = FRONT_FEATURED.map((slug) => ({
    The masthead fills the measure: Oswald Bold sets THE JZOA DAILY about
    6.07em wide (6.15 leaves room for rounding and the fallback face), so
    the measure divided by that fills the line. Capped at 240px on very wide
-   screens. */
+   screens. From 768px up the date shares the line, on the nameplate's
+   baseline, so the nameplate fills what the date leaves. */
 .fp-head {
+  /* The date's slot. JetBrains Mono advances 0.6em a character, plus 0.1em
+     of tracking: the longest date, WEDNESDAY, SEPTEMBER 30, 2026, is 29
+     characters, 20.3em. Reserved up front so nothing moves when it fills. */
+  --date-size: 13px;
+  --date-w: calc(var(--date-size) * 20.5);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gutter);
   border-bottom: 5px solid var(--border);
   padding-bottom: clamp(6px, 1vh, 12px);
   margin-bottom: clamp(16px, 2.6vh, 30px);
 }
 .masthead {
-  font: 700 min(calc((100vw - 2 * var(--margin-x) - 12px) / 6.15), 240px) / 0.84
-    var(--font-display);
+  font: 700
+    min(calc((100vw - 2 * var(--margin-x) - 12px - var(--date-w) - var(--gutter)) / 6.15), 240px) /
+    0.84 var(--font-display);
   text-transform: uppercase;
   white-space: nowrap;
   letter-spacing: -0.005em;
+}
+.fp-date {
+  flex: none;
+  width: var(--date-w);
+  text-align: right;
+  font: 500 var(--date-size) / 1 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-dim);
 }
 
 /* ---------- the page ----------
@@ -408,6 +459,21 @@ const featuredItems = FRONT_FEATURED.map((slug) => ({
 
 /* ---------- phone: one column ---------- */
 @media (max-width: 767.98px) {
+  /* the date drops under the nameplate, flush left, and the nameplate takes
+     the whole measure again */
+  .fp-head {
+    --date-size: 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .masthead {
+    font-size: min(calc((100vw - 2 * var(--margin-x) - 12px) / 6.15), 240px);
+  }
+  .fp-date {
+    width: auto;
+    text-align: left;
+  }
   .fp-grid {
     display: flex;
     flex-direction: column;

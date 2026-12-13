@@ -252,6 +252,14 @@ console.log('\nchange request')
   if (home.includes('Most teams split that into two roles')) fail('the italic front-page lede is back')
   if (/press\s*(<b>)?\s*T\b/i.test(home)) fail('a "press T" hint is back')
 
+  /* Round 4 — the date beside the nameplate is the reader's today, so the
+     build must not print one: the slot is there, holding only a no-break
+     space, and the browser fills it in. */
+  const dateSlot = home.match(/<time[^>]*class="fp-date"[^>]*>([\s\S]*?)<\/time>/)
+  if (!dateSlot) fail('the front page has no date slot beside the nameplate')
+  else if (dateSlot[1].replace(/&nbsp;|&#160;| |\s/g, '') !== '')
+    fail(`the prerendered front page froze a date: "${dateSlot[1]}"`)
+
   // 08 — one term everywhere.
   if (home.includes('>Praise<')) fail('nav still says "Praise"')
 

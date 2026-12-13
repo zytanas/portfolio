@@ -53,6 +53,9 @@ export const EMAIL = 'juliazyrene23@gmail.com'
    folio bar, and the availability notice in the classifieds.
    ------------------------------------------------------------------ */
 export const MASTHEAD = 'The JZOA Daily'
+// The paper is published from Manila, so the front page's date is Manila's
+// date, wherever the reader is.
+export const EDITION_TIME_ZONE = 'Asia/Manila'
 
 // Was the `availability --now` line in the old contact terminal.
 export const AVAILABILITY = 'open · frontend · ui/ux · design systems · freelance'
