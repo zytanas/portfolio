@@ -308,6 +308,23 @@ html.is-book .page {
   background: var(--accent);
 }
 
+/* Tinted panel: where a sentence has to stand out. Red fills are for short
+   things only (see the rule in main.css), so a claim or an address worth
+   reading sits on a ground a shade off the paper, in normal ink, with the
+   red as a rule down its left edge. */
+.tint-panel {
+  background: var(--tint);
+  color: var(--text);
+  border-left: 4px solid var(--accent);
+  padding: 14px 18px;
+}
+.tint-panel-label {
+  font: 700 12px var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
 /* Headlines, one step up from round one to sit under section heads that
    are now poster-sized. Long words may break rather than push the page
    sideways on a phone. */

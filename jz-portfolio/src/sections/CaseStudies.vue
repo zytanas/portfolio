@@ -56,8 +56,8 @@
             <p class="drop">{{ lead.blurb }}</p>
             <p>{{ detailLine(lead) }}</p>
           </div>
-          <div v-if="hasOutcome(lead)" class="result">
-            <h4>The result</h4>
+          <div v-if="hasOutcome(lead)" class="result tint-panel">
+            <h4 class="tint-panel-label">The result</h4>
             <p>{{ lead.outcome.body }}</p>
           </div>
           <p class="stack-line"><b>Stack</b>{{ stackOf(lead) }}</p>
@@ -144,16 +144,12 @@ const stackOf = (p) => {
 .lead-text .body p + p {
   margin-top: 0.5em;
 }
-/* The spread's red block: the lead's result, as a solid red panel. */
+/* The lead's result, in the tinted panel (paper.css): a sentence, so not
+   on red. */
 .result {
   margin-top: 14px;
-  padding: 12px 14px;
-  background: var(--accent);
-  color: var(--on-accent);
 }
 .result h4 {
-  font: 700 13px var(--font-mono);
-  letter-spacing: 0.12em;
   margin-bottom: 4px;
 }
 .result p {

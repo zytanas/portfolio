@@ -63,9 +63,9 @@
     <div
       v-if="project.outcome"
       class="result"
-      :class="{ 'is-todo': !filled(project.outcome.body) }"
+      :class="filled(project.outcome.body) ? 'tint-panel' : 'is-todo'"
     >
-      <h4 class="result-head">The result</h4>
+      <h4 class="result-head tint-panel-label">The result</h4>
       <p v-if="filled(project.outcome.body)">{{ project.outcome.body }}</p>
       <p v-else class="todo">{{ project.outcome.todo }}</p>
     </div>
@@ -174,15 +174,16 @@ const filled = (v) => Boolean(v && String(v).trim())
   margin-bottom: 10px;
 }
 
-/* The spread's red block: the one claim in the study. */
+/* The one claim in the study, in the tinted panel (paper.css): a sentence
+   to read, so not on red. */
 .result {
   margin-top: 18px;
   padding: 14px 18px;
-  background: var(--accent);
-  color: var(--on-accent);
 }
-.result .result-head {
-  border-color: var(--on-accent);
+.result.tint-panel .result-head {
+  border-bottom: 0;
+  padding-bottom: 0;
+  margin-bottom: 6px;
 }
 .result p {
   font: 400 17px/1.45 var(--font-serif);

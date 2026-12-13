@@ -14,7 +14,7 @@ const AA_LARGE = 3
 // Mirrors the ramps in src/assets/main.css. Keep in step with them.
 //
 // `surfaces` are everything body text sits on: the paper, the boxed panels
-// (surface) and the back of a sheet / tinted boxes (surface-2). `text` is
+// (surface), the back of a sheet (surface-2) and the .tint-panel (tint). `text` is
 // the ink ramp plus --accent-text, the red that small red type uses, so it
 // is checked on every surface too. `pairs` are one-off combinations at body
 // size: small type on the red fill, and on the charcoal panel. `large` are
@@ -37,13 +37,13 @@ const cell = (surfaces, text, accentText, panel) => ({
 })
 const THEMES = {
   light: cell(
-    { bg: '#efe7d6', surface: '#e9e0cd', 'surface-2': '#e3d9c4' },
+    { bg: '#efe7d6', surface: '#e9e0cd', 'surface-2': '#e3d9c4', tint: '#e6dcc8' },
     { text: '#262626', 'text-dim': '#4b4640', 'text-faint': '#5e574e' },
     '#b42a25',
     '#262626',
   ),
   dark: cell(
-    { bg: '#282521', surface: '#2e2b26', 'surface-2': '#34302b' },
+    { bg: '#282521', surface: '#2e2b26', 'surface-2': '#34302b', tint: '#3a352f' },
     { text: '#efe7d6', 'text-dim': '#c6bca9', 'text-faint': '#aba190' },
     '#ff7b6f',
     '#161616',

@@ -13,10 +13,14 @@
 
    One accent, red #e5413f, used the way a poster uses it: as
    solid fills and large type (kicker tabs, the active section
-   underline, a red panel per spread, big figures, highlight
-   bars). It is too light for small text on the paper, so:
-   - small text ON red uses --on-accent (#111: neither cream nor
-     charcoal clears 4.5:1 on this red);
+   underline, big figures, highlight bars, decorative blocks).
+   RULE: solid red fills carry short things only, a label, a
+   number, a few words. Never a sentence or a paragraph: text
+   that has to be read goes in a .tint-panel (--tint ground,
+   normal ink, a red rule on its left). The red is too light for
+   small text on the paper, so:
+   - a short label ON red uses --on-accent (#111: neither cream
+     nor charcoal clears 4.5:1 on this red);
    - small red text on the paper uses --accent-text, a deeper
      (light) or lighter (dark) red that passes;
    - large type may use --accent itself (3:1, large-text AA).
@@ -112,6 +116,9 @@ html[data-mode='light'] {
   --text: #262626;
   --text-dim: #4b4640;
   --text-faint: #5e574e;
+  /* the calm box for a sentence that must stand out: a shade darker than
+     the paper, with a red rule down its left edge (.tint-panel) */
+  --tint: #e6dcc8;
 }
 html[data-mode='dark'] {
   --bg: #282521;
@@ -125,6 +132,8 @@ html[data-mode='dark'] {
   --text: #efe7d6;
   --text-dim: #c6bca9;
   --text-faint: #aba190;
+  /* a shade lighter than the paper, for the same box */
+  --tint: #3a352f;
 }
 
 /* Set by the blocking script in index.html when the intro has already played

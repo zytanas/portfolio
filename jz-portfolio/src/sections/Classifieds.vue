@@ -11,9 +11,9 @@
         <p class="ad-name">{{ FULL_NAME }} · {{ JOB_TITLE }}</p>
       </div>
 
-      <div class="ad inv">
-        <h3 class="ad-head">Email</h3>
-        <a class="ad-link" :href="`mailto:${EMAIL}`">{{ EMAIL }}</a>
+      <div class="ad mail tint-panel">
+        <h3 class="ad-head tint-panel-label">Email</h3>
+        <a class="ad-mail" :href="`mailto:${EMAIL}`">{{ EMAIL }}</a>
       </div>
       <div v-for="p in profiles" :key="p.href" class="ad">
         <h3 class="ad-head">{{ p.label }}</h3>
@@ -127,7 +127,8 @@ async function send(e) {
 .cl-ads {
   grid-column: 1 / 8;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* the two profile ads side by side; the big ad and the email span both */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   align-items: stretch;
 }
@@ -210,15 +211,34 @@ async function send(e) {
   text-align: center;
   font: italic 16px var(--font-serif);
 }
-/* The email ad is the page's red block. */
-.ad.inv {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: var(--accent);
+/* The email ad, in the tinted panel (paper.css): an address someone has to
+   read and copy, so it is never set on red. It spans the row so the address
+   prints large on one line, in normal ink, and stays selectable; hover and
+   focus turn its underline red. */
+.ad.mail {
+  grid-column: 1 / -1;
+  /* .ad's box border would win over the panel's rule here, so restate it */
+  border: 0;
+  border-left: 4px solid var(--accent);
 }
-.ad.inv .ad-link:hover {
-  color: var(--on-accent);
+.ad-mail {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 600 clamp(20px, 1.8vw, 28px) / 1.2 var(--font-serif);
+  color: var(--text);
+  overflow-wrap: anywhere;
+  user-select: text;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--text) 35%, transparent);
   text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 0.15s var(--ease);
+}
+.ad-mail:hover,
+.ad-mail:focus-visible {
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 3px;
 }
 
 /* ---- coupon ---- */
