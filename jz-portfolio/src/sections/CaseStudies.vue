@@ -43,7 +43,12 @@
 
       <div class="lead-cols">
         <figure class="lead-fig">
-          <PressPhoto :project="lead" variant="card" />
+          <PressPhoto
+            :project="lead"
+            variant="card"
+            :to="leadPage ? { path: '/', hash: `#${leadPage.id}` } : null"
+            :href="leadPage ? '' : linkOf(lead)?.href || ''"
+          />
           <figcaption v-if="lead.imageAlt" class="cap">{{ lead.imageAlt }}</figcaption>
         </figure>
         <div class="lead-text">
@@ -62,7 +67,12 @@
 
     <div class="sides">
       <article v-for="p in sideStories" :key="p.slug" class="story side-story">
-        <PressPhoto class="side-fig" :project="p" variant="panel" />
+        <PressPhoto
+          class="side-fig"
+          :project="p"
+          variant="panel"
+          :href="linkOf(p)?.href || ''"
+        />
         <div class="side-text">
           <p class="kicker">{{ p.tech[0] }}</p>
           <h3 class="hed m">{{ p.hed || p.title }}</h3>

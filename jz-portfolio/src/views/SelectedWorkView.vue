@@ -43,7 +43,12 @@
             >
           </p>
           <p v-else-if="entry.project.status" class="credit">{{ entry.project.status }}</p>
-          <PressPhoto class="entry-photo" :project="entry.project" variant="card" />
+          <PressPhoto
+            class="entry-photo"
+            :project="entry.project"
+            variant="card"
+            :href="linkOf(entry.project)?.href || ''"
+          />
           <p v-if="entry.project.role" class="credit">{{ entry.project.role }}</p>
           <div class="body">
             <p>{{ entry.project.description }}</p>

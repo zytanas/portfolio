@@ -543,42 +543,61 @@ html.is-book .page {
   font-style: normal;
 }
 
-/* ---------- halftone press photo ----------
-   The photo prints grayscale under a dot screen: a mesh in the paper colour
-   with round holes, laid over the image, so the picture shows through as
-   dots. Built from --bg, so it is right in every theme cell. Hover, focus
-   within, or a tap (.is-on) lifts the screen and the colour comes back —
-   the colours are hiding in the case studies. */
+/* ---------- press photo ----------
+   A project picture printed in the poster's inks. The duotone print (the
+   #duotone filter in App.vue: charcoal shadows, red mid-tones, cream
+   highlights) sits over the full-colour shot, under a light, fine dot screen
+   in the paper colour. The screen is faint enough that type and UI in the
+   screenshot stay readable.
+
+   Hover, focus within the story, or a tap (.is-on) fades the print and the
+   screen away to the colour underneath, and the shot pans slowly down to
+   the ~14% held back at rest (see ProjectThumb). The colours are hiding in the case studies. */
 .press {
   position: relative;
   margin: 0;
   border: 1px solid var(--border);
   overflow: hidden;
-  background: var(--plate);
   cursor: pointer;
 }
-.press img {
-  filter: grayscale(1) contrast(1.12);
-  transition: filter 0.35s var(--ease);
+.press-link {
+  display: block;
+}
+.press .thumb-img,
+.press .thumb-print {
+  transition:
+    transform 1.8s cubic-bezier(0.33, 0, 0.2, 1),
+    opacity 0.45s var(--ease);
 }
 .press::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(circle at center, transparent 0.85px, var(--bg) 1.45px) 0 0 / 4px 4px;
-  opacity: 0.5;
-  transition: opacity 0.35s var(--ease);
+  background: radial-gradient(circle at center, transparent 0.55px, var(--bg) 1px) 0 0 / 3px 3px;
+  opacity: 0.18;
+  transition: opacity 0.45s var(--ease);
 }
-.press:hover img,
-.press.is-on img,
-.story:focus-within .press img {
-  filter: none;
+.press:hover .thumb-print,
+.press.is-on .thumb-print,
+.story:focus-within .press .thumb-print {
+  opacity: 0;
 }
 .press:hover::after,
 .press.is-on::after,
 .story:focus-within .press::after {
   opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .press:hover .thumb-img,
+  .press:hover .thumb-print,
+  .press.is-on .thumb-img,
+  .press.is-on .thumb-print,
+  .story:focus-within .press .thumb-img,
+  .story:focus-within .press .thumb-print {
+    /* in the image's own height: 1 - 0.86 is the part held back */
+    transform: translateY(-14%);
+  }
 }
 
 /* ---------- responsive ----------

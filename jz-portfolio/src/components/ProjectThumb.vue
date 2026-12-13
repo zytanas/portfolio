@@ -1,26 +1,38 @@
 <template>
   <!-- The box reserves its space from the aspect ratio alone, so the page
-       does not jump when a lazy image finally arrives. Printed as a halftone
-       by the .press frame around it (components/paper/PressPhoto.vue). -->
+       does not jump when a lazy image finally arrives. Two copies of the same
+       file: the full-colour shot, and over it the printed one (duotone, see
+       the #duotone filter in App.vue). PressPhoto fades the print away on
+       hover, focus or tap to show the colour underneath. Same URL, so the
+       browser fetches it once. -->
   <div class="thumb" :class="`thumb--${variant}`">
-    <img
-      v-if="src"
-      class="thumb-img"
-      :src="src"
-      :alt="alt"
-      loading="lazy"
-      decoding="async"
-      :style="project.imageFocus ? { objectPosition: project.imageFocus } : null"
-      :width="WIDTHS[variant]"
-      :height="Math.round((WIDTHS[variant] * 10) / 16)"
-    />
+    <template v-if="src">
+      <img
+        class="thumb-img"
+        :src="src"
+        :alt="alt"
+        loading="lazy"
+        decoding="async"
+        :style="project.imageFocus ? { objectPosition: project.imageFocus } : null"
+        :width="WIDTHS[variant]"
+        :height="Math.round((WIDTHS[variant] * 10) / 16)"
+      />
+      <img
+        class="thumb-print"
+        :src="src"
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        decoding="async"
+        :style="project.imageFocus ? { objectPosition: project.imageFocus } : null"
+        :width="WIDTHS[variant]"
+        :height="Math.round((WIDTHS[variant] * 10) / 16)"
+      />
+    </template>
 
     <!-- No artwork yet. A hatched plate keeps the grid composed instead of
-         leaving a hole. Deliberately wordless: an earlier version put the
-         project's index here, which sat directly above the card's own index
-         label and read as a duplication rather than a placeholder. Decorative,
-         so it stays out of the accessibility tree entirely — "no image yet" is
-         not something a screen reader needs to hear seven times. -->
+         leaving a hole. Deliberately wordless, and decorative, so it stays
+         out of the accessibility tree entirely. -->
     <div v-else class="thumb-fallback" aria-hidden="true"></div>
   </div>
 </template>
@@ -29,13 +41,13 @@
 import { computed } from 'vue'
 
 /* Images are resolved by convention rather than imported per project, so that
-   the seven files can land later without a code change — and so that a missing
+   the files can land later without a code change — and so that a missing
    file degrades to the fallback tile instead of breaking the build the way a
    static `import` of a non-existent path would.
 
-   eager, because the set is seven small files and the alternative is a promise
-   per card just to learn a URL. `query: '?url'` keeps Vite's hashed asset URL
-   rather than inlining the bytes. */
+   eager, because the set is a handful of small files and the alternative is
+   a promise per card just to learn a URL. `query: '?url'` keeps Vite's hashed
+   asset URL rather than inlining the bytes. */
 const FILES = import.meta.glob('../assets/images/work/*.{webp,png,jpg,jpeg,avif}', {
   eager: true,
   query: '?url',
@@ -73,20 +85,30 @@ const alt = computed(() => props.project.imageAlt || props.project.title)
 </script>
 
 <style scoped>
+/* The frame is a little shorter than the 16:10 screenshots, and both
+   copies hang from its top at 116% of its height: the bottom ~14% of the
+   shot is held back, with nothing cropped from the sides. PressPhoto pans
+   down to it on hover. */
 .thumb {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 8.6;
   background: var(--surface-2);
 }
-.thumb-img {
+.thumb-img,
+.thumb-print {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: calc(100% / 0.86);
   object-fit: cover;
   /* the crop favours the top of a screenshot, where the work usually is */
   object-position: top center;
 }
-
+.thumb-print {
+  filter: url(#duotone) contrast(1.06);
+}
 
 /* ---- fallback plate ----
    A quiet diagonal hatch in the border tone. Flat enough to read as a
@@ -102,11 +124,5 @@ const alt = computed(() => props.project.imageAlt || props.project.title)
     var(--border-soft) 0 1px,
     transparent 1px 9px
   );
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .thumb {
-    transition: none;
-  }
 }
 </style>

@@ -357,6 +357,14 @@ html[data-mode='dark'][data-ink='cool'] {
     background: var(--text);
   }
 
+  /* App.vue's print filters: defined in the page, drawn nowhere. */
+  .print-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
   .sr-only {
     position: absolute;
     width: 1px;

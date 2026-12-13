@@ -52,6 +52,7 @@
           :project="project"
           variant="panel"
           :caption="project.imageAlt"
+          :href="link?.href || ''"
         />
       </aside>
     </div>
