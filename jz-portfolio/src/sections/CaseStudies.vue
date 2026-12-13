@@ -127,7 +127,7 @@ const stackOf = (p) => {
 .sides {
   grid-column: 9 / -1;
   padding-left: var(--gutter);
-  border-left: 1px solid var(--border);
+  border-left: 1px solid var(--rule);
 }
 .lead-story .hed.xl {
   margin-top: 2px;
@@ -163,7 +163,7 @@ const stackOf = (p) => {
   align-items: start;
 }
 .side-story + .side-story {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--rule);
   margin-top: 14px;
   padding-top: 14px;
 }
@@ -210,7 +210,7 @@ const stackOf = (p) => {
     border-left: 0;
     margin-top: 24px;
     padding-top: 18px;
-    border-top: 4px solid var(--border);
+    border-top: 4px solid var(--rule-strong);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--gutter);
@@ -234,7 +234,7 @@ const stackOf = (p) => {
     grid-template-columns: 1fr;
   }
   .side-story {
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--rule);
     padding-top: 16px;
   }
 }

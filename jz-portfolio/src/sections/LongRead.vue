@@ -100,7 +100,7 @@ const filled = (v) => Boolean(v && String(v).trim())
 }
 .lr-grid > * {
   padding: 0 20px;
-  border-left: 1px solid var(--border);
+  border-left: 1px solid var(--rule);
 }
 .lr-grid > :first-child {
   padding-left: 0;
@@ -134,7 +134,7 @@ const filled = (v) => Boolean(v && String(v).trim())
   font-size: 15px;
   line-height: 1.46;
   padding: 6px 0;
-  border-top: 1px dotted var(--border-soft);
+  border-top: 1px dotted var(--rule-faint);
   break-inside: avoid;
   hyphens: auto;
 }
@@ -143,7 +143,7 @@ const filled = (v) => Boolean(v && String(v).trim())
 }
 
 .factbox {
-  border: 2px solid var(--border);
+  border: 2px solid var(--rule);
   padding: 10px 12px;
   margin-bottom: 14px;
 }
@@ -151,7 +151,7 @@ const filled = (v) => Boolean(v && String(v).trim())
 .result-head {
   font: 700 12px var(--font-mono);
   letter-spacing: 0.14em;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--rule-faint);
   padding-bottom: 6px;
   margin-bottom: 6px;
 }
@@ -189,7 +189,7 @@ const filled = (v) => Boolean(v && String(v).trim())
   font: 400 17px/1.45 var(--font-serif);
 }
 .result.is-todo {
-  border: 1px dashed var(--border);
+  border: 1px dashed var(--rule);
   background: transparent;
   color: var(--text);
 }
@@ -204,7 +204,7 @@ const filled = (v) => Boolean(v && String(v).trim())
   .lr-grid > * {
     padding: 16px 0 0;
     border-left: 0;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--rule);
     margin-top: 16px;
   }
   .lr-grid > :first-child {

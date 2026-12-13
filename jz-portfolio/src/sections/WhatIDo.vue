@@ -89,7 +89,7 @@ const proofOf = (skill) =>
 }
 .desk-col {
   padding: 0 var(--gutter);
-  border-left: 1px solid var(--border);
+  border-left: 1px solid var(--rule);
 }
 .desk-col:first-child {
   padding-left: 0;
@@ -102,8 +102,8 @@ const proofOf = (skill) =>
   margin-bottom: 12px;
 }
 .desk-col.bridge {
-  border-left: 4px double var(--border);
-  border-right: 4px double var(--border);
+  border-left: 4px double var(--rule-strong);
+  border-right: 4px double var(--rule-strong);
 }
 /* The spread's red block: a solid red band over the bridge discipline. */
 .desk-col.bridge .desk-intro {
@@ -117,7 +117,7 @@ const proofOf = (skill) =>
 .sub {
   font: 700 15px/1 var(--font-display);
   letter-spacing: 0.06em;
-  border-top: 2px solid var(--border);
+  border-top: 2px solid var(--rule-strong);
   padding-top: 8px;
   margin: 18px 0 6px;
 }
@@ -150,7 +150,7 @@ const proofOf = (skill) =>
 }
 .tools li {
   padding: 5px 9px 4px;
-  border: 1px solid var(--border-soft);
+  border: 1px solid var(--rule-faint);
   font: 500 13px var(--font-mono);
   letter-spacing: 0.04em;
 }
@@ -164,7 +164,7 @@ const proofOf = (skill) =>
   color: var(--text-dim);
 }
 .proof li + li {
-  border-top: 1px dotted var(--border-soft);
+  border-top: 1px dotted var(--rule-faint);
 }
 .proof a {
   display: block;
@@ -184,7 +184,7 @@ const proofOf = (skill) =>
 /* ---- how I work ---- */
 .process {
   margin-top: clamp(22px, 3vh, 36px);
-  border-top: 5px solid var(--border);
+  border-top: 5px solid var(--rule-strong);
   padding-top: 10px;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -235,18 +235,18 @@ const proofOf = (skill) =>
   .desk-col.bridge {
     columns: 2;
     column-gap: var(--gutter);
-    column-rule: 1px solid var(--border-soft);
+    column-rule: 1px solid var(--rule);
     padding: 20px 0;
     border: 0;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--rule);
   }
   .desk-col:first-child {
     border-top: 0;
     padding-top: 0;
   }
   .desk-col.bridge {
-    border-top: 4px double var(--border);
-    border-bottom: 4px double var(--border);
+    border-top: 4px double var(--rule-strong);
+    border-bottom: 4px double var(--rule-strong);
   }
   .desk-col.bridge + .desk-col {
     border-top: 0;

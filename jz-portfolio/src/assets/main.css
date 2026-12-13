@@ -136,6 +136,23 @@ html[data-mode='dark'] {
   --tint: #3a352f;
 }
 
+/* ---------- rules ----------
+   Every printed rule is the ink at reduced strength, so it follows the mode
+   on its own. The newspaper feel comes from a rule's weight, which stays;
+   only its colour is softened.
+   - --rule-faint: dotted leaders, row separators, table lines
+   - --rule: column rules, panel and box borders, photo frames
+   - --rule-strong: the heavy rules, under section titles, round the
+     nameplate, and the double rules
+   --border stays at full ink, for the edges of things you operate: form
+   inputs (3:1 against the paper), buttons and the theme switch. Focus rings
+   and the active section's underline are red. */
+html {
+  --rule-faint: color-mix(in srgb, var(--text) 14%, transparent);
+  --rule: color-mix(in srgb, var(--text) 22%, transparent);
+  --rule-strong: color-mix(in srgb, var(--text) 45%, transparent);
+}
+
 /* Set by the blocking script in index.html when the intro has already played
    this session. The overlay still plays — it just plays condensed. These land
    before first paint, so a refresh never shows a full-length frame first.

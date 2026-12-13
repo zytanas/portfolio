@@ -189,7 +189,7 @@ onUnmounted(() => {
   padding: 0 var(--margin-x);
   background: var(--grain), var(--bg);
   color: var(--text);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--rule);
   transition:
     background var(--dur) var(--ease),
     color var(--dur) var(--ease);
@@ -234,7 +234,7 @@ button {
   min-height: 44px;
   padding: 0 12px 0 0;
   margin-right: 6px;
-  border-right: 1px solid var(--border);
+  border-right: 1px solid var(--rule);
   font: italic 16px var(--font-serif);
   white-space: nowrap;
 }
@@ -338,12 +338,12 @@ button {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 4px solid var(--border);
+  border-top: 4px solid var(--rule-strong);
 }
 .sb-index li a {
   display: block;
   padding: 12px 0 10px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--rule-faint);
   font: 700 clamp(34px, 11vw, 54px) / 0.95 var(--font-display);
   text-transform: uppercase;
 }

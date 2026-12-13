@@ -106,7 +106,7 @@ const shippedOf = (job) =>
 .xp-aside {
   grid-column: 9 / -1;
   padding-left: var(--gutter);
-  border-left: 1px solid var(--border);
+  border-left: 1px solid var(--rule);
   align-self: stretch;
 }
 .dispatch {
@@ -114,7 +114,7 @@ const shippedOf = (job) =>
   grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
   gap: var(--gutter);
   padding: clamp(12px, 1.8vh, 20px) 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--rule-faint);
 }
 .dispatch:first-child {
   padding-top: 0;
@@ -195,7 +195,7 @@ const shippedOf = (job) =>
 .pull {
   margin: 0 0 clamp(20px, 3vh, 36px);
   padding: 4px 0 16px;
-  border-bottom: 5px solid var(--border);
+  border-bottom: 5px solid var(--rule-strong);
 }
 .pull blockquote {
   margin: 0;
@@ -225,7 +225,7 @@ const shippedOf = (job) =>
 }
 .aside-head {
   font: 700 clamp(18px, 1.4vw, 22px) / 1 var(--font-display);
-  border-bottom: 3px solid var(--border);
+  border-bottom: 3px solid var(--rule-strong);
   padding-bottom: 6px;
   margin-bottom: 10px;
 }
@@ -249,7 +249,7 @@ const shippedOf = (job) =>
   .xp-aside {
     padding-left: 0;
     border-left: 0;
-    border-top: 5px solid var(--border);
+    border-top: 5px solid var(--rule-strong);
     margin-top: 12px;
     padding-top: 18px;
     display: grid;
@@ -272,7 +272,7 @@ const shippedOf = (job) =>
     grid-template-columns: 1fr;
   }
   .pull {
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--rule-faint);
     margin-bottom: 18px;
   }
 }

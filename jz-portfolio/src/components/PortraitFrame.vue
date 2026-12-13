@@ -45,7 +45,7 @@ import bnw from '../assets/images/hero-avatar-bnw.webp'
   aspect-ratio: 620 / 567;
   overflow: hidden;
   background: var(--bg);
-  border: 1px solid var(--border);
+  border: 1px solid var(--rule);
   isolation: isolate;
 }
 .portrait-frame img {

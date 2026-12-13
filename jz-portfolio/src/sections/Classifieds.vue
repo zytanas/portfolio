@@ -136,7 +136,7 @@ async function send(e) {
   grid-column: 8 / -1;
 }
 .ad {
-  border: 1px solid var(--border);
+  border: 1px solid var(--rule);
   padding: 12px 14px;
   font-size: 15px;
   line-height: 1.4;
@@ -172,7 +172,7 @@ async function send(e) {
   font: 700 clamp(48px, 7.2vw, 128px) / 0.86 var(--font-display);
   text-align: center;
   color: var(--accent);
-  border-bottom: 2px solid var(--on-panel);
+  border-bottom: 2px solid color-mix(in srgb, var(--on-panel) 45%, transparent);
   padding-bottom: clamp(10px, 1.4vw, 18px);
   margin-bottom: clamp(12px, 1.6vw, 20px);
   overflow-wrap: break-word;
@@ -251,7 +251,7 @@ async function send(e) {
      page never scrolls horizontally, while the scissors tab still pokes out
      above the dashed edge */
   overflow-x: clip;
-  border: 2px dashed var(--border);
+  border: 2px dashed var(--rule);
   padding: 32px 18px 14px;
 }
 .scissors {

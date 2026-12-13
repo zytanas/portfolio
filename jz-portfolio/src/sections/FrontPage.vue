@@ -205,7 +205,7 @@ onMounted(() => {
   align-items: baseline;
   justify-content: space-between;
   gap: var(--gutter);
-  border-bottom: 5px solid var(--border);
+  border-bottom: 5px solid var(--rule-strong);
   padding-bottom: clamp(6px, 1vh, 12px);
   margin-bottom: clamp(16px, 2.6vh, 30px);
 }
@@ -242,7 +242,7 @@ onMounted(() => {
   grid-row: 1;
   padding-bottom: clamp(12px, 1.8vh, 22px);
   margin-bottom: clamp(12px, 1.8vh, 22px);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--rule);
 }
 .fp-lead {
   grid-column: 5 / 9;
@@ -252,13 +252,13 @@ onMounted(() => {
   grid-column: 9 / -1;
   grid-row: 2;
   padding-left: var(--gutter);
-  border-left: 1px solid var(--border);
+  border-left: 1px solid var(--rule);
 }
 .fp-photo-col {
   grid-column: 1 / 5;
   grid-row: 1 / 3;
   padding-right: var(--gutter);
-  border-right: 1px solid var(--border);
+  border-right: 1px solid var(--rule);
   /* the column rule runs the height of the page body */
   align-self: stretch;
 }
@@ -282,7 +282,7 @@ onMounted(() => {
   text-align: right;
   margin: 6px 0 10px;
   padding-top: 6px;
-  border-top: 1px solid var(--border-soft);
+  border-top: 1px solid var(--rule-faint);
 }
 .fp-cta {
   display: flex;
@@ -297,7 +297,7 @@ onMounted(() => {
 /* ---------- rail ---------- */
 .rail-head {
   font: 700 clamp(18px, 1.4vw, 22px) / 1 var(--font-display);
-  border-bottom: 3px solid var(--border);
+  border-bottom: 3px solid var(--rule-strong);
   padding-bottom: 6px;
   margin-bottom: 4px;
 }
@@ -370,7 +370,7 @@ onMounted(() => {
   padding: 0;
 }
 .featured li + li {
-  border-top: 1px dotted var(--border-soft);
+  border-top: 1px dotted var(--rule-faint);
 }
 .feat-link {
   display: block;
@@ -407,7 +407,7 @@ onMounted(() => {
   margin: 10px 0 0;
 }
 .numbers dl > div {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--rule-faint);
   padding-top: 6px;
 }
 .numbers dt {
@@ -450,7 +450,7 @@ onMounted(() => {
     border-left: 0;
     margin-top: 24px;
     padding-top: 20px;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--rule);
   }
   .fp-hed {
     font-size: clamp(40px, 7vw, 76px);

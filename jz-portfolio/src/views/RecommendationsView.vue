@@ -71,7 +71,7 @@ usePageMeta({
 .letters {
   columns: 3;
   column-gap: calc(var(--gutter) * 1.4);
-  column-rule: 1px solid var(--border);
+  column-rule: 1px solid var(--rule);
   margin-top: clamp(10px, 2vh, 24px);
 }
 .letter {
@@ -92,7 +92,7 @@ usePageMeta({
 .sig {
   margin-top: 18px;
   padding-top: 12px;
-  border-top: 3px double var(--border);
+  border-top: 3px double var(--rule-strong);
   text-align: right;
 }
 .sig-name {

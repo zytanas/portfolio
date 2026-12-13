@@ -48,7 +48,7 @@ import { stack, stackTotal } from '../data/stack'
 }
 .group {
   padding: 0 var(--gutter);
-  border-left: 1px solid var(--border);
+  border-left: 1px solid var(--rule);
 }
 .group:first-child {
   padding-left: 0;
@@ -62,7 +62,7 @@ import { stack, stackTotal } from '../data/stack'
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
-  border-bottom: 4px solid var(--border);
+  border-bottom: 4px solid var(--rule-strong);
   padding-bottom: 6px;
 }
 .count {
@@ -76,7 +76,7 @@ import { stack, stackTotal } from '../data/stack'
   font: italic 400 clamp(17px, 1.3vw, 20px) / 1.35 var(--font-serif);
   color: var(--text-dim);
   padding: 10px 0 12px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--rule-faint);
 }
 .tools {
   list-style: none;
@@ -88,7 +88,7 @@ import { stack, stackTotal } from '../data/stack'
   align-items: baseline;
   gap: 14px;
   padding: clamp(6px, 1vh, 10px) 0;
-  border-bottom: 1px dotted var(--border-soft);
+  border-bottom: 1px dotted var(--rule-faint);
   font: 400 clamp(22px, 1.9vw, 32px) / 1.15 var(--font-serif);
 }
 .no {
@@ -112,7 +112,7 @@ import { stack, stackTotal } from '../data/stack'
   }
   .group:nth-child(even) {
     padding-left: var(--gutter);
-    border-left: 1px solid var(--border);
+    border-left: 1px solid var(--rule);
   }
   .group:nth-child(odd) {
     padding-right: var(--gutter);

@@ -15,7 +15,7 @@ const year = new Date().getFullYear()
 <style scoped>
 .colophon {
   margin-top: 22px;
-  border-top: 3px double var(--border);
+  border-top: 3px double var(--rule-strong);
   padding-top: 10px;
   display: flex;
   justify-content: space-between;

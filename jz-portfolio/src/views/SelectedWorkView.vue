@@ -109,7 +109,7 @@ usePageMeta({
 }
 .entry {
   padding: 0 20px 18px;
-  border-left: 1px solid var(--border);
+  border-left: 1px solid var(--rule);
 }
 .entry:nth-child(odd) {
   padding-left: 0;
@@ -119,7 +119,7 @@ usePageMeta({
   padding-right: 0;
 }
 .entry:nth-child(n + 3) {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--rule);
   padding-top: 16px;
 }
 .entry-no {
@@ -138,7 +138,7 @@ usePageMeta({
   margin: 4px 0 10px;
 }
 .result {
-  border: 3px double var(--border);
+  border: 3px double var(--rule-strong);
   padding: 8px 10px;
   margin-bottom: 10px;
   font: 400 15.5px/1.42 var(--font-serif);
@@ -161,7 +161,7 @@ usePageMeta({
   .entry:nth-child(even) {
     padding: 16px 0;
     border-left: 0;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--rule);
   }
   .entry:first-child {
     border-top: 0;

@@ -33,13 +33,13 @@ import { recommendations, LETTERS_DEK } from '../data/recommendations'
 .letters {
   columns: 3;
   column-gap: calc(var(--gutter) * 1.4);
-  column-rule: 1px solid var(--border);
+  column-rule: 1px solid var(--rule);
 }
 .letter {
   break-inside: avoid;
   margin: 0 0 clamp(16px, 2.4vh, 26px);
   padding-bottom: clamp(14px, 2vh, 22px);
-  border-bottom: 3px double var(--border);
+  border-bottom: 3px double var(--rule-strong);
 }
 .letter-body {
   font: 400 clamp(17px, 1.25vw, 19px) / 1.5 var(--font-serif);

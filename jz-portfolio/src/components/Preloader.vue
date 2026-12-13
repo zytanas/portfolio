@@ -247,11 +247,11 @@ onBeforeUnmount(() => {
 }
 .stage::before {
   top: -16px;
-  border-top: 4px solid currentColor;
+  border-top: 4px solid color-mix(in srgb, currentColor 45%, transparent);
 }
 .stage::after {
   bottom: -16px;
-  border-top: 3px double currentColor;
+  border-top: 3px double color-mix(in srgb, currentColor 45%, transparent);
 }
 
 .glyph {
