@@ -2,6 +2,7 @@
   <SectionHead
     title="Letters to the editor"
     :note="`${recommendations.length} letters, printed in full`"
+    :link="{ label: 'Read all letters', to: '/recommendation' }"
   />
   <p class="dek letters-dek">{{ LETTERS_DEK }}</p>
 
@@ -17,14 +18,9 @@
       </footer>
     </blockquote>
   </div>
-
-  <p class="all">
-    <RouterLink class="print-link" to="/recommendation">The letters supplement</RouterLink>
-  </p>
 </template>
 
 <script setup>
-import { RouterLink } from 'vue-router'
 import SectionHead from '../components/paper/SectionHead.vue'
 import { recommendations, LETTERS_DEK } from '../data/recommendations'
 </script>
@@ -76,10 +72,6 @@ import { recommendations, LETTERS_DEK } from '../data/recommendations'
   text-transform: uppercase;
   color: var(--text-dim);
 }
-.all {
-  border-top: 4px double var(--border);
-  text-align: right;
-}
 
 @media (max-width: 1199.98px) {
   .letters {
@@ -91,9 +83,6 @@ import { recommendations, LETTERS_DEK } from '../data/recommendations'
     columns: 1;
   }
   .letter-body {
-    text-align: left;
-  }
-  .all {
     text-align: left;
   }
 }

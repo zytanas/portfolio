@@ -1,5 +1,9 @@
 <template>
-  <SectionHead title="Case studies" note="The colours are hiding in the case studies." />
+  <SectionHead
+    title="Case studies"
+    note="The colours are hiding in the case studies."
+    :link="{ label: 'Every project, in the archive supplement', to: '/selected-work' }"
+  />
 
   <div class="work-grid">
     <!-- Lead story: the project carrying the deep study, with the biggest
@@ -17,6 +21,25 @@
       <p v-else-if="lead.role" class="byline">
         <b>{{ lead.role }}</b>
       </p>
+      <p v-if="leadPage || linkOf(lead)" class="story-links">
+        <RouterLink
+          v-if="leadPage"
+          class="head-link"
+          :to="{ path: '/', hash: `#${leadPage.id}` }"
+          replace
+          aria-current-value="false"
+          >The full case study: {{ leadPage.label }}<span aria-hidden="true"> →</span></RouterLink
+        >
+        <a
+          v-if="linkOf(lead)"
+          class="head-link"
+          :href="linkOf(lead).href"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Live at {{ hostOf(linkOf(lead).href) }}<span aria-hidden="true"> ↗</span
+          ><span class="sr-only"> (opens in a new tab)</span></a
+        >
+      </p>
 
       <div class="lead-cols">
         <figure class="lead-fig">
@@ -33,21 +56,6 @@
             <p>{{ lead.outcome.body }}</p>
           </div>
           <p class="stack-line"><b>Stack</b>{{ stackOf(lead) }}</p>
-          <p class="jump">
-            <template v-if="leadPage">
-              The full case study is
-              <RouterLink :to="{ path: '/', hash: `#${leadPage.id}` }" replace>{{
-                leadPage.label
-              }}</RouterLink
-              >.
-            </template>
-            <template v-if="linkOf(lead)">
-              Live at
-              <a :href="linkOf(lead).href" target="_blank" rel="noopener noreferrer"
-                >{{ hostOf(linkOf(lead).href) }} ↗</a
-              >
-            </template>
-          </p>
         </div>
       </div>
     </article>
@@ -59,31 +67,26 @@
           <p class="kicker">{{ p.tech[0] }}</p>
           <h3 class="hed m">{{ p.hed || p.title }}</h3>
           <p v-if="p.role" class="credit">{{ p.role }}</p>
+          <p v-if="linkOf(p)" class="story-links">
+            <a
+              class="head-link"
+              :href="linkOf(p).href"
+              target="_blank"
+              rel="noopener noreferrer"
+              :aria-label="`View project: ${p.title} (opens in a new tab)`"
+              >View project<span aria-hidden="true"> ↗</span></a
+            >
+          </p>
+          <p v-else-if="p.status" class="credit">{{ p.status }}</p>
         </div>
         <div class="side-body">
           <p class="side-blurb">{{ p.blurb || p.description }}</p>
           <p class="side-detail">{{ detailLine(p) }}</p>
           <p v-if="hasOutcome(p)" class="side-result"><b>The result</b> {{ p.outcome.body }}</p>
-          <a
-            v-if="linkOf(p)"
-            class="print-link"
-            :href="linkOf(p).href"
-            target="_blank"
-            rel="noopener noreferrer"
-            :aria-label="`View project: ${p.title} (opens in a new tab)`"
-            >View project ↗</a
-          >
-          <p v-else-if="p.status" class="credit">{{ p.status }}</p>
         </div>
       </article>
     </div>
   </div>
-
-  <p class="archive">
-    <RouterLink class="print-link" to="/selected-work"
-      >Every project, in the archive supplement</RouterLink
-    >
-  </p>
 </template>
 
 <script setup>
@@ -189,12 +192,6 @@ const stackOf = (p) => {
   text-transform: uppercase;
   color: var(--accent-text);
 }
-.archive {
-  margin-top: clamp(16px, 2.4vh, 28px);
-  padding-top: 4px;
-  border-top: 4px double var(--border);
-  text-align: right;
-}
 
 /* ---- tablet: lead across the page, side stories two-up under it ---- */
 @media (max-width: 1199.98px) {
@@ -233,9 +230,6 @@ const stackOf = (p) => {
   .side-story {
     border-top: 1px solid var(--border);
     padding-top: 16px;
-  }
-  .archive {
-    text-align: left;
   }
 }
 </style>

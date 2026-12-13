@@ -32,6 +32,17 @@
           <p class="entry-no">No. {{ entry.no }}</p>
           <p class="kicker">{{ entry.project.tech.join(' · ') }}</p>
           <h2 class="hed m">{{ entry.project.hed || entry.project.title }}</h2>
+          <p v-if="linkOf(entry.project)" class="story-links">
+            <a
+              class="head-link"
+              :href="linkOf(entry.project).href"
+              target="_blank"
+              rel="noopener noreferrer"
+              :aria-label="`${linkText(entry.project)}: ${entry.project.title} (opens in a new tab)`"
+              >{{ linkText(entry.project) }}<span aria-hidden="true"> ↗</span></a
+            >
+          </p>
+          <p v-else-if="entry.project.status" class="credit">{{ entry.project.status }}</p>
           <PressPhoto class="entry-photo" :project="entry.project" variant="card" />
           <p v-if="entry.project.role" class="credit">{{ entry.project.role }}</p>
           <div class="body">
@@ -40,16 +51,6 @@
           <p v-if="entry.project.outcome?.body?.trim()" class="result">
             <b>The result</b>{{ entry.project.outcome.body }}
           </p>
-          <a
-            v-if="linkOf(entry.project)"
-            class="print-link"
-            :href="linkOf(entry.project).href"
-            target="_blank"
-            rel="noopener noreferrer"
-            :aria-label="`${linkText(entry.project)}: ${entry.project.title} (opens in a new tab)`"
-            >{{ linkText(entry.project) }} ↗</a
-          >
-          <p v-else-if="entry.project.status" class="credit">{{ entry.project.status }}</p>
         </article>
       </div>
 

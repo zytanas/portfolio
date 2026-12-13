@@ -9,6 +9,12 @@
       By <b>{{ FULL_NAME }}</b>
       <template v-for="fact in study.roleLine || []" :key="fact"> · {{ fact }}</template>
     </p>
+    <p v-if="link" class="story-links">
+      <a class="head-link" :href="link.href" target="_blank" rel="noopener noreferrer"
+        >Live at {{ host }}<span aria-hidden="true"> ↗</span
+        ><span class="sr-only"> (opens in a new tab)</span></a
+      >
+    </p>
 
     <div class="lr-grid">
       <!-- The narrative, beat by beat, in the order projects.js gives it:
@@ -47,14 +53,6 @@
           variant="panel"
           :caption="project.imageAlt"
         />
-        <a
-          v-if="link"
-          class="print-link"
-          :href="link.href"
-          target="_blank"
-          rel="noopener noreferrer"
-          >Visit {{ host }} ↗</a
-        >
       </aside>
     </div>
 
