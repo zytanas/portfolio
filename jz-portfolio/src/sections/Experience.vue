@@ -21,7 +21,6 @@
           <p v-if="job.shipped?.length" class="shipped">
             <span class="shipped-label">Shipped</span>
             <template v-for="(item, i) in shippedOf(job)" :key="item.project.slug"
-              ><span v-if="i" class="sep" aria-hidden="true">·</span
               ><RouterLink
                 :to="item.to"
                 :replace="item.to.path === '/'"
@@ -67,7 +66,10 @@ import { recommendations } from '../data/recommendations'
 import { projectBySlug, storyLink } from '../data/edition'
 import { metrics } from '../data/metrics'
 
-const roles = experience.filter((e) => !e.education)
+// Newest release on top, by the year each role started.
+const roles = experience
+  .filter((e) => !e.education)
+  .sort((a, b) => parseInt(b.period) - parseInt(a.period))
 const schooling = experience.filter((e) => e.education)
 // "Shipping since 2023", from the same metric the front page prints.
 const since = metrics.find((m) => m.key === 'since')
@@ -167,7 +169,7 @@ const shippedOf = (job) =>
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  column-gap: 8px;
+  column-gap: 18px;
   font: 400 16px var(--font-serif);
 }
 .shipped-label {
@@ -187,9 +189,6 @@ const shippedOf = (job) =>
 }
 .shipped a:hover {
   color: var(--accent-text);
-}
-.sep {
-  color: var(--text-faint);
 }
 
 /* ---- aside ---- */

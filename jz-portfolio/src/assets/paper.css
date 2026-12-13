@@ -356,7 +356,9 @@ html.is-book .page {
   font-weight: 500;
 }
 
-/* Body copy: justified, hyphenated, indented after the first paragraph. */
+/* Body copy: justified, hyphenated, indented after the first paragraph.
+   Below 1200px the columns get too narrow to justify without rivers, so
+   they set ragged right (see the media query after this block). */
 .body p {
   font-size: var(--body-size);
   line-height: 1.5;
@@ -364,6 +366,11 @@ html.is-book .page {
   hyphens: auto;
   -webkit-hyphens: auto;
   text-indent: 1.3em;
+}
+@media (max-width: 1199.98px) {
+  .body p {
+    text-align: left;
+  }
 }
 .body p:first-child,
 .body p.noindent {
@@ -486,7 +493,7 @@ html.is-book .page {
 .section-head p {
   font: italic clamp(16px, 1.3vw, 20px) / 1.3 var(--font-serif);
   color: var(--text-dim);
-  max-width: 24ch;
+  max-width: 34ch;
   text-align: right;
 }
 

@@ -1,7 +1,7 @@
 <template>
-  <!-- The nameplate, across the full measure on a heavy rule. Every fact the
-       old dateline and ears carried (2023, the Philippines, GMT+8) is in the
-       lead paragraph and the numbers box below. -->
+  <!-- The nameplate, across the full measure on a heavy rule. The year,
+       the Philippines and GMT+8 are in the lead paragraph and the numbers
+       box below, so nothing above the nameplate repeats them. -->
   <header class="fp-head">
     <p class="masthead">{{ MASTHEAD }}</p>
   </header>
@@ -260,7 +260,6 @@ const featuredItems = FRONT_FEATURED.map((slug) => ({
   padding: 16px 18px 14px;
   margin-bottom: clamp(16px, 2.4vh, 28px);
 }
-.avail .avail-list li + li::before,
 .avail .avail-note {
   color: var(--on-panel);
 }
@@ -293,15 +292,10 @@ const featuredItems = FRONT_FEATURED.map((slug) => ({
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 0;
+  gap: 2px 16px;
   font: 500 12.5px/1.5 var(--font-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-}
-.avail-list li + li::before {
-  content: '·';
-  margin: 0 8px;
-  color: var(--text-dim);
 }
 .avail-mail {
   display: inline-flex;
