@@ -41,22 +41,7 @@
 
     <div class="sb-right">
       <LiveViewers class="sb-live" />
-      <!-- Label only after mount: the server renders the day edition, and the
-           blocking script may already have switched to night. -->
-      <button
-        class="sb-edition"
-        type="button"
-        title="Toggle day / night edition (T)"
-        :aria-pressed="mounted ? String(mode === 'dark') : null"
-        @click="toggleMode"
-      >
-        <span class="long">{{
-          mounted ? (mode === 'dark' ? 'Day edition' : 'Night edition') : 'Edition'
-        }}</span
-        ><span class="short" aria-hidden="true">{{
-          mounted ? (mode === 'dark' ? 'Day' : 'Night') : 'Edition'
-        }}</span>
-      </button>
+      <ThemeSwitch class="sb-theme" />
     </div>
 
     <button
@@ -92,14 +77,7 @@
         </li>
       </ol>
       <div class="sb-index-foot">
-        <button
-          class="sb-edition"
-          type="button"
-          :aria-pressed="mounted ? String(mode === 'dark') : null"
-          @click="toggleMode"
-        >
-          {{ mounted ? (mode === 'dark' ? 'Day edition' : 'Night edition') : 'Edition' }}
-        </button>
+        <ThemeSwitch />
         <InkPicker />
       </div>
     </div>
@@ -111,8 +89,8 @@ import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import LiveViewers from '../LiveViewers.vue'
 import InkPicker from '../InkPicker.vue'
+import ThemeSwitch from '../ThemeSwitch.vue'
 import { MASTHEAD } from '../../data/site'
-import { useTheme } from '../../composables/useTheme'
 
 const props = defineProps({
   /** @type {{ id: string, label: string }[]} */
@@ -126,8 +104,6 @@ const emit = defineEmits(['go', 'update:indexOpen'])
 
 const route = useRoute()
 const home = route.path === '/'
-const { mode, toggleMode } = useTheme()
-const mounted = ref(false)
 
 const rowEl = ref(null)
 const fadeL = ref(false)
@@ -186,7 +162,6 @@ const onKey = (e) => {
 let ro = null
 
 onMounted(() => {
-  mounted.value = true
   mq = window.matchMedia('(min-width: 768px)')
   mq.addEventListener('change', onWide)
   window.addEventListener('keydown', onKey)
@@ -331,39 +306,11 @@ button {
   align-items: center;
   gap: 16px;
 }
-.sb-edition {
-  min-height: 36px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  font: 500 12px var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  position: relative;
-}
-/* 44px hit area around a 36px-tall control */
-.sb-edition::before {
-  content: '';
-  position: absolute;
-  inset: -4px 0;
-}
-.sb-edition:hover {
-  background: var(--text);
-  color: var(--bg);
-}
-.sb-edition .short {
-  display: none;
-}
-/* Tablet: the section names need the room more than the button needs its
-   second word. The full name stays in the accessible label. */
-@media (max-width: 1199.98px) {
-  .section-bar {
-    gap: 12px;
-  }
-  .sb-right {
-    gap: 10px;
-  }
-  .sb-right .sb-edition .long {
+/* Up to a wide desktop the section names need the room more than the
+   switch needs its words: the label is hidden visually but still names the
+   button. */
+@media (max-width: 1499.98px) {
+  .sb-right .sb-theme :deep(.label) {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -371,8 +318,13 @@ button {
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  .sb-right .sb-edition .short {
-    display: inline;
+}
+@media (max-width: 1199.98px) {
+  .section-bar {
+    gap: 12px;
+  }
+  .sb-right {
+    gap: 10px;
   }
   .sb-name {
     font-size: 19px;
@@ -415,9 +367,6 @@ button {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-}
-.sb-index-foot .sb-edition {
-  min-height: 44px;
 }
 @media (max-width: 767.98px) {
   .sb-name {

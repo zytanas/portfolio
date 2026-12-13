@@ -2,7 +2,7 @@
   <!-- The last line of every edition. The full legal name, where a copyright
        line is the natural place for it. -->
   <footer class="colophon">
-    <span>© {{ year }} {{ FULL_NAME }} · press <b>T</b> for the night edition</span>
+    <span>© {{ year }} {{ FULL_NAME }}</span>
     <InkPicker />
   </footer>
 </template>

@@ -125,7 +125,7 @@ onUnmounted(leave)
    have no room for a five-word sentence, so it degrades to the sprites plus
    the figure rather than wrapping or pushing the links. The full sentence is
    still on the wrapper's title and aria-label at every width. */
-@media (max-width: 1100px) {
+@media (max-width: 1499.98px) {
   .words {
     display: none;
   }
