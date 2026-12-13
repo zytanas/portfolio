@@ -1,0 +1,284 @@
+<template>
+  <SectionHead title="Classifieds" />
+
+  <div class="cl-grid">
+    <div class="ad big">
+      <h3 class="ad-big-head">Available for work</h3>
+      <p class="avail"><span class="dot" aria-hidden="true"></span>{{ AVAILABILITY }}</p>
+      <p class="ad-name">{{ FULL_NAME }} · {{ JOB_TITLE }}</p>
+    </div>
+
+    <!-- The coupon posts to the Netlify Forms `contact` form registered by the
+         hidden detection form in index.html — same name, same fields, same
+         honeypot. Without JavaScript it is an ordinary POST that Netlify
+         answers with its own confirmation page; with it, the post goes over
+         fetch and the coupon is stamped in place. -->
+    <form
+      class="coupon"
+      :class="{ sent: status === 'sent' }"
+      name="contact"
+      method="POST"
+      action="/"
+      novalidate
+      @submit.prevent="send"
+    >
+      <span class="scissors" aria-hidden="true">✂ Clip &amp; send</span>
+      <h3 class="coupon-head">Send a dispatch</h3>
+      <input type="hidden" name="form-name" value="contact" />
+      <p class="hp" aria-hidden="true">
+        <label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+      </p>
+      <label for="f-name">Name</label>
+      <input id="f-name" name="name" autocomplete="name" required />
+      <label for="f-mail">Email</label>
+      <input id="f-mail" name="email" type="email" autocomplete="email" required />
+      <label for="f-msg">Message</label>
+      <textarea id="f-msg" name="message" rows="3" required></textarea>
+      <button class="btn solid send" type="submit" :disabled="status === 'sending' || status === 'sent'">
+        {{ status === 'sending' ? 'Sending…' : 'Send dispatch' }}
+      </button>
+      <div class="stamp" aria-hidden="true">Received</div>
+      <p class="coupon-status" :class="{ error: status === 'error' || status === 'invalid' }" role="status">
+        {{ message }}
+      </p>
+    </form>
+
+    <div class="ad inv">
+      <h3 class="ad-head">Email</h3>
+      <a class="ad-link" :href="`mailto:${EMAIL}`">{{ EMAIL }}</a>
+    </div>
+    <div v-for="p in profiles" :key="p.href" class="ad">
+      <h3 class="ad-head">{{ p.label }}</h3>
+      <a class="ad-link" :href="p.href" target="_blank" rel="me noopener noreferrer">{{ p.text }} ↗</a>
+    </div>
+  </div>
+
+  <PaperColophon />
+</template>
+
+<script setup>
+import { ref } from 'vue'
+import SectionHead from '../components/paper/SectionHead.vue'
+import PaperColophon from '../components/paper/PaperColophon.vue'
+import { AVAILABILITY, EMAIL, FULL_NAME, JOB_TITLE, PROFILES } from '../data/site'
+
+const LABELS = { 'github.com': 'GitHub', 'linkedin.com': 'LinkedIn' }
+const profiles = PROFILES.map((href) => {
+  const text = href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
+  const host = text.split('/')[0]
+  return { href, text, label: LABELS[host] || host }
+})
+
+/** @type {import('vue').Ref<'idle'|'invalid'|'sending'|'sent'|'error'>} */
+const status = ref('idle')
+const message = ref('')
+
+async function send(e) {
+  const form = /** @type {HTMLFormElement} */ (e.target)
+  if (!form.checkValidity()) {
+    status.value = 'invalid'
+    message.value = 'Please fill in every line of the coupon.'
+    form.querySelector(':invalid')?.focus()
+    return
+  }
+  status.value = 'sending'
+  message.value = ''
+  try {
+    const res = await fetch('/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(new FormData(form)).toString(),
+    })
+    if (!res.ok) throw new Error(String(res.status))
+    status.value = 'sent'
+    message.value = 'Received — thank you.'
+  } catch {
+    status.value = 'error'
+    message.value = `That did not go through. Please email ${EMAIL} instead.`
+  }
+}
+</script>
+
+<style scoped>
+.cl-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.ad {
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  min-width: 0;
+}
+.ad-head {
+  font: 700 12px var(--font-mono);
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+.ad-link {
+  font: 400 13px var(--font-mono);
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid currentColor;
+}
+.ad-link:hover {
+  color: var(--accent);
+}
+.ad.big {
+  grid-column: span 2;
+  border-width: 2px;
+}
+.ad-big-head {
+  font: 700 clamp(26px, 3vw, 36px) / 1 var(--font-display);
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+}
+.avail {
+  font: 500 13px/1.5 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  background: var(--accent);
+  vertical-align: 1px;
+}
+.ad-name {
+  margin-top: 8px;
+  text-align: center;
+  font: italic 14px var(--font-serif);
+  color: var(--text-dim);
+}
+.ad.inv {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
+.ad.inv .ad-link:hover {
+  color: var(--bg);
+  opacity: 0.8;
+}
+
+/* ---- coupon ---- */
+.coupon {
+  grid-column: span 2;
+  grid-row: span 3;
+  position: relative;
+  border: 2px dashed var(--border);
+  padding: 18px 18px 14px;
+}
+.scissors {
+  position: absolute;
+  top: -10px;
+  left: 18px;
+  background: var(--bg);
+  padding: 0 6px;
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.coupon-head {
+  font: 700 30px/1 var(--font-display);
+  margin-bottom: 4px;
+}
+.coupon label {
+  display: block;
+  font: 500 10px var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 12px;
+}
+.coupon input,
+.coupon textarea {
+  width: 100%;
+  font: 17px var(--font-serif);
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  padding: 4px 0;
+  outline: none;
+  resize: none;
+}
+.coupon textarea {
+  height: 84px;
+  line-height: 28px;
+  padding: 0;
+  border-bottom: 0;
+  background: repeating-linear-gradient(transparent 0 27px, var(--border) 27px 28px);
+}
+.coupon input:focus,
+.coupon textarea:focus {
+  border-color: var(--accent);
+}
+.coupon input:focus-visible,
+.coupon textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.send {
+  margin-top: 14px;
+}
+.send:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+.hp {
+  position: absolute;
+  left: -9999px;
+}
+.stamp {
+  position: absolute;
+  right: 22px;
+  bottom: 40px;
+  border: 3px solid var(--accent);
+  color: var(--accent);
+  padding: 6px 12px;
+  font: 700 22px var(--font-mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  pointer-events: none;
+  opacity: 0;
+  transform: rotate(-9deg) scale(1.6);
+  transition: transform 0.25s cubic-bezier(0.2, 1.6, 0.4, 1), opacity 0.2s;
+}
+.coupon.sent .stamp {
+  opacity: 0.92;
+  transform: rotate(-9deg) scale(1);
+}
+.coupon-status {
+  margin-top: 8px;
+  min-height: 1.4em;
+  font: italic 14px var(--font-serif);
+  color: var(--text-dim);
+}
+.coupon-status.error {
+  color: var(--accent);
+  font-style: normal;
+}
+
+@media (max-width: 900px) {
+  .cl-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .coupon,
+  .ad.big {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+}
+@media (max-width: 480px) {
+  .cl-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

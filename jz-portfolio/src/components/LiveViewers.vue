@@ -13,7 +13,7 @@
          which is what gets announced whether or not `.words` is showing. -->
     <span class="n" aria-hidden="true">
       <b>{{ count }}</b>
-      <span class="words">viewing now</span>
+      <span class="words">reading now</span>
     </span>
   </div>
 </template>
@@ -41,9 +41,9 @@ const count = computed(() => viewers.value.length)
 const shown = computed(() => viewers.value.slice(0, props.max))
 const extra = computed(() => Math.max(0, count.value - props.max))
 
-// No person/people: "N viewing now" reads the same at every count, which keeps
+// No person/people: "N reading now" reads the same at every count, which keeps
 // the bar from reflowing as the number changes.
-const label = computed(() => `${count.value} viewing now`)
+const label = computed(() => `${count.value} reading now`)
 
 onMounted(join)
 onUnmounted(leave)
@@ -68,7 +68,7 @@ onUnmounted(leave)
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--surface-2);
+  background: var(--desk-ink);
   /* Two rings, and the order matters. The inner one is the page background —
      it punches each circle out of the one behind it, which is what makes an
      overlapped stack read as separate people rather than a smear. The outer
@@ -77,9 +77,9 @@ onUnmounted(leave)
      tuned for large card edges and all but disappears on a 22px circle; the
      mix keeps it theme-driven, so it tracks every palette. */
   box-shadow:
-    0 0 0 1.5px var(--bg),
-    0 0 0 2.5px color-mix(in srgb, var(--text-faint) 55%, transparent);
-  color: var(--text-faint);
+    0 0 0 1.5px var(--desk),
+    0 0 0 2.5px color-mix(in srgb, var(--desk-dim) 55%, transparent);
+  color: var(--desk);
 }
 /* One extra pixel of overlap to absorb the new outer ring, so the visible gap
    between sprites stays what it was. */
@@ -96,8 +96,8 @@ onUnmounted(leave)
   font-family: var(--font-mono);
   font-size: 0.58rem;
   letter-spacing: -0.02em;
-  color: var(--text-dim);
-  background: var(--surface-2);
+  color: var(--desk);
+  background: var(--desk-dim);
 }
 
 .n {
@@ -105,8 +105,10 @@ onUnmounted(leave)
   align-items: baseline;
   gap: 5px;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--text-dim);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--desk-dim);
   white-space: nowrap;
 }
 /* The count is the live part of the sentence, so it carries full text colour
@@ -114,7 +116,7 @@ onUnmounted(leave)
    stat figures over their labels. Tabular figures keep the sentence from
    shifting sideways as the number changes under it. */
 .n b {
-  color: var(--text);
+  color: var(--desk-ink);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -129,9 +131,9 @@ onUnmounted(leave)
   }
 }
 
-/* Below 920px the links are already tightening, and at 720px the burger
-   arrives. The indicator is the first thing that should go. */
-@media (max-width: 920px) {
+/* On the narrowest phones the control bar needs the room for the index,
+   edition and arrows; the indicator is the first thing that should go. */
+@media (max-width: 400px) {
   .live {
     display: none;
   }

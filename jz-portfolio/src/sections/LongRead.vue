@@ -1,0 +1,204 @@
+<template>
+  <SectionHead title="The long read" :note="`${project.title} — case study`" />
+
+  <article class="story long-read">
+    <p class="kicker red">Case study</p>
+    <h3 class="hed xl">{{ project.hed || project.title }}</h3>
+    <p v-if="study.tagline" class="dek">{{ study.tagline }}</p>
+    <p class="byline">
+      By <b>{{ FULL_NAME }}</b>
+      <template v-for="fact in study.roleLine || []" :key="fact"> · {{ fact }}</template>
+    </p>
+
+    <div class="lr-grid">
+      <!-- The narrative, beat by beat, in the order projects.js gives it:
+           problem, the decision, owning both ends, the supporting calls. -->
+      <div class="body cols2 lr-body">
+        <template v-for="(beat, i) in study.beats" :key="beat.label">
+          <h4 class="subhead">{{ beat.label }}</h4>
+          <p v-if="beat.kicker" class="deck-line">{{ beat.kicker }}</p>
+          <p v-if="filled(beat.body)" class="noindent" :class="{ drop: i === 0 }">{{ beat.body }}</p>
+          <!-- An unwritten beat shows its prompt as a visible draft. -->
+          <p v-else-if="!beat.items && beat.todo" class="todo">{{ beat.todo }}</p>
+          <ul v-if="beat.items" class="leadins">
+            <li v-for="item in beat.items" :key="item.lead">
+              <b>{{ item.lead }}.</b> {{ item.body }}
+            </li>
+          </ul>
+        </template>
+      </div>
+
+      <aside class="lr-aside">
+        <div v-if="study.meta?.length" class="factbox">
+          <h4 class="factbox-head">The facts</h4>
+          <dl>
+            <template v-for="m in study.meta" :key="m.label">
+              <dt>{{ m.label }}</dt>
+              <dd v-if="filled(m.value)">{{ m.value }}</dd>
+              <dd v-else class="todo">{{ m.todo || 'To be written' }}</dd>
+            </template>
+          </dl>
+        </div>
+        <PressPhoto class="lr-photo" :project="project" variant="panel" :caption="project.imageAlt" />
+        <a
+          v-if="link"
+          class="print-link"
+          :href="link.href"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Visit {{ host }} ↗</a
+        >
+      </aside>
+    </div>
+
+    <!-- The one line of the study that is a claim rather than a description,
+         so it gets its own box. Unwritten, it is a dashed draft and never
+         reads as a shipped result. -->
+    <div v-if="project.outcome" class="result" :class="{ 'is-todo': !filled(project.outcome.body) }">
+      <h4 class="result-head">The result</h4>
+      <p v-if="filled(project.outcome.body)">{{ project.outcome.body }}</p>
+      <p v-else class="todo">{{ project.outcome.todo }}</p>
+    </div>
+  </article>
+</template>
+
+<script setup>
+import SectionHead from '../components/paper/SectionHead.vue'
+import PressPhoto from '../components/paper/PressPhoto.vue'
+import { FULL_NAME } from '../data/site'
+
+const props = defineProps({
+  project: { type: Object, required: true },
+})
+
+const study = props.project.study
+const link = props.project.links?.find((l) => l.href) ?? null
+const host = link ? link.href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : ''
+
+// Whitespace-only counts as unwritten.
+const filled = (v) => Boolean(v && String(v).trim())
+</script>
+
+<style scoped>
+.long-read .hed.xl {
+  margin-top: 2px;
+}
+.lr-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+  margin-top: 6px;
+}
+.lr-grid > * {
+  padding: 0 20px;
+  border-left: 1px solid var(--border);
+}
+.lr-grid > :first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.lr-grid > :last-child {
+  padding-right: 0;
+}
+
+.subhead {
+  font: 700 18px/1.05 var(--font-display);
+  margin: 14px 0 4px;
+  break-after: avoid;
+}
+.subhead:first-child {
+  margin-top: 0;
+}
+.deck-line {
+  font: italic 15px/1.35 var(--font-serif) !important;
+  color: var(--text-dim);
+  text-align: left !important;
+  margin-bottom: 6px;
+  break-after: avoid;
+}
+.leadins {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+.leadins li {
+  font-size: 15px;
+  line-height: 1.46;
+  padding: 6px 0;
+  border-top: 1px dotted var(--border-soft);
+  break-inside: avoid;
+  hyphens: auto;
+}
+.leadins b {
+  font-weight: 600;
+}
+
+.factbox {
+  border: 2px solid var(--border);
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+.factbox-head,
+.result-head {
+  font: 700 12px var(--font-mono);
+  letter-spacing: 0.14em;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+}
+.factbox dl {
+  margin: 0;
+}
+.factbox dt {
+  font: 500 10px var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-top: 8px;
+}
+.factbox dd {
+  margin: 1px 0 0;
+  font: 700 17px/1.15 var(--font-display);
+  text-transform: uppercase;
+}
+.lr-photo {
+  margin-bottom: 10px;
+}
+
+.result {
+  margin-top: 18px;
+  border: 3px double var(--border);
+  padding: 12px 16px;
+  background: var(--surface);
+}
+.result-head {
+  color: var(--accent);
+}
+.result p {
+  font: 400 17px/1.45 var(--font-serif);
+}
+.result.is-todo {
+  border-style: dashed;
+  border-width: 1px;
+  background: transparent;
+}
+.result.is-todo .result-head {
+  color: var(--text-faint);
+}
+
+@media (max-width: 900px) {
+  .lr-grid {
+    grid-template-columns: 1fr;
+  }
+  .lr-grid > * {
+    padding: 16px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+    margin-top: 16px;
+  }
+  .lr-grid > :first-child {
+    padding-top: 0;
+    border-top: 0;
+    margin-top: 0;
+  }
+}
+</style>

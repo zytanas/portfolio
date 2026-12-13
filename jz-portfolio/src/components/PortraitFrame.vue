@@ -7,7 +7,7 @@
       :class="{ 'is-on': on }"
       role="img"
       tabindex="0"
-      aria-label="Julia Almoite — portrait, hover to see it in colour"
+      aria-label="Julia Almoite — portrait, printed in black and white; hover or tap to see it in colour"
       @click="on = !on"
       @keydown.enter.prevent="on = !on"
       @keydown.space.prevent="on = !on"
@@ -40,12 +40,15 @@ const on = ref(false)
   position: relative;
   margin: 0;
 }
+/* A press photo: hairline border, and a halftone dot screen (a paper-coloured
+   mesh with round holes) over the black-and-white print. The colour print
+   underneath comes through on hover, focus or tap, and the screen lifts. */
 .portrait-frame {
   position: relative;
   aspect-ratio: 620 / 567;
   overflow: hidden;
   background: var(--plate);
-  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
   cursor: pointer;
   transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
 }
@@ -61,16 +64,25 @@ const on = ref(false)
 .portrait-frame .p-color {
   opacity: 0;
 }
+.portrait-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at center, transparent 0.85px, var(--bg) 1.45px) 0 0 / 4px 4px;
+  opacity: 0.45;
+  transition: opacity var(--dur) var(--ease);
+}
+.portrait-frame:hover::after,
+.portrait-frame:focus-visible::after,
+.portrait-frame.is-on::after {
+  opacity: 0;
+}
 .portrait-frame:hover .p-color,
 .portrait-frame:focus-visible .p-color,
 .portrait-frame.is-on .p-color {
   opacity: 1;
 }
 
-@media (max-width: 1024px) {
-  .portrait {
-    max-width: 210px;
-    margin-inline: auto;
-  }
-}
+
 </style>

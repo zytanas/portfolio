@@ -17,7 +17,7 @@
       <span v-if="!reduced" class="scan"></span>
     </div>
 
-    <p class="caption" aria-hidden="true">loading · colors are hiding in the case studies</p>
+    <p class="caption" aria-hidden="true">printing · the colours are hiding in the case studies</p>
   </div>
 </template>
 
@@ -193,9 +193,10 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .preloader {
-  /* Not in the ramp — nearest tokens are --plate and --text-faint. */
-  --scan-ink: #e8e6df;
-  --caption-ink: #75736e;
+  /* Going to press: the mark prints onto the paper behind a press-red scan
+     line, between two rules, like a plate being inked. */
+  --scan-ink: var(--accent, #9a2b1d);
+  --caption-ink: var(--text-dim, #4b453b);
   --sweep: cubic-bezier(0.6, 0, 0.4, 1);
   --logo-w: 390px;
   --logo-h: 160px;
@@ -219,8 +220,9 @@ onBeforeUnmount(() => {
   justify-content: center;
   gap: 26px;
   padding-inline: 24px;
-  /* Falls back to the spec's black if --bg has not resolved yet. */
-  background: var(--bg, #0a0a0a);
+  /* Falls back to the newsprint default if --bg has not resolved yet. */
+  background: var(--grain, none), var(--bg, #eee6d3);
+  color: var(--text, #1c1a16);
   opacity: 1;
   transition: opacity 450ms ease;
 }
@@ -234,6 +236,22 @@ onBeforeUnmount(() => {
   position: relative;
   width: var(--logo-w);
   height: var(--logo-h);
+}
+/* The press bed: a thick rule above the plate and a double rule below. */
+.stage::before,
+.stage::after {
+  content: '';
+  position: absolute;
+  left: -18px;
+  right: -18px;
+}
+.stage::before {
+  top: -16px;
+  border-top: 4px solid currentColor;
+}
+.stage::after {
+  bottom: -16px;
+  border-top: 3px double currentColor;
 }
 
 .glyph {
@@ -249,6 +267,16 @@ onBeforeUnmount(() => {
 .glyph--dim {
   filter: brightness(0.22);
 }
+/* The artwork is a white wordmark on transparency. On day-edition newsprint
+   it prints in ink instead: inverted, and the unprinted state is a faint
+   ghost of the plate rather than a darkened copy. */
+html[data-mode='light'] .glyph {
+  filter: invert(1);
+}
+html[data-mode='light'] .glyph--dim {
+  filter: invert(1);
+  opacity: 0.12;
+}
 
 .glyph--lit {
   clip-path: inset(0 100% 0 0);
@@ -262,9 +290,6 @@ onBeforeUnmount(() => {
   left: 0;
   width: 2px;
   background: var(--scan-ink);
-  box-shadow:
-    0 0 6px rgba(232, 230, 223, 0.85),
-    0 0 22px rgba(232, 230, 223, 0.4);
   transform: translateX(-2px);
   opacity: 0;
   animation: scan-sweep var(--scan-dur) var(--sweep) var(--scan-delay) forwards;
@@ -279,7 +304,7 @@ onBeforeUnmount(() => {
   font-size: 11px;
   line-height: 1.6;
   letter-spacing: 0.24em;
-  text-transform: lowercase;
+  text-transform: uppercase;
   text-align: center;
   text-wrap: balance;
   color: var(--caption-ink);

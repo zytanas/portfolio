@@ -1,17 +1,8 @@
 <template>
-  <!-- The box reserves its space from the aspect ratio alone, so the row does
-       not jump when a lazy image finally arrives.
-
-       Two variants are excluded from the reveal. The hover preview's visibility
-       is already owned by the row's hover rules, and a revealed element holding
-       opacity 1 would leave it permanently on show; the fill variant is the
-       backdrop of a panel that reveals as one piece, so a second animation
-       inside it would only fight the first. -->
-  <div
-    class="thumb"
-    :class="`thumb--${variant}`"
-    :data-reveal="variant === 'card' || variant === 'panel' ? 'clip' : null"
-  >
+  <!-- The box reserves its space from the aspect ratio alone, so the page
+       does not jump when a lazy image finally arrives. Printed as a halftone
+       by the .press frame around it (components/paper/PressPhoto.vue). -->
+  <div class="thumb" :class="`thumb--${variant}`">
     <img
       v-if="src"
       class="thumb-img"
@@ -64,25 +55,21 @@ const BY_SLUG = Object.fromEntries(
 
 // Roughly the widest each variant is ever painted, doubled for retina. Only
 // used for the intrinsic width/height attributes that stop layout shift.
-const WIDTHS = { card: 720, panel: 640, hover: 128, fill: 1000 }
+const WIDTHS = { card: 720, panel: 640 }
 
 const props = defineProps({
   project: { type: Object, required: true },
   variant: {
     type: String,
     default: 'card',
-    validator: (v) => ['card', 'panel', 'hover', 'fill'].includes(v),
+    validator: (v) => ['card', 'panel'].includes(v),
   },
 })
 
 const src = computed(() => BY_SLUG[props.project.slug] ?? null)
 
-/* The hover preview is decorative — it duplicates a row whose title is right
-   there, and it never appears for keyboard or touch users. Everywhere else the
-   image is the content, so it gets the real description. */
-const alt = computed(() =>
-  props.variant === 'hover' ? '' : props.project.imageAlt || props.project.title,
-)
+// The image is the content, so it gets the real description.
+const alt = computed(() => props.project.imageAlt || props.project.title)
 </script>
 
 <style scoped>
@@ -91,8 +78,6 @@ const alt = computed(() =>
   overflow: hidden;
   aspect-ratio: 16 / 10;
   background: var(--surface-2);
-  border-radius: calc(var(--radius) * 0.7);
-  border: 1px solid var(--border-soft);
 }
 .thumb-img {
   width: 100%;
@@ -102,15 +87,6 @@ const alt = computed(() =>
   object-position: top center;
 }
 
-/* The backdrop variant: no ratio of its own, because the element it fills
-   already has one. Its frame comes from the panel around it, so the border and
-   the corner radius come off here rather than doubling up. */
-.thumb--fill {
-  aspect-ratio: auto;
-  height: 100%;
-  border: 0;
-  border-radius: 0;
-}
 
 /* ---- fallback plate ----
    A quiet diagonal hatch in the border tone. Flat enough to read as a
