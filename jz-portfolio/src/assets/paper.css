@@ -406,7 +406,11 @@ html.is-book .page {
 .section-head h1,
 .section-head h2 {
   min-width: 0;
-  font: 700 var(--section-size) / 0.84 var(--font-display);
+  /* Oswald Bold caps run about 0.55em a letter: past the poster size, the
+     longest word is held to the measure. */
+  font: 700
+    min(var(--section-size), calc((100vw - 2 * var(--margin-x)) / (var(--longest, 8) * 0.58)))
+    / 0.84 var(--font-display);
   letter-spacing: -0.005em;
   text-transform: uppercase;
   overflow-wrap: break-word;

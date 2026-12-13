@@ -50,7 +50,12 @@
         :aria-pressed="mounted ? String(mode === 'dark') : null"
         @click="toggleMode"
       >
-        {{ mounted ? (mode === 'dark' ? 'Day edition' : 'Night edition') : 'Edition' }}
+        <span class="long">{{
+          mounted ? (mode === 'dark' ? 'Day edition' : 'Night edition') : 'Edition'
+        }}</span
+        ><span class="short" aria-hidden="true">{{
+          mounted ? (mode === 'dark' ? 'Day' : 'Night') : 'Edition'
+        }}</span>
       </button>
     </div>
 
@@ -339,6 +344,33 @@ button {
 .sb-edition:hover {
   background: var(--text);
   color: var(--bg);
+}
+.sb-edition .short {
+  display: none;
+}
+/* Tablet: the section names need the room more than the button needs its
+   second word. The full name stays in the accessible label. */
+@media (max-width: 1199.98px) {
+  .section-bar {
+    gap: 12px;
+  }
+  .sb-right {
+    gap: 10px;
+  }
+  .sb-right .sb-edition .long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .sb-right .sb-edition .short {
+    display: inline;
+  }
+  .sb-name {
+    font-size: 19px;
+  }
 }
 
 .sb-sections,

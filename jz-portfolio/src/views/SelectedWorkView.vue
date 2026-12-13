@@ -135,7 +135,7 @@ usePageMeta({
   border: 3px double var(--border);
   padding: 8px 10px;
   margin-bottom: 10px;
-  font: 400 14.5px/1.42 var(--font-serif);
+  font: 400 15.5px/1.42 var(--font-serif);
 }
 .result b {
   display: block;

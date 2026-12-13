@@ -21,21 +21,21 @@
       </div>
 
       <div class="desk-detail">
-        <template v-if="skill.deliverables?.length">
+        <div v-if="skill.deliverables?.length" class="blk">
           <h4 class="sub">What you get</h4>
           <ul class="gets">
             <li v-for="d in skill.deliverables" :key="d">{{ d }}</li>
           </ul>
-        </template>
+        </div>
 
-        <template v-if="skill.tools?.length">
+        <div v-if="skill.tools?.length" class="blk">
           <h4 class="sub">Tools</h4>
           <ul class="tools">
             <li v-for="t in skill.tools" :key="t">{{ t }}</li>
           </ul>
-        </template>
+        </div>
 
-        <template v-if="skill.proof?.length">
+        <div v-if="skill.proof?.length" class="blk">
           <h4 class="sub">Where it shows</h4>
           <ul class="proof">
             <li v-for="item in proofOf(skill)" :key="item.project.slug">
@@ -44,7 +44,7 @@
               >
             </li>
           </ul>
-        </template>
+        </div>
       </div>
     </article>
   </div>
@@ -221,13 +221,16 @@ const proofOf = (skill) =>
   .desk-cols {
     grid-template-columns: 1fr;
   }
+  /* Two balanced newspaper columns per discipline: the intro and its lists
+     flow down the first and into the second, so neither side is left
+     short. Each block stays whole. */
   .desk-col,
   .desk-col:first-child,
   .desk-col:last-child,
   .desk-col.bridge {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    columns: 2;
     column-gap: var(--gutter);
+    column-rule: 1px solid var(--border-soft);
     padding: 20px 0;
     border: 0;
     border-top: 1px solid var(--border);
@@ -243,7 +246,14 @@ const proofOf = (skill) =>
   .desk-col.bridge + .desk-col {
     border-top: 0;
   }
-  .desk-detail > .sub:first-child {
+  .desk-detail {
+    display: contents;
+  }
+  .desk-intro,
+  .blk {
+    break-inside: avoid;
+  }
+  .blk:first-child .sub {
     margin-top: 0;
   }
   .process-head {
@@ -261,9 +271,9 @@ const proofOf = (skill) =>
   .desk-col:first-child,
   .desk-col:last-child,
   .desk-col.bridge {
-    grid-template-columns: 1fr;
+    columns: 1;
   }
-  .desk-detail > .sub:first-child {
+  .blk:first-child .sub {
     margin-top: 18px;
   }
   .process ol {

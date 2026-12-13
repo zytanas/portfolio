@@ -1,6 +1,8 @@
 <template>
-  <!-- Every recommendation in full, set as letters to the editor, three to a
-       page. Same book as the homepage. -->
+  <!-- Every recommendation in full, set as letters to the editor down
+       newspaper columns. One page holds them all: split two or three to a
+       page, the letters are too short to fill a broadsheet sheet. PER_PAGE
+       still paginates if the list ever outgrows it. -->
   <FlipBook :pages="pages" title="Recommendations — letters supplement" :back="BACK">
     <PaperPage
       v-for="(page, i) in spreads"
@@ -19,7 +21,8 @@
         <blockquote v-for="r in page.items" :key="r.name" class="letter">
           <p class="letter-body">{{ r.quote }}</p>
           <footer class="sig">
-            {{ r.name }}<span>{{ r.role }}</span>
+            <span class="sig-name">{{ r.name }}</span>
+            <span class="sig-role">{{ r.role }}</span>
           </footer>
         </blockquote>
       </div>
@@ -37,7 +40,7 @@ import PaperColophon from '../components/paper/PaperColophon.vue'
 import { recommendations, LETTERS_DEK } from '../data/recommendations'
 import { usePageMeta } from '../composables/usePageMeta'
 
-const PER_PAGE = 3
+const PER_PAGE = 9
 
 const spreads = []
 for (let start = 0; start < recommendations.length; start += PER_PAGE) {
@@ -62,61 +65,63 @@ usePageMeta({
 </script>
 
 <style scoped>
+.dek {
+  max-width: 60ch;
+}
 .letters {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 8px;
+  columns: 3;
+  column-gap: calc(var(--gutter) * 1.4);
+  column-rule: 1px solid var(--border);
+  margin-top: clamp(10px, 2vh, 24px);
 }
 .letter {
-  margin: 0;
-  padding: 4px 22px 0;
-  border-left: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-}
-.letter:first-child {
-  padding-left: 0;
-  border-left: 0;
-}
-.letter:last-child {
-  padding-right: 0;
+  break-inside: avoid;
+  margin: 0 0 clamp(18px, 2.6vh, 30px);
 }
 .letter-body {
-  flex: 1;
-  font: 400 16.5px/1.5 var(--font-serif);
+  font: 400 clamp(18px, 1.45vw, 22px) / 1.5 var(--font-serif);
   text-align: justify;
   hyphens: auto;
+  -webkit-hyphens: auto;
 }
 .letter-body::first-letter {
-  font: 700 2.2em/0.8 var(--font-display);
+  font: 700 3em/0.8 var(--font-display);
   float: left;
-  padding: 4px 6px 0 0;
+  padding: 6px 10px 0 0;
 }
 .sig {
-  margin-top: 12px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
-  font: 500 11px var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 3px double var(--border);
   text-align: right;
 }
-.sig span {
+.sig-name {
   display: block;
-  font-weight: 400;
+  font: italic 600 clamp(19px, 1.5vw, 24px) / 1.2 var(--font-serif);
+}
+.sig-name::before {
+  content: '— ';
+}
+.sig-role {
+  display: block;
+  margin-top: 4px;
+  font: 400 12px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--text-dim);
-  margin-top: 3px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1199.98px) {
   .letters {
-    grid-template-columns: 1fr;
+    columns: 2;
   }
-  .letter,
-  .letter:first-child {
-    padding: 14px 0;
-    border-left: 0;
-    border-bottom: 1px solid var(--border);
+}
+@media (max-width: 767.98px) {
+  .letters {
+    columns: 1;
+  }
+  .letter-body {
+    text-align: left;
   }
 }
 </style>
