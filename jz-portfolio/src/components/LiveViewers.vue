@@ -68,7 +68,7 @@ onUnmounted(leave)
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--desk-ink);
+  background: var(--text);
   /* Two rings, and the order matters. The inner one is the page background —
      it punches each circle out of the one behind it, which is what makes an
      overlapped stack read as separate people rather than a smear. The outer
@@ -77,9 +77,9 @@ onUnmounted(leave)
      tuned for large card edges and all but disappears on a 22px circle; the
      mix keeps it theme-driven, so it tracks every palette. */
   box-shadow:
-    0 0 0 1.5px var(--desk),
-    0 0 0 2.5px color-mix(in srgb, var(--desk-dim) 55%, transparent);
-  color: var(--desk);
+    0 0 0 1.5px var(--bg),
+    0 0 0 2.5px color-mix(in srgb, var(--text-dim) 55%, transparent);
+  color: var(--bg);
 }
 /* One extra pixel of overlap to absorb the new outer ring, so the visible gap
    between sprites stays what it was. */
@@ -96,8 +96,8 @@ onUnmounted(leave)
   font-family: var(--font-mono);
   font-size: 0.58rem;
   letter-spacing: -0.02em;
-  color: var(--desk);
-  background: var(--desk-dim);
+  color: var(--bg);
+  background: var(--text-dim);
 }
 
 .n {
@@ -108,7 +108,7 @@ onUnmounted(leave)
   font-size: 0.7rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--desk-dim);
+  color: var(--text-dim);
   white-space: nowrap;
 }
 /* The count is the live part of the sentence, so it carries full text colour
@@ -116,7 +116,7 @@ onUnmounted(leave)
    stat figures over their labels. Tabular figures keep the sentence from
    shifting sideways as the number changes under it. */
 .n b {
-  color: var(--desk-ink);
+  color: var(--text);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -131,11 +131,5 @@ onUnmounted(leave)
   }
 }
 
-/* On the narrowest phones the control bar needs the room for the index,
-   edition and arrows; the indicator is the first thing that should go. */
-@media (max-width: 400px) {
-  .live {
-    display: none;
-  }
-}
+
 </style>

@@ -43,7 +43,7 @@
 
     <div class="fp-lead">
       <template v-if="leadPage">
-        <p class="label">Inside · {{ leadPage.folio }}</p>
+        <p class="label">Inside</p>
         <h2 class="hed m">{{ lead.hed || lead.title }}</h2>
         <p v-if="lead.study?.tagline" class="dek">{{ lead.study.tagline }}</p>
         <div class="body">
@@ -52,7 +52,7 @@
         <p class="jump">
           Continued on
           <RouterLink :to="{ path: '/', hash: `#${leadPage.id}` }" replace
-            >{{ leadPage.folio }}, {{ leadPage.label }}</RouterLink
+            >{{ leadPage.label }}</RouterLink
           >
         </p>
       </template>
@@ -90,16 +90,6 @@
     </div>
 
     <aside class="fp-aside">
-      <p class="label">In this edition</p>
-      <ol class="index-list">
-        <li v-for="page in contents" :key="page.id">
-          <RouterLink :to="{ path: '/', hash: `#${page.id}` }" replace aria-current-value="false">{{
-            page.label
-          }}</RouterLink>
-          <span>{{ page.folio }}</span>
-        </li>
-      </ol>
-
       <!-- Only what metrics.js says. -->
       <div class="stats numbers">
         <h3 class="numbers-head">By the numbers</h3>
@@ -153,14 +143,13 @@ import {
 } from '../data/site'
 import { metrics } from '../data/metrics'
 import { stackFlat } from '../data/stack'
-import { HOME_PAGES, excerpt, lead, pageById } from '../data/edition'
+import { excerpt, lead, pageById } from '../data/edition'
 
 const since = metrics.find((m) => m.key === 'since')
 const remote = metrics.find((m) => m.key === 'remote')
 const linkedin = PROFILES.find((u) => u.includes('linkedin.com'))
 const toolNames = stackFlat.map((t) => t.name)
 
-const contents = HOME_PAGES.filter((p) => p.id !== 'top')
 const leadPage = lead ? pageById(lead.slug) : null
 
 /* A teaser of the long read: the first beat of the study, cut on a word. */

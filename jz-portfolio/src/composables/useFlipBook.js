@@ -10,6 +10,8 @@ import { onBeforeUnmount, ref } from 'vue'
  *   .flipped   rotated -180deg around its left edge — already read
  *   .turning   mid-turn, wears the shade gradient
  *   .gone      flipped and landed, taken out of rendering (visibility)
+ *   .landed    the current sheet once its turn has finished; the page's
+ *              arrival motion (rules drawing, heads setting) hangs on it
  *
  * Sheets are stacked with z-index n - k, so the first unflipped sheet is the
  * one on top. Turning forward flips the current sheet; turning back unflips
@@ -50,7 +52,6 @@ export function useFlipBook(bookRef, { onTurn, isLocked } = {}) {
   let pending = null
   let flipDur = 900
   let reduceMq = null
-  let mobileMq = null
   const timers = new Set()
   const cleanups = []
 
@@ -80,6 +81,13 @@ export function useFlipBook(bookRef, { onTurn, isLocked } = {}) {
     })
   }
 
+  /* Only the sheet that has finished arriving carries .landed. Set after the
+     turn ends rather than when it starts, so the page underneath a turning
+     sheet sets its type as it comes into view, not before. */
+  function land() {
+    sheets.forEach((s, k) => s.classList.toggle('landed', k === current.value))
+  }
+
   function settle() {
     const book = bookRef.value
     book.classList.add('instant')
@@ -91,6 +99,7 @@ export function useFlipBook(bookRef, { onTurn, isLocked } = {}) {
     })
     void book.offsetWidth // commit the jump before transitions come back on
     book.classList.remove('instant')
+    land()
   }
 
   function focusHeading() {
@@ -164,6 +173,7 @@ export function useFlipBook(bookRef, { onTurn, isLocked } = {}) {
       () => {
         busy = false
         cooldownUntil = performance.now() + COOLDOWN
+        land()
         if (focus) focusHeading()
         if (pending !== null) {
           const next = pending
@@ -195,7 +205,7 @@ export function useFlipBook(bookRef, { onTurn, isLocked } = {}) {
       // Let the page scroll internally until it reaches an edge.
       const canScroll = (d > 0 && !atEnd(sc)) || (d < 0 && !atStart(sc))
       if (canScroll) {
-        // Over the desk margin the wheel has nothing to scroll natively, so
+        // Over the section bar the wheel has nothing to scroll natively, so
         // it scrolls the page on the reader's behalf.
         if (!sc.contains(/** @type {Node} */ (e.target))) {
           e.preventDefault()
@@ -257,9 +267,8 @@ export function useFlipBook(bookRef, { onTurn, isLocked } = {}) {
       go(current.value + Math.sign(dx))
       return
     }
-    // On phones a vertical swipe only ever scrolls. Elsewhere (tablets) a
-    // vertical swipe past the page edge turns it, like the wheel does.
-    if (mobileMq?.matches) return
+    // A vertical swipe past the page edge turns it, like the wheel does.
+    // (Phones never get here: below 768px the book is off.)
     if (Math.abs(dy) > SWIPE_Y && Math.abs(dy) > Math.abs(dx)) {
       if (dy > 0 && touchBottom) next()
       else if (dy < 0 && touchTop) prev({ edge: 'bottom' })
@@ -335,6 +344,10 @@ export function useFlipBook(bookRef, { onTurn, isLocked } = {}) {
   function start(startIndex = 0) {
     const book = bookRef.value
     if (!book) return
+    stop()
+    busy = false
+    pending = null
+    current.value = 0
     sheets = Array.from(book.children).filter((el) => el.classList.contains('sheet'))
     sheets.forEach((s, k) => {
       s.style.zIndex = String(sheets.length - k)
@@ -344,10 +357,10 @@ export function useFlipBook(bookRef, { onTurn, isLocked } = {}) {
     flipDur = (parseFloat(css) || 0.9) * (css.trim().endsWith('ms') ? 1 : 1000)
 
     reduceMq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    mobileMq = window.matchMedia('(max-width: 720px)')
 
     setAccess()
     if (startIndex > 0) go(startIndex, { instant: true })
+    else settle()
 
     const add = (target, type, fn, opts) => {
       target.addEventListener(type, fn, opts)
@@ -365,7 +378,23 @@ export function useFlipBook(bookRef, { onTurn, isLocked } = {}) {
     timers.clear()
   }
 
+  /* Book mode off (the screen narrowed past the breakpoint): unwire the
+     inputs and hand every sheet back to the document as a plain page. The
+     current index is kept, so the stacked paper can scroll to it. */
+  function detach() {
+    stop()
+    busy = false
+    pending = null
+    sheets.forEach((s) => {
+      s.classList.remove('flipped', 'gone', 'turning', 'landed', 'is-current')
+      s.inert = false
+      s.removeAttribute('aria-hidden')
+      s.style.zIndex = ''
+    })
+    sheets = []
+  }
+
   onBeforeUnmount(stop)
 
-  return { current, go, next, prev, start, stop, focusHeading }
+  return { current, go, next, prev, start, stop, detach, focusHeading }
 }

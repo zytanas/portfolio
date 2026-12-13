@@ -1,19 +1,15 @@
 <template>
   <!-- The archive supplement: every project, four to a page, at equal weight
        and in projects.js order. Same book as the homepage. -->
-  <FlipBook :pages="pages" title="Case studies — archive supplement">
+  <FlipBook :pages="pages" title="Case studies — archive supplement" :back="BACK">
     <PaperPage
       v-for="(page, i) in spreads"
       :id="page.id"
       :key="page.id"
-      :folio="page.folio"
       :label="page.label"
       section="Supplement · Case studies"
     >
       <template v-if="i === 0">
-        <p class="back">
-          <RouterLink class="print-link" to="/#work">← Back to C1, Case Studies</RouterLink>
-        </p>
         <SectionHead
           level="h1"
           title="case studies"
@@ -27,7 +23,12 @@
       <SectionHead v-else title="case studies" :note="`Continued · ${page.label}`" />
 
       <div class="archive">
-        <article v-for="entry in page.items" :key="entry.project.slug" class="story entry">
+        <article
+          v-for="entry in page.items"
+          :id="entry.project.slug"
+          :key="entry.project.slug"
+          class="story entry"
+        >
           <p class="entry-no">No. {{ entry.no }}</p>
           <p class="kicker">{{ entry.project.tech.join(' · ') }}</p>
           <h2 class="hed m">{{ entry.project.hed || entry.project.title }}</h2>
@@ -58,7 +59,6 @@
 </template>
 
 <script setup>
-import { RouterLink } from 'vue-router'
 import FlipBook from '../components/paper/FlipBook.vue'
 import PaperPage from '../components/paper/PaperPage.vue'
 import SectionHead from '../components/paper/SectionHead.vue'
@@ -75,14 +75,14 @@ for (let start = 0; start < projects.length; start += PER_PAGE) {
   const slice = projects.slice(start, start + PER_PAGE)
   spreads.push({
     id: `page-${n}`,
-    folio: `S${n}`,
     label:
       slice.length > 1 ? `Projects ${start + 1}–${start + slice.length}` : `Project ${start + 1}`,
     items: slice.map((project, j) => ({ project, no: String(start + j + 1).padStart(2, '0') })),
   })
 }
 // What the book needs to know about each page — without the project lists.
-const pages = spreads.map(({ id, folio, label }) => ({ id, folio, label }))
+const pages = spreads.map(({ id, label }) => ({ id, label }))
+const BACK = { to: '/#work', label: 'Back to the paper' }
 
 const linkOf = (p) => p.links?.find((l) => l.href) ?? null
 const linkText = (p) => (p.type === 'figma' ? 'Open the prototype' : 'View project')
@@ -96,9 +96,6 @@ usePageMeta({
 </script>
 
 <style scoped>
-.back {
-  margin-bottom: 14px;
-}
 .archive {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

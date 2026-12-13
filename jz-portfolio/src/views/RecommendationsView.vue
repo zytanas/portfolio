@@ -1,19 +1,15 @@
 <template>
   <!-- Every recommendation in full, set as letters to the editor, three to a
        page. Same book as the homepage. -->
-  <FlipBook :pages="pages" title="Recommendations — letters supplement">
+  <FlipBook :pages="pages" title="Recommendations — letters supplement" :back="BACK">
     <PaperPage
       v-for="(page, i) in spreads"
       :id="page.id"
       :key="page.id"
-      :folio="page.folio"
       :label="page.label"
       section="Supplement · Letters"
     >
       <template v-if="i === 0">
-        <p class="back">
-          <RouterLink class="print-link" to="/#recommendations">← Back to F1, Letters</RouterLink>
-        </p>
         <SectionHead level="h1" title="recommendations" />
         <p class="dek">
           What leaders, teammates, and mentors say about working with me — straight from LinkedIn.
@@ -36,7 +32,6 @@
 </template>
 
 <script setup>
-import { RouterLink } from 'vue-router'
 import FlipBook from '../components/paper/FlipBook.vue'
 import PaperPage from '../components/paper/PaperPage.vue'
 import SectionHead from '../components/paper/SectionHead.vue'
@@ -52,13 +47,13 @@ for (let start = 0; start < recommendations.length; start += PER_PAGE) {
   const slice = recommendations.slice(start, start + PER_PAGE)
   spreads.push({
     id: `letters-${n}`,
-    folio: `R${n}`,
     label:
       slice.length > 1 ? `Letters ${start + 1}–${start + slice.length}` : `Letter ${start + 1}`,
     items: slice,
   })
 }
-const pages = spreads.map(({ id, folio, label }) => ({ id, folio, label }))
+const pages = spreads.map(({ id, label }) => ({ id, label }))
+const BACK = { to: '/#recommendations', label: 'Back to the paper' }
 
 usePageMeta({
   title: 'Recommendations',
@@ -69,9 +64,6 @@ usePageMeta({
 </script>
 
 <style scoped>
-.back {
-  margin-bottom: 14px;
-}
 .letters {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

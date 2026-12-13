@@ -19,7 +19,14 @@
 :root {
   --dur: 0.42s;
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --maxw: 1180px;
+
+  /* The frame. The section bar is fixed over the top of every page; the
+     sheet fills the rest of the screen. Margins are broadsheet-wide, and
+     content sits on a 12-column grid inside them. */
+  --bar-h: 60px;
+  --margin-x: clamp(24px, 6vw, 112px);
+  --margin-y: clamp(24px, 5vh, 72px);
+  --gutter: clamp(16px, 2.2vw, 36px);
 
   /* Oswald carries everything that shouts — masthead, headlines, section
      titles, kicker tabs, drop caps — always in caps. Newsreader carries the
@@ -70,7 +77,6 @@ html[data-mode='light'] {
   --border: #1a1a19; --border-soft: #a3a09a;
   --text: #1a1a19; --text-dim: #474643; --text-faint: #5c5a55;
   --plate: #f2f1ee;
-  --desk: #262625; --desk-ink: #e4e2dc; --desk-dim: #a5a39e;
 }
 html[data-mode='dark'] {
   --bg: #1a1a19; --paper-back: #252524; --surface: #1f1f1e; --surface-2: #252524;
@@ -78,7 +84,6 @@ html[data-mode='dark'] {
   --border: #e8e7e3; --border-soft: #55534f;
   --text: #e8e7e3; --text-dim: #b3b1ab; --text-faint: #97958f;
   --plate: #ecebe7;
-  --desk: #0b0b0b; --desk-ink: #e8e7e3; --desk-dim: #a3a19b;
 }
 
 /* ---------- warm (cream newsprint) — the default ---------- */
@@ -88,7 +93,6 @@ html[data-mode='light'][data-ink='warm'] {
   --border: #1c1a16; --border-soft: #a69c8a;
   --text: #1c1a16; --text-dim: #4b453b; --text-faint: #62594b;
   --plate: #f4f0e9;
-  --desk: #2a2622; --desk-ink: #e9e0cc; --desk-dim: #a69c8a;
 }
 html[data-mode='dark'][data-ink='warm'] {
   --bg: #1b1915; --paper-back: #26231d; --surface: #211e19; --surface-2: #26231d;
@@ -96,7 +100,6 @@ html[data-mode='dark'][data-ink='warm'] {
   --border: #ece4d2; --border-soft: #5a5244;
   --text: #ece4d2; --text-dim: #b9af9c; --text-faint: #9c927f;
   --plate: #f4f0e9;
-  --desk: #0e0d0b; --desk-ink: #ece4d2; --desk-dim: #a39c90;
 }
 
 /* ---------- cool (bluish stock) ---------- */
@@ -106,7 +109,6 @@ html[data-mode='light'][data-ink='cool'] {
   --border: #15191c; --border-soft: #9aa3aa;
   --text: #15191c; --text-dim: #424a51; --text-faint: #56606a;
   --plate: #eef1f3;
-  --desk: #1f2428; --desk-ink: #dfe3e5; --desk-dim: #9aa3aa;
 }
 html[data-mode='dark'][data-ink='cool'] {
   --bg: #171a1d; --paper-back: #22272b; --surface: #1c2024; --surface-2: #22272b;
@@ -114,7 +116,6 @@ html[data-mode='dark'][data-ink='cool'] {
   --border: #e3e8eb; --border-soft: #4c555c;
   --text: #e3e8eb; --text-dim: #aab3ba; --text-faint: #8e98a0;
   --plate: #eef1f3;
-  --desk: #0a0c0e; --desk-ink: #e3e8eb; --desk-dim: #9aa3aa;
 }
 
 /* Set by the blocking script in index.html when the intro has already played
@@ -163,9 +164,7 @@ html[data-mode='dark'][data-ink='cool'] {
   }
   body {
     margin: 0;
-    /* The desk the paper lies on. Stacked (no-JS) mode shows it between the
-       pages; book mode shows it around the book. */
-    background: var(--desk);
+    background: var(--bg);
     color: var(--text);
     font-family: var(--font-serif);
     font-size: 15.5px;

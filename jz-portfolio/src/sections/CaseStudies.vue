@@ -27,7 +27,7 @@
         <template v-if="leadPage">
           The full case study:
           <RouterLink :to="{ path: '/', hash: `#${leadPage.id}` }" replace
-            >{{ leadPage.folio }}, {{ leadPage.label }}</RouterLink
+            >{{ leadPage.label }}</RouterLink
           >.
         </template>
         <template v-if="linkOf(lead)">

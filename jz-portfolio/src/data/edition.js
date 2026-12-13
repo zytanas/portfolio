@@ -19,16 +19,20 @@ export const sideStories = featured.filter((p) => p !== lead)
    as ids so links shared before the redesign still open the right page. The
    long read is addressed by the lead project's slug (#vibeteams).
 
-   @type {{ id: string, folio: string, label: string }[]} */
+   `label` is what the section bar prints, in plain words: nobody should have
+   to decode a folio to find their way round the paper. The page number a
+   page prints in its folio is its position here, counted from 1.
+
+   @type {{ id: string, label: string }[]} */
 export const HOME_PAGES = [
-  { id: 'top', folio: 'A1', label: 'Front Page' },
-  { id: 'skills', folio: 'B1', label: 'What I Do' },
-  { id: 'work', folio: 'C1', label: 'Case Studies' },
-  ...(lead?.study ? [{ id: lead.slug, folio: 'C2', label: 'The Long Read' }] : []),
-  { id: 'experience', folio: 'D1', label: 'The Record' },
-  { id: 'stack', folio: 'E1', label: 'The Toolbox' },
-  { id: 'recommendations', folio: 'F1', label: 'Letters' },
-  { id: 'contact', folio: 'G1', label: 'Classifieds' },
+  { id: 'top', label: 'Front Page' },
+  { id: 'skills', label: 'What I Do' },
+  { id: 'work', label: 'Case Studies' },
+  ...(lead?.study ? [{ id: lead.slug, label: 'The Long Read' }] : []),
+  { id: 'experience', label: 'Experience' },
+  { id: 'stack', label: 'Toolbox' },
+  { id: 'recommendations', label: 'Letters' },
+  { id: 'contact', label: 'Contact' },
 ]
 
 export const pageById = (id) => HOME_PAGES.find((p) => p.id === id)

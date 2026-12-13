@@ -2,7 +2,7 @@
   <!-- The homepage is one edition of the paper. Page order and anchors come
        from data/edition.js; every word on the pages comes from data/*. -->
   <FlipBook :pages="HOME_PAGES" :title="`${MASTHEAD} — ${SITE_NAME}`">
-    <PaperPage v-for="page in HOME_PAGES" :key="page.id" v-bind="page" :bare="page.id === 'top'">
+    <PaperPage v-for="page in HOME_PAGES" :key="page.id" v-bind="page">
       <FrontPage v-if="page.id === 'top'" />
       <WhatIDo v-else-if="page.id === 'skills'" />
       <CaseStudies v-else-if="page.id === 'work'" />

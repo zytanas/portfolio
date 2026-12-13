@@ -13,50 +13,47 @@
      stacked sheets in 3D and turning the page is the navigation.
    ============================================================ */
 
-/* ---------- stage + sheets: stacked mode ---------- */
+/* ---------- stage + sheets: stacked mode ----------
+   Phones, no-JS visitors and crawlers read this: every page one after the
+   other down a scrolling document, under the fixed section bar. Pages are
+   divided by a heavy rule, the way sections of a paper are, not by a desk. */
 .paper-stage {
   min-height: 100vh;
-  padding: 18px 12px 40px;
-  background: var(--desk);
-  background-image: radial-gradient(
-    ellipse at 50% 40%,
-    color-mix(in srgb, var(--desk) 82%, #fff 6%) 0,
-    var(--desk) 75%
-  );
+  padding-top: var(--bar-h);
+  background: var(--grain), var(--bg);
 }
 .book {
   position: relative;
-  max-width: var(--maxw);
-  margin: 0 auto;
 }
 .book:focus {
   outline: none;
 }
+.sheet {
+  scroll-margin-top: var(--bar-h);
+}
 .sheet + .sheet {
-  margin-top: 18px;
+  border-top: 6px solid var(--border);
 }
 .face {
   position: relative;
   background: var(--grain), var(--bg);
-  box-shadow:
-    0 30px 60px -20px rgba(0, 0, 0, 0.6),
-    0 2px 6px rgba(0, 0, 0, 0.35);
   transition: background var(--dur) var(--ease);
 }
-.face.back,
-.corner,
-.book-controls {
+.face.back {
   display: none;
 }
+/* Broadsheet margins: wide white space around a 12-column measure. */
 .page {
-  padding: 22px 40px 46px;
+  display: flex;
+  flex-direction: column;
+  padding: var(--margin-y) var(--margin-x);
 }
 /* Condensed caps set solid (line-height under 1) have an inline content area
    taller than their line box — Oswald's runs ~0.3em past it at the top and
    bottom — and a later heading both paints and hit-tests over whatever sits
    just above it. Without this a section title swallowed clicks on the link
-   right above it ("← Back", the folio nameplate). Controls on the paper sit
-   one layer up, so they always win the hit test. */
+   right above it. Controls on the paper sit one layer up, so they always win
+   the hit test. */
 .page a,
 .page button,
 .page input,
@@ -66,7 +63,15 @@
   z-index: 1;
 }
 
-/* ---------- book mode ---------- */
+/* The 12-column grid every page lays out on. */
+.grid12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+
+/* ---------- book mode (≥768px, JavaScript on) ----------
+   The sheet that turns is the whole screen under the section bar. */
 html.is-book body {
   overflow: hidden;
 }
@@ -76,23 +81,22 @@ html.is-book .paper-stage {
   height: 100vh;
   height: 100dvh;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 14px 16px 0;
+  padding: 0;
 }
 html.is-book .book {
-  flex: 1;
-  min-height: 0;
-  width: min(var(--maxw), 100%);
-  margin: 0;
-  perspective: 2600px;
-  perspective-origin: 50% 40%;
+  position: absolute;
+  top: var(--bar-h);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  perspective: 3200px;
+  perspective-origin: 50% 45%;
 }
 html.is-book .sheet {
   position: absolute;
   inset: 0;
   margin: 0;
+  border: 0;
   transform-origin: left center;
   transform-style: preserve-3d;
   transition: transform var(--flip) var(--flip-ease);
@@ -124,30 +128,23 @@ html.is-book .face.back {
     ),
     var(--grain), var(--paper-back);
 }
-/* The shade that sweeps across a sheet while it turns. */
+/* The shade that sweeps across a sheet while it turns, and the lifted edge
+   that shows it is a sheet and not a wipe. */
 html.is-book .face.front::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
   opacity: 0;
+  z-index: 3;
   background: linear-gradient(to left, var(--shade), transparent 55%);
   transition: opacity calc(var(--flip) * 0.5) ease;
 }
 html.is-book .sheet.turning .face.front::after {
   opacity: 1;
 }
-/* The fold crease along the spine. */
-html.is-book .face.front::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 22px;
-  pointer-events: none;
-  z-index: 2;
-  background: linear-gradient(to right, rgba(0, 0, 0, 0.12), transparent);
+html.is-book .sheet.turning .face {
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.25);
 }
 html.is-book .scroll {
   position: absolute;
@@ -158,42 +155,14 @@ html.is-book .scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--text-faint) transparent;
 }
+html.is-book .scroll::-webkit-scrollbar {
+  width: 6px;
+}
+html.is-book .scroll::-webkit-scrollbar-thumb {
+  background: var(--text-faint);
+}
 html.is-book .page {
   min-height: 100%;
-}
-
-/* Dog-ear corners. */
-html.is-book .corner {
-  display: block;
-  position: absolute;
-  bottom: 0;
-  z-index: 5;
-  width: 46px;
-  height: 46px;
-  padding: 0;
-  border: 0;
-  cursor: pointer;
-  background: none;
-}
-html.is-book .corner.next {
-  right: 0;
-  background: linear-gradient(135deg, transparent 50%, var(--paper-back) 50%);
-  box-shadow: -2px -2px 4px -2px rgba(0, 0, 0, 0.25);
-  transition:
-    width 0.2s,
-    height 0.2s;
-}
-html.is-book .corner.next:hover {
-  width: 62px;
-  height: 62px;
-}
-html.is-book .corner.prev {
-  left: 0;
-  width: 36px;
-  height: 36px;
-}
-html.is-book .book-controls {
-  display: flex;
 }
 
 /* Headings that receive focus after a turn are not controls, so they do not
@@ -229,26 +198,28 @@ html.is-book .book-controls {
    NEWSPAPER GRAMMAR
    ============================================================ */
 
-/* Folio bar: nameplate · section · folio, at the head of every inner page. */
+/* Folio: the foot of every page — nameplate · section · page number. Print
+   detail, not navigation. The gap before it grows, which pins it to the
+   bottom of a page that is shorter than the screen. */
+.folio-gap {
+  flex: 1 0 32px;
+}
 .folio {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
-  font: 500 10.5px/1 var(--font-mono);
+  font: 500 11px/1 var(--font-mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 7px;
-  margin-bottom: 12px;
+  color: var(--text-dim);
 }
-.folio .nameplate {
-  font: 700 20px/1 var(--font-display);
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-}
-.folio .nameplate:hover {
-  color: var(--accent);
+.folio > span:first-child {
+  font: 700 14px/1 var(--font-display);
+  letter-spacing: 0.02em;
+  color: var(--text);
 }
 
 /* Kicker tab: a solid ink block with paper-coloured type; red when it leads. */

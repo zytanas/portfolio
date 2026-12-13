@@ -34,6 +34,16 @@ export const routes = [
    book page; components/paper/FlipBook.vue listens and turns to that page. */
 export const BOOK_OPEN = 'book:open'
 
+/* Set while FlipBook mirrors the current page into the hash. That navigation
+   reports where the reader already is, so scrollBehavior must not act on it —
+   in the stacked paper it would yank the window to the top of the page. */
+export const quietNav = { on: false }
+
+/* The section bar is fixed over the top of the stacked paper; an anchor has to
+   land below it, not under it. Read from the token so the two cannot drift. */
+const barHeight = () =>
+  parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')) || 0
+
 const isBook = () =>
   typeof document !== 'undefined' && document.documentElement.classList.contains('is-book')
 
@@ -71,6 +81,7 @@ const waitForEl = (hash) =>
    Without book mode (JavaScript is off, or not yet mounted) the newspaper is
    a plain stacked document, and the ordinary scroll-to-anchor applies. */
 export async function scrollBehavior(to, from, saved) {
+  if (quietNav.on) return false
   if (to.hash) {
     const el = await waitForEl(to.hash)
     const sheet = el?.closest('.sheet')
@@ -78,7 +89,7 @@ export async function scrollBehavior(to, from, saved) {
       window.dispatchEvent(new CustomEvent(BOOK_OPEN, { detail: { id: sheet.id } }))
       return false
     }
-    if (el) return { el, top: 0 }
+    if (el) return { el, top: barHeight() }
     return { top: 0 }
   }
   if (isBook()) return false

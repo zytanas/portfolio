@@ -36,6 +36,9 @@
           }
         } catch (e) {}
         var root = document.documentElement
+        // Script is running: the phone section bar can swap its scrolling
+        // row for the Sections index, which needs JavaScript to open.
+        root.classList.add('js')
         root.dataset.mode = mode
         root.dataset.ink = ink
         var meta = document.querySelector('meta[name=theme-color]')

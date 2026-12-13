@@ -14,38 +14,38 @@ const AA_BODY = 4.5
 // `surfaces` are everything body text sits on: the paper, the boxed panels
 // (surface) and the back of a sheet / tinted boxes (surface-2). `pairs` are
 // the one-off combinations: the press-red accent used as link-hover text on
-// the paper, paper-coloured text on a red kicker tab, and the control bar,
-// which sits on the desk outside the paper.
+// the paper and paper-coloured text on a red kicker tab. The section bar
+// sits on the paper itself, so the text ramps above already cover it.
 const THEMES = {
   'dark / neutral': {
     surfaces: { bg: '#1a1a19', surface: '#1f1f1e', 'surface-2': '#252524' },
     text: { text: '#e8e7e3', 'text-dim': '#b3b1ab', 'text-faint': '#97958f' },
-    pairs: { accent: ['#e46e54', '#1a1a19'], 'on-accent': ['#140c09', '#e46e54'], 'desk-ink': ['#e8e7e3', '#0b0b0b'], 'desk-dim': ['#a3a19b', '#0b0b0b'] },
+    pairs: { accent: ['#e46e54', '#1a1a19'], 'on-accent': ['#140c09', '#e46e54'] },
   },
   'light / neutral': {
     surfaces: { bg: '#ebe9e4', surface: '#e4e2dc', 'surface-2': '#dcd9d2' },
     text: { text: '#1a1a19', 'text-dim': '#474643', 'text-faint': '#5c5a55' },
-    pairs: { accent: ['#9a2b1d', '#ebe9e4'], 'on-accent': ['#f4eee0', '#9a2b1d'], 'desk-ink': ['#e4e2dc', '#262625'], 'desk-dim': ['#a5a39e', '#262625'] },
+    pairs: { accent: ['#9a2b1d', '#ebe9e4'], 'on-accent': ['#f4eee0', '#9a2b1d'] },
   },
   'dark / warm': {
     surfaces: { bg: '#1b1915', surface: '#211e19', 'surface-2': '#26231d' },
     text: { text: '#ece4d2', 'text-dim': '#b9af9c', 'text-faint': '#9c927f' },
-    pairs: { accent: ['#e46e54', '#1b1915'], 'on-accent': ['#140c09', '#e46e54'], 'desk-ink': ['#ece4d2', '#0e0d0b'], 'desk-dim': ['#a39c90', '#0e0d0b'] },
+    pairs: { accent: ['#e46e54', '#1b1915'], 'on-accent': ['#140c09', '#e46e54'] },
   },
   'light / warm': {
     surfaces: { bg: '#eee6d3', surface: '#e7dfcb', 'surface-2': '#e3d9c2' },
     text: { text: '#1c1a16', 'text-dim': '#4b453b', 'text-faint': '#62594b' },
-    pairs: { accent: ['#9a2b1d', '#eee6d3'], 'on-accent': ['#f4eee0', '#9a2b1d'], 'desk-ink': ['#e9e0cc', '#2a2622'], 'desk-dim': ['#a69c8a', '#2a2622'] },
+    pairs: { accent: ['#9a2b1d', '#eee6d3'], 'on-accent': ['#f4eee0', '#9a2b1d'] },
   },
   'dark / cool': {
     surfaces: { bg: '#171a1d', surface: '#1c2024', 'surface-2': '#22272b' },
     text: { text: '#e3e8eb', 'text-dim': '#aab3ba', 'text-faint': '#8e98a0' },
-    pairs: { accent: ['#e46e54', '#171a1d'], 'on-accent': ['#140c09', '#e46e54'], 'desk-ink': ['#e3e8eb', '#0a0c0e'], 'desk-dim': ['#9aa3aa', '#0a0c0e'] },
+    pairs: { accent: ['#e46e54', '#171a1d'], 'on-accent': ['#140c09', '#e46e54'] },
   },
   'light / cool': {
     surfaces: { bg: '#e6e9ea', surface: '#dfe3e5', 'surface-2': '#d6dbde' },
     text: { text: '#15191c', 'text-dim': '#424a51', 'text-faint': '#56606a' },
-    pairs: { accent: ['#9a2b1d', '#e6e9ea'], 'on-accent': ['#f4eee0', '#9a2b1d'], 'desk-ink': ['#dfe3e5', '#1f2428'], 'desk-dim': ['#9aa3aa', '#1f2428'] },
+    pairs: { accent: ['#9a2b1d', '#e6e9ea'], 'on-accent': ['#f4eee0', '#9a2b1d'] },
   },
 }
 
