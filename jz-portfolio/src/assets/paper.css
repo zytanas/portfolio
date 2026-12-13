@@ -165,6 +165,47 @@ html.is-book .page {
   min-height: 100%;
 }
 
+/* ---------- landing ----------
+   What happens when a page lands, once, after the turn has finished
+   (useFlipBook sets .landed on the current sheet). Print-like and quiet:
+   the rule under the section title draws across, the headline sets in,
+   and the body ink settles from a faint blur. Before landing the page is
+   never blank — the ink is only soft — so the sheet revealed under a
+   turning page always reads as printed.
+
+   The pre-landing state exists only when motion is welcome, and only in the
+   book: phones, no-JS readers and reduced-motion readers get the finished
+   page and nothing moves. The transitions sit on .landed alone, so leaving
+   a page resets it instantly, out of sight. */
+@media (prefers-reduced-motion: no-preference) {
+  html.is-book .sheet:not(.landed) .section-head {
+    background-size: 0% var(--rule-w);
+  }
+  html.is-book .sheet:not(.landed) [data-page-heading] {
+    opacity: 0;
+    transform: translateY(0.08em);
+    letter-spacing: 0.02em;
+  }
+  html.is-book .sheet:not(.landed) .page > :not(.section-head):not(.subrule):not(.fp-head) {
+    opacity: 0.6;
+    filter: blur(0.7px);
+  }
+  html.is-book .sheet.landed .section-head {
+    transition: background-size 0.62s cubic-bezier(0.65, 0, 0.35, 1) 0.05s;
+  }
+  html.is-book .sheet.landed [data-page-heading] {
+    transition:
+      opacity 0.42s var(--ease),
+      transform 0.5s var(--ease),
+      letter-spacing 0.6s var(--ease);
+  }
+  html.is-book .sheet.landed .page > :not(.section-head):not(.subrule):not(.fp-head) {
+    transition:
+      opacity 0.5s var(--ease) 0.12s,
+      filter 0.55s var(--ease) 0.12s;
+  }
+}
+
 /* Headings that receive focus after a turn are not controls, so they do not
    wear the focus ring. */
 [data-page-heading]:focus {
@@ -395,12 +436,15 @@ html.is-book .page {
    phone the size is capped by the measure, so the longest title
    (RECOMMENDATIONS) still fits 390px; hyphens are the last resort. */
 .section-head {
+  --rule-w: clamp(5px, 0.5vw, 8px);
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  border-bottom: clamp(5px, 0.5vw, 8px) solid var(--border);
-  padding-bottom: clamp(4px, 0.6vw, 10px);
+  /* The heavy rule is a background rather than a border so it can draw
+     across when the page lands (see "landing" below). */
+  background: linear-gradient(var(--border), var(--border)) 0 100% / 100% var(--rule-w) no-repeat;
+  padding-bottom: calc(clamp(4px, 0.6vw, 10px) + var(--rule-w));
   margin-bottom: 4px;
 }
 .section-head h1,
