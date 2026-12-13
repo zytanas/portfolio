@@ -1,28 +1,38 @@
 /* Stress test for the flip book's navigation (components/paper/FlipBook.vue,
-   composables/useFlipBook.js). It drives the built site in a real browser and
-   checks, after every action, that the book is in one consistent state and can
-   still turn the page.
+   composables/useFlipBook.js), and for the phone edition's swipe book
+   (composables/useSwipeBook.js). It drives the built site in a real browser
+   and checks, after every action, that the book is in one consistent state
+   and can still turn the page.
 
    The bug this guards against: after a jump from the section bar, the book
    could get stuck. The wheel, keys and swipes stopped turning pages, and
    sometimes the page would not scroll at all.
 
+   The phone edition is driven as an iPhone 13 and a Pixel 7 (their
+   viewport, touch and user agent, in Chromium): every run swipes through
+   every sheet and back with real touch events, opens every section from
+   the Sections menu, cold-loads every sheet's hash, and turns the phone on
+   its side and back, checking the hash, the bar's section, the dots and
+   the page counter after each step.
+
    Usage (after `npm run build`):
-     node scripts/test-flipbook.mjs            50 randomised runs
-     node scripts/test-flipbook.mjs 10         10 runs
+     node scripts/test-flipbook.mjs            50 desktop runs, 50 phone runs
+     node scripts/test-flipbook.mjs 10         10 of each
      RUNS=200 WORKERS=6 node scripts/test-flipbook.mjs
+     ONLY=phone node scripts/test-flipbook.mjs  (or ONLY=desktop)
 
    It needs a Chromium-based browser. It uses the installed Chrome, then Edge,
    then whatever playwright-core can find (set CHROME_PATH to pick one).
    Exits non-zero on any stuck state or console error. */
 
-import { chromium } from 'playwright-core'
+import { chromium, devices } from 'playwright-core'
 import { preview } from 'vite'
 import { fileURLToPath } from 'node:url'
 
 const RUNS = Number(process.argv[2] || process.env.RUNS || 50)
 const WORKERS = Number(process.env.WORKERS || 4)
 const ACTIONS_PER_RUN = Number(process.env.ACTIONS || 8)
+const ONLY = process.env.ONLY || ''
 const VIEWPORT = { width: 1440, height: 900 }
 // Longest a turn plus its landing may take before the book counts as stuck.
 const SETTLE_MS = 2500
@@ -103,7 +113,8 @@ function problems(s) {
   if (s.badInert.length) out.push(`inert wrong on sheet(s) ${s.badInert}`)
   if (s.landed.length !== 1 || s.landed[0] !== s.cur) out.push(`landed on ${s.landed}`)
   // A fresh load on the first page has no hash yet; that is fine.
-  if (s.hash !== `#${s.id}` && !(s.hash === '' && s.cur === 0)) out.push(`hash ${s.hash} but current is #${s.id}`)
+  if (s.hash !== `#${s.id}` && !(s.hash === '' && s.cur === 0))
+    out.push(`hash ${s.hash} but current is #${s.id}`)
   if (s.barCurrent !== s.cur) out.push(`bar underlines ${s.barCurrent}, book is on ${s.cur}`)
   if (s.hitSheet !== s.cur) out.push(`pointer hits sheet ${s.hitSheet}, current is ${s.cur}`)
   return out
@@ -228,6 +239,10 @@ const ACTIONS = {
   },
 }
 
+/* The intro overlay is gone once Preloader unmounts it. */
+const overlayGone = (page) =>
+  page.waitForFunction(() => !document.getElementById('jz-preloader'), null, { timeout: 15000 })
+
 /* ---------- runs ---------- */
 
 async function openBook(browser, base, reduced) {
@@ -244,16 +259,12 @@ async function openBook(browser, base, reduced) {
   await page.goto(base, { waitUntil: 'load' })
   await page.waitForFunction(() => document.documentElement.classList.contains('is-book'))
   // the intro overlay
-  await page.waitForFunction(() => {
-    const p = document.getElementById('jz-preloader')
-    return !p || getComputedStyle(p).visibility === 'hidden' || p.offsetParent === null
-  })
+  await overlayGone(page)
   await settle(page, 'load')
   return { context, page, errors }
 }
 
-const realErrors = (errors) =>
-  errors.filter((e) => !/supabase|websocket|ERR_FAILED|net::/i.test(e))
+const realErrors = (errors) => errors.filter((e) => !/supabase|websocket|ERR_FAILED|net::/i.test(e))
 
 async function scripted(browser, base, reduced) {
   const tag = reduced ? 'reduced motion' : 'full motion'
@@ -315,6 +326,174 @@ async function randomRun(browser, base, seed) {
   }
 }
 
+/* ---------- the phone edition ---------- */
+
+const PHONES = ['iPhone 13', 'Pixel 7']
+
+/* Everything the phone checks need, read in one go inside the page. */
+function readPhone() {
+  const book = document.querySelector('.book')
+  const sheets = [...document.querySelectorAll('.book > .sheet')]
+  const cur = sheets.findIndex((s) => s.classList.contains('is-current'))
+  const sheet = sheets[cur]
+  const folio = sheet?.querySelectorAll('.folio > span') || []
+  const r = book.getBoundingClientRect()
+  const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+  return {
+    swipe: document.documentElement.classList.contains('is-swipe'),
+    n: sheets.length,
+    ids: sheets.map((s) => s.id),
+    cur,
+    currents: sheets.filter((s) => s.classList.contains('is-current')).length,
+    id: sheet?.id,
+    hash: location.hash,
+    label: folio[0]?.textContent.trim(),
+    counter: folio[1]?.textContent.trim().replace(/\s+/g, ' '),
+    now: document.querySelector('.sb-now')?.textContent.trim(),
+    menu: document.querySelector('#sb-index a[aria-current="page"]')?.textContent.trim(),
+    dot: [...document.querySelectorAll('.sb-dot')].findIndex(
+      (d) => d.getAttribute('aria-current') === 'page',
+    ),
+    offBy: sheet ? Math.abs(book.scrollLeft - sheet.offsetLeft) : 999,
+    hitSheet: sheets.indexOf(hit?.closest('.sheet')),
+    fading: book.classList.contains('is-fading'),
+  }
+}
+
+function phoneProblems(s, { freshFront = false } = {}) {
+  const out = []
+  if (!s.swipe) out.push('not in swipe mode')
+  if (s.currents !== 1) out.push(`${s.currents} sheets marked current`)
+  if (s.offBy > 1) out.push(`sheet ${s.cur} is ${s.offBy}px off its snap point`)
+  if (s.fading) out.push('still fading')
+  if (s.hash !== `#${s.id}` && !(freshFront && s.hash === '' && s.cur === 0))
+    out.push(`hash ${s.hash} but current is #${s.id}`)
+  if (s.now !== s.label) out.push(`bar names "${s.now}", sheet is "${s.label}"`)
+  if (s.menu !== s.label) out.push(`menu marks "${s.menu}", sheet is "${s.label}"`)
+  if (s.dot !== s.cur) out.push(`dot ${s.dot} lit, sheet is ${s.cur}`)
+  if (s.counter !== `Page ${s.cur + 1} of ${s.n}`)
+    out.push(`counter "${s.counter}" on sheet ${s.cur} of ${s.n}`)
+  if (s.hitSheet !== s.cur) out.push(`a tap lands on sheet ${s.hitSheet}, current is ${s.cur}`)
+  return out
+}
+
+/* Wait for the phone book to rest, consistently, on sheet `want`. */
+async function phoneSettle(page, why, want, opts) {
+  const deadline = Date.now() + SETTLE_MS
+  for (;;) {
+    const s = await page.evaluate(readPhone)
+    const p = phoneProblems(s, opts)
+    if (want !== undefined && s.cur !== want) p.push(`on sheet ${s.cur}, wanted ${want}`)
+    if (!p.length) return s
+    if (Date.now() > deadline) throw new Stuck(`after ${why}: ${p.join('; ')}`)
+    await page.waitForTimeout(50)
+  }
+}
+
+/* A real one-finger swipe across the sheet, through the DevTools protocol:
+   the browser scrolls and snaps it exactly as it would a thumb. */
+async function swipe(page, cdp, dir) {
+  const { width, height } = page.viewportSize()
+  const y = Math.round(height * 0.55)
+  const from = dir > 0 ? width * 0.85 : width * 0.15
+  const dx = -dir * width * 0.6
+  const steps = 10
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: from, y }] })
+  for (let i = 1; i <= steps; i++) {
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x: from + (dx * i) / steps, y: y + i }],
+    })
+    await page.waitForTimeout(16)
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+}
+
+async function openPhone(browser, base, device, reduced, hash = '') {
+  const context = await browser.newContext({
+    ...devices[device],
+    reducedMotion: reduced ? 'reduce' : 'no-preference',
+  })
+  const page = await context.newPage()
+  const errors = []
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+  page.on('pageerror', (e) => errors.push(String(e)))
+  await page.route(/supabase/, (route) => route.abort())
+  // the first-visit hint is not under test here
+  // (about:blank, between cold loads, has no storage)
+  await page.addInitScript(() => {
+    try {
+      sessionStorage.setItem('jz:swipe-hint', '1')
+    } catch {
+      /* about:blank */
+    }
+  })
+  await page.goto(base + hash, { waitUntil: 'load' })
+  await page.waitForFunction(() => document.documentElement.classList.contains('is-swipe'))
+  await overlayGone(page)
+  const cdp = await context.newCDPSession(page)
+  return { context, page, cdp, errors }
+}
+
+/* One full pass of the phone scenario. Throws Stuck on the first problem. */
+async function phoneScenario(browser, base, device, reduced, r) {
+  const { context, page, cdp, errors } = await openPhone(browser, base, device, reduced)
+  try {
+    let s = await phoneSettle(page, 'load', 0, { freshFront: true })
+    const { n, ids } = s
+
+    // every sheet by swiping, and back again
+    for (let k = 1; k < n; k++) {
+      await swipe(page, cdp, 1)
+      await phoneSettle(page, `swipe forward to ${k}`, k)
+    }
+    await swipe(page, cdp, 1) // past the last sheet: nothing moves
+    await phoneSettle(page, 'swipe past the last sheet', n - 1)
+    for (let k = n - 2; k >= 0; k--) {
+      await swipe(page, cdp, -1)
+      await phoneSettle(page, `swipe back to ${k}`, k)
+    }
+
+    // every section from the Sections menu, in a shuffled order
+    const sections = await page.$$eval('#sb-index a', (as) => as.map((a) => a.getAttribute('href')))
+    const order = sections.map((h, i) => [r(), h, i]).sort((a, b) => a[0] - b[0])
+    for (const [, href] of order) {
+      await page.click('.sb-sections')
+      await page.waitForFunction(() => document.querySelector('.section-bar.is-open'))
+      await page.click(`#sb-index a[href="${href}"]`)
+      s = await phoneSettle(page, `menu → ${href}`, ids.indexOf(href.slice(1)))
+      if (await page.$('.section-bar.is-open')) throw new Stuck(`menu still open after ${href}`)
+    }
+
+    // turned on its side and back, the reader stays on the same sheet
+    const k = Math.floor(r() * n)
+    await page.tap(`.sb-dot >> nth=${k}`)
+    await phoneSettle(page, `dot ${k}`, k)
+    const upright = page.viewportSize()
+    await page.setViewportSize({ width: upright.height, height: upright.width })
+    await phoneSettle(page, 'turn to landscape', k)
+    await swipe(page, cdp, k === n - 1 ? -1 : 1)
+    const side = k === n - 1 ? k - 1 : k + 1
+    await phoneSettle(page, 'swipe in landscape', side)
+    await page.setViewportSize(upright)
+    await phoneSettle(page, 'turn back upright', side)
+
+    // every sheet's hash, cold
+    for (const [j, id] of ids.map((id, j) => [j, id]).sort(() => r() - 0.5)) {
+      await page.goto('about:blank')
+      await page.goto(`${base}#${id}`, { waitUntil: 'load' })
+      await page.waitForFunction(() => document.documentElement.classList.contains('is-swipe'))
+      await overlayGone(page)
+      await phoneSettle(page, `cold load #${id}`, j)
+    }
+
+    const errs = realErrors(errors)
+    if (errs.length) throw new Error(`console errors: ${errs.join(' | ')}`)
+  } finally {
+    await context.close()
+  }
+}
+
 /* ---------- main ---------- */
 
 const server = await preview({
@@ -327,7 +506,52 @@ const browser = await launch()
 let failures = 0
 
 try {
-  console.log(`Flip book at ${base}\n\nScripted scenarios`)
+  console.log(`Flip book at ${base}`)
+  if (ONLY !== 'phone') failures += await desktop()
+  if (ONLY !== 'desktop') failures += await phone()
+} finally {
+  await browser.close()
+  await new Promise((res) => server.httpServer.close(res))
+}
+
+async function pool(seeds, run) {
+  let next = 0
+  let passed = 0
+  let failed = 0
+  const worker = async () => {
+    while (next < seeds.length) {
+      const seed = seeds[next++]
+      const err = await run(seed)
+      if (err) {
+        failed++
+        console.log(`  FAIL  ${err}`)
+      } else passed++
+    }
+  }
+  await Promise.all(Array.from({ length: WORKERS }, worker))
+  return { passed, failed }
+}
+
+async function phone() {
+  console.log(`\nPhone edition: ${RUNS} runs, ${WORKERS} at a time`)
+  const seeds = Array.from({ length: RUNS }, (_, i) => 5000 + i)
+  const { passed, failed } = await pool(seeds, async (seed) => {
+    const device = PHONES[seed % PHONES.length]
+    const reduced = Math.floor(seed / PHONES.length) % 2 === 1
+    try {
+      await phoneScenario(browser, base, device, reduced, rng(seed))
+      return null
+    } catch (e) {
+      return `seed ${seed} (${device}, ${reduced ? 'reduced' : 'full'} motion): ${e.message}`
+    }
+  })
+  console.log(`  ${passed}/${RUNS} runs passed`)
+  return failed
+}
+
+async function desktop() {
+  let failures = 0
+  console.log('\nScripted scenarios')
   failures += await scripted(browser, base, false)
   failures += await scripted(browser, base, true)
 
@@ -347,13 +571,11 @@ try {
   }
   await Promise.all(Array.from({ length: WORKERS }, worker))
   console.log(`  ${passed}/${RUNS} runs passed`)
-} finally {
-  await browser.close()
-  await new Promise((res) => server.httpServer.close(res))
+  return failures
 }
 
 if (failures) {
   console.error(`\n${failures} failure(s).`)
   process.exit(1)
 }
-console.log('\nThe book never got stuck.')
+console.log('\nThe book never got stuck, on a desktop or a phone.')
