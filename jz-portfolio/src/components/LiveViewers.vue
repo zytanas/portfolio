@@ -13,7 +13,7 @@
          which is what gets announced whether or not `.words` is showing. -->
     <span class="n" aria-hidden="true">
       <b>{{ count }}</b>
-      <span class="words">reading now</span>
+      <span class="words">online</span>
     </span>
   </div>
 </template>
@@ -41,9 +41,9 @@ const count = computed(() => viewers.value.length)
 const shown = computed(() => viewers.value.slice(0, props.max))
 const extra = computed(() => Math.max(0, count.value - props.max))
 
-// No person/people: "N reading now" reads the same at every count, which keeps
+// No person/people: "N online" reads the same at every count, which keeps
 // the bar from reflowing as the number changes.
-const label = computed(() => `${count.value} reading now`)
+const label = computed(() => `${count.value} online`)
 
 onMounted(join)
 onUnmounted(leave)

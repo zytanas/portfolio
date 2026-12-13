@@ -1,8 +1,12 @@
 <template>
-  <SectionHead title="Experience" :note="sinceNote" />
+  <SectionHead title="Changelog" :note="sinceNote" />
 
   <div class="xp-grid">
-    <ol class="dispatches">
+    <!-- Each role set as a release entry, newest first: the period is the
+         version line, the role is the release title, and what shipped are
+         the notes (the description, a sentence a line, then the linked
+         work). Only what experience.js says; no version numbers. -->
+    <ol class="dispatches" reversed>
       <li v-for="job in roles" :key="job.role + job.org" class="dispatch">
         <p class="when">{{ job.period }}</p>
         <div>
@@ -10,9 +14,9 @@
           <h3 class="hed l">{{ job.role }}</h3>
           <p v-if="job.clarifier" class="clarifier">{{ job.clarifier }}</p>
           <p class="where">{{ job.org }}</p>
-          <div class="body">
-            <p>{{ job.description }}</p>
-          </div>
+          <ul class="notes">
+            <li v-for="line in notesOf(job)" :key="line">{{ line }}</li>
+          </ul>
           <!-- What the role shipped, as links to the work itself. -->
           <p v-if="job.shipped?.length" class="shipped">
             <span class="shipped-label">Shipped</span>
@@ -72,6 +76,14 @@ const sinceNote = since
   : ''
 const pull = recommendations.find((r) => r.pull) ?? null
 
+/* The description, one sentence a note. It splits only where a space
+   follows the stop, so "vibeteams.ai)" stays whole. */
+const notesOf = (job) =>
+  job.description
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+
 const shippedOf = (job) =>
   job.shipped.map((slug) => ({ project: projectBySlug(slug), to: storyLink(slug) }))
 </script>
@@ -129,8 +141,26 @@ const shippedOf = (job) =>
   text-transform: uppercase;
   margin-bottom: 6px;
 }
-.dispatch .body p {
+.notes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   max-width: 68ch;
+}
+.notes li {
+  position: relative;
+  padding: 3px 0 3px 20px;
+  font: 400 var(--body-size) / 1.45 var(--font-serif);
+}
+/* a release note's bullet: a small red block */
+.notes li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.75em;
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
 }
 .shipped {
   margin-top: 6px;

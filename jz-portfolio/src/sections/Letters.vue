@@ -1,8 +1,8 @@
 <template>
   <SectionHead
-    title="Letters to the editor"
-    :note="`${recommendations.length} letters, printed in full`"
-    :link="{ label: 'Read all letters', to: '/recommendation' }"
+    title="Code reviews"
+    :note="`${recommendations.length} reviews, printed in full`"
+    :link="{ label: 'All code reviews', to: '/recommendation' }"
   />
   <p class="dek letters-dek">{{ LETTERS_DEK }}</p>
 

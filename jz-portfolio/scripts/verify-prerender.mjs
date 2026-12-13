@@ -41,13 +41,13 @@ const PAGES = [
     file: 'selected-work/index.html',
     url: `${SITE}/selected-work`,
     // Every project, not just the five featured on the homepage.
-    contains: ['case studies', ...projects.map((p) => p.title)],
+    contains: ['All projects', ...projects.map((p) => p.title)],
   },
   {
     file: 'recommendation/index.html',
     url: `${SITE}/recommendation`,
     // Every letter in full, not just the first and last signatures.
-    contains: ['recommendations', ...recommendations.flatMap((r) => [r.quote, r.name])],
+    contains: ['Code reviews', ...recommendations.flatMap((r) => [r.quote, r.name])],
   },
 ]
 
@@ -235,7 +235,7 @@ console.log('\nchange request')
     new RegExp(`<a(?=[^>]*href="/${hash.replace('#', '\\#')}")[^>]*class="[^"]*\\bbtn solid\\b`)
   if (!heroAnchor('#work').test(hero))
     fail('the filled hero button is not "View work" pointing at /#work')
-  if (heroAnchor('#skills').test(hero)) fail('"What I do" is still the filled button')
+  if (heroAnchor('#skills').test(hero)) fail('"What I build" is the filled button')
 
   /* Links shared before the newspaper redesign point at the old section
      anchors. Each must still be the id of a page in the book, so the link

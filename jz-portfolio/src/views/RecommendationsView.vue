@@ -3,19 +3,19 @@
        newspaper columns. One page holds them all: split two or three to a
        page, the letters are too short to fill a broadsheet sheet. PER_PAGE
        still paginates if the list ever outgrows it. -->
-  <FlipBook :pages="pages" title="Recommendations — letters supplement" :back="BACK">
+  <FlipBook :pages="pages" title="Code reviews — supplement" :back="BACK">
     <PaperPage
       v-for="(page, i) in spreads"
       :id="page.id"
       :key="page.id"
       :label="page.label"
-      section="Supplement · Letters"
+      section="Supplement · Code reviews"
     >
       <template v-if="i === 0">
-        <SectionHead level="h1" title="recommendations" />
+        <SectionHead level="h1" title="Code reviews" />
         <p class="dek">{{ LETTERS_DEK }}</p>
       </template>
-      <SectionHead v-else title="recommendations" :note="`Continued · ${page.label}`" />
+      <SectionHead v-else title="Code reviews" :note="`Continued · ${page.label}`" />
 
       <div class="letters">
         <blockquote v-for="r in page.items" :key="r.name" class="letter">
@@ -49,7 +49,7 @@ for (let start = 0; start < recommendations.length; start += PER_PAGE) {
   spreads.push({
     id: `letters-${n}`,
     label:
-      slice.length > 1 ? `Letters ${start + 1}–${start + slice.length}` : `Letter ${start + 1}`,
+      slice.length > 1 ? `Reviews ${start + 1}–${start + slice.length}` : `Review ${start + 1}`,
     items: slice,
   })
 }

@@ -1,5 +1,5 @@
 <template>
-  <SectionHead title="The long read" :note="`${project.title} — case study`" />
+  <SectionHead title="Deep dive" :note="`${project.title} — case study`" />
 
   <article class="story long-read">
     <p class="kicker red">Case study</p>

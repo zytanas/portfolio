@@ -1,8 +1,8 @@
 <template>
   <SectionHead
-    title="Case studies"
+    title="Shipped"
     note="The colours are hiding in the case studies."
-    :link="{ label: 'Every project, in the archive supplement', to: '/selected-work' }"
+    :link="{ label: 'All projects', to: '/selected-work' }"
   />
 
   <div class="work-grid">
@@ -28,7 +28,7 @@
           :to="{ path: '/', hash: `#${leadPage.id}` }"
           replace
           aria-current-value="false"
-          >The full case study: {{ leadPage.label }}<span aria-hidden="true"> →</span></RouterLink
+          >Read the deep dive<span aria-hidden="true"> →</span></RouterLink
         >
         <a
           v-if="linkOf(lead)"

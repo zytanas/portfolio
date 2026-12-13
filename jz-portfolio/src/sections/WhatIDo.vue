@@ -1,5 +1,5 @@
 <template>
-  <SectionHead title="What I do" note="Three disciplines, one desk." />
+  <SectionHead title="What I build" note="Three disciplines, one desk." />
 
   <!-- Three columns under column rules, in the order skills.js gives them
        (design → system → build). The bridge discipline (Design Systems)

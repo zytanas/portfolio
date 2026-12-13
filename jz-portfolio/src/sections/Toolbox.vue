@@ -1,5 +1,5 @@
 <template>
-  <SectionHead title="Toolbox" />
+  <SectionHead title="Stack" />
 
   <!-- The number is derived from stack.js, never typed in. -->
   <h3 class="hed xl tb-hed"><span class="tb-n">{{ stackTotal }}</span> tools in circulation</h3>

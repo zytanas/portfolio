@@ -62,7 +62,7 @@
           :to="{ path: '/', hash: '#skills' }"
           replace
           aria-current-value="false"
-          >What I do</RouterLink
+          >What I build</RouterLink
         >
         <a
           v-if="linkedin"

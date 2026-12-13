@@ -19,20 +19,21 @@ export const sideStories = featured.filter((p) => p !== lead)
    as ids so links shared before the redesign still open the right page. The
    long read is addressed by the lead project's slug (#vibeteams).
 
-   `label` is what the section bar prints, in plain words: nobody should have
-   to decode a folio to find their way round the paper. The page number a
+   `label` is what the section bar prints: the paper's sections named in a
+   frontend developer's words (round 3). The ids never change, so links
+   shared before a rename still open the right page. The page number a
    page prints in its folio is its position here, counted from 1.
 
    @type {{ id: string, label: string }[]} */
 export const HOME_PAGES = [
   { id: 'top', label: 'Front Page' },
-  { id: 'skills', label: 'What I Do' },
-  { id: 'work', label: 'Case Studies' },
-  ...(lead?.study ? [{ id: lead.slug, label: 'The Long Read' }] : []),
-  { id: 'experience', label: 'Experience' },
-  { id: 'stack', label: 'Toolbox' },
-  { id: 'recommendations', label: 'Letters' },
-  { id: 'contact', label: 'Contact' },
+  { id: 'skills', label: 'What I Build' },
+  { id: 'work', label: 'Shipped' },
+  ...(lead?.study ? [{ id: lead.slug, label: 'Deep Dive' }] : []),
+  { id: 'experience', label: 'Changelog' },
+  { id: 'stack', label: 'Stack' },
+  { id: 'recommendations', label: 'Code Reviews' },
+  { id: 'contact', label: 'Open a Pull Request' },
 ]
 
 export const pageById = (id) => HOME_PAGES.find((p) => p.id === id)

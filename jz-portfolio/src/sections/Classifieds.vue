@@ -1,5 +1,5 @@
 <template>
-  <SectionHead title="Contact" note="Classifieds" />
+  <SectionHead title="Open a pull request" note="Classifieds" />
 
   <div class="cl-grid">
     <div class="cl-ads">

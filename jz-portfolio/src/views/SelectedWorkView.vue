@@ -1,18 +1,18 @@
 <template>
   <!-- The archive supplement: every project, four to a page, at equal weight
        and in projects.js order. Same book as the homepage. -->
-  <FlipBook :pages="pages" title="Case studies — archive supplement" :back="BACK">
+  <FlipBook :pages="pages" title="All projects — supplement" :back="BACK">
     <PaperPage
       v-for="(page, i) in spreads"
       :id="page.id"
       :key="page.id"
       :label="page.label"
-      section="Supplement · Case studies"
+      section="Supplement · All projects"
     >
       <template v-if="i === 0">
         <SectionHead
           level="h1"
-          title="case studies"
+          title="All projects"
           :note="`${projects.length} projects in this supplement`"
         />
         <p class="dek">
@@ -20,7 +20,7 @@
           each one.
         </p>
       </template>
-      <SectionHead v-else title="case studies" :note="`Continued · ${page.label}`" />
+      <SectionHead v-else title="All projects" :note="`Continued · ${page.label}`" />
 
       <div class="archive">
         <article
@@ -94,7 +94,7 @@ const linkOf = (p) => p.links?.find((l) => l.href) ?? null
 const linkText = (p) => (p.type === 'figma' ? 'Open the prototype' : 'View project')
 
 usePageMeta({
-  title: 'Case studies',
+  title: 'All projects',
   description:
     'Client sites, product UI and prototypes — the full project index, with the stack behind each one.',
   path: '/selected-work',
