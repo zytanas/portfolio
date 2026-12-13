@@ -6,6 +6,27 @@ To change a line, edit the field. Components print the data and hold no copy of 
 
 Tick each box once you're happy with the line.
 
+## Round 5: the phone edition
+
+No sentence was reworded or shortened for phones, so there was nothing for the humanizer to rewrite. The phone sheets *rearrange* the same data. The places where a phone sheet folds or leaves out words that the desktop page prints are listed below, so you can decide whether each one is right. Every word still exists in the data and on the desktop page. On a phone the folded text is still in the page for screen readers and search.
+
+| ✓ | On the phone | What the desktop prints | Where |
+|---|---|---|---|
+| [ ] | Featured this week: each project's blurb on **one line**, cut with "…" | The whole blurb | Front Page (`edition.js` → `FRONT_FEATURED`, each project's `blurb`) |
+| [ ] | Where it shows: the **first two** projects, **names only** | Three projects, each with its note | What I Build sheets (`skills.js` → `proof`) |
+| [ ] | The lead story's picture caption is left out | The caption under the VibeTeams picture | Projects, sheet 1 (`projects.js` → VibeTeams `imageAlt`; the picture keeps it as alt text) |
+| [ ] | The red "Current" tab is left out; the period ("2024 — present") says the same | A "Current" tab over each current role | Experience |
+| [ ] | The CoreProc entry folds after four lines behind **Read more** / **Show less** | The whole entry | Experience (`experience.js` → CoreProc `description`; it folds only when the text runs past about six lines at 390px) |
+
+New interface text on phones (none of it comes from the data files, because it describes the paper rather than the work):
+
+| ✓ | Copy | Where |
+|---|---|---|
+| [ ] | Page 3 of 13 | Foot of every phone sheet (desktop keeps "Page 3") |
+| [ ] | WHAT I BUILD · 2/3 | Folio strip at the top of a sheet that is one of several |
+| [ ] | Read more / Show less | Experience, the folded entry |
+| [ ] | Page 3 of 13, What I Build, part 2 of 3 | Screen-reader announcement after each turn |
+
 ## Round 3: developer vocabulary
 
 The newspaper framing stays; the section names now speak a frontend developer's language. Only the labels changed. The page ids (`#skills #work #vibeteams #experience #stack #recommendations #contact`) didn't, so old links still open the right page. Each label was run through the humanizer, which flagged nothing.

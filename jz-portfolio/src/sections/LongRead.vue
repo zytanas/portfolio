@@ -1,4 +1,8 @@
 <template>
+  <!-- On a phone this is the one sheet allowed to run long, so it shows how
+       far through it the reader is: a thin red bar that stays at the top
+       of the sheet. -->
+  <div v-if="swipe" ref="barEl" class="read-progress" aria-hidden="true"><span></span></div>
   <SectionHead title="Deep dive" :note="`${project.title} — case study`" />
 
   <article class="story long-read">
@@ -73,6 +77,7 @@
 </template>
 
 <script setup>
+import { computed, inject, onBeforeUnmount, ref, watch } from 'vue'
 import SectionHead from '../components/paper/SectionHead.vue'
 import PressPhoto from '../components/paper/PressPhoto.vue'
 import { FULL_NAME } from '../data/site'
@@ -84,6 +89,34 @@ const props = defineProps({
 const study = props.project.study
 const link = props.project.links?.find((l) => l.href) ?? null
 const host = link ? link.href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : ''
+
+/* The reading bar follows the sheet's own scroll. */
+const book = inject('book', null)
+const swipe = computed(() => Boolean(book?.swipe?.value))
+const barEl = ref(null)
+let sc = null
+let raf = 0
+function paint() {
+  raf = 0
+  const fill = barEl.value?.firstElementChild
+  if (!sc || !fill) return
+  const max = sc.scrollHeight - sc.clientHeight
+  fill.style.transform = `scaleX(${max > 0 ? Math.min(1, sc.scrollTop / max) : 1})`
+}
+const onScroll = () => (raf ||= requestAnimationFrame(paint))
+function unhook() {
+  sc?.removeEventListener('scroll', onScroll)
+  cancelAnimationFrame(raf)
+  raf = 0
+  sc = null
+}
+watch(barEl, (el) => {
+  unhook()
+  sc = el?.closest('.scroll') || null
+  sc?.addEventListener('scroll', onScroll, { passive: true })
+  paint()
+})
+onBeforeUnmount(unhook)
 
 // Whitespace-only counts as unwritten.
 const filled = (v) => Boolean(v && String(v).trim())
@@ -195,6 +228,29 @@ const filled = (v) => Boolean(v && String(v).trim())
 }
 .result.is-todo .result-head {
   color: var(--text-faint);
+}
+
+.read-progress {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  height: 3px;
+  margin: -6px calc(-1 * var(--margin-x)) 3px;
+  background: var(--rule-faint);
+}
+.read-progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+@media (max-width: 767.98px), (max-height: 500px) and (pointer: coarse) {
+  .leadins li,
+  .deck-line {
+    font-size: 16px !important;
+  }
 }
 
 @media (max-width: 900px) {

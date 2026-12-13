@@ -373,7 +373,7 @@ button {
      anchored on .section-bar, so nothing leaks. -->
 <style>
 /* ---- phone, with JavaScript: the Sections index ---- */
-@media (max-width: 767.98px) {
+@media (max-width: 767.98px), (max-height: 500px) and (pointer: coarse) {
   html.js .section-bar .sb-nav,
   html.js .section-bar .sb-right {
     display: none;

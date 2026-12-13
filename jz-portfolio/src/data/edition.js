@@ -1,4 +1,6 @@
 import { projects } from './projects'
+import { skills } from './skills'
+import { recommendations } from './recommendations'
 
 /* How the homepage is set as a newspaper: which projects make the front
    section, and the order of the pages.
@@ -13,6 +15,12 @@ export const HOMEPAGE_CUT = 4
 export const featured = projects.slice(0, HOMEPAGE_CUT)
 export const lead = featured.find((p) => p.study) ?? featured[0]
 export const sideStories = featured.filter((p) => p !== lead)
+
+/* The What I Build disciplines in the order the page sets them: design,
+   the system that joins them (the bridge, in the middle), build. */
+const bridge = skills.find((s) => s.bridge)
+const others = skills.filter((s) => !s.bridge)
+export const DESK_ORDER = bridge ? [others[0], bridge, ...others.slice(1)].filter(Boolean) : skills
 
 /* The pages, in order. `id` is the page's anchor — the old section anchors
    (#skills, #work, #experience, #stack, #recommendations, #contact) are kept
@@ -49,7 +57,23 @@ export const pageById = (id) => HOME_PAGES.find((p) => p.id === id)
    and `parts` say which of its sheets this is.
 
    @type {{ id: string, label: string, page: string, part: number, parts: number }[]} */
-const SPLITS = {}
+const pairs = (list) =>
+  list.reduce((out, x, i) => (i % 2 ? out[out.length - 1].push(x) : out.push([x]), out), [])
+
+/* Projects, two stories a sheet: the lead and the first side story, then
+   the rest. Letters, two a sheet, each printed in full. */
+export const WORK_PARTS = pairs([lead, ...sideStories].filter(Boolean))
+export const LETTER_PARTS = pairs(recommendations)
+
+/* A page's sheets, by id. What I Build is a sheet per discipline, named by
+   its `key` in skills.js (#skills, #skills-systems, #skills-frontend). */
+const ids = (pageId, n, name = (i) => `${pageId}-${i + 1}`) =>
+  Array.from({ length: n }, (_, i) => (i ? name(i) : pageId))
+const SPLITS = {
+  skills: ids('skills', DESK_ORDER.length, (i) => `skills-${DESK_ORDER[i].key}`),
+  work: ids('work', WORK_PARTS.length),
+  recommendations: ids('recommendations', LETTER_PARTS.length),
+}
 
 export const PHONE_SHEETS = HOME_PAGES.flatMap((p) => {
   const ids = SPLITS[p.id] || [p.id]

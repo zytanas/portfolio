@@ -7,16 +7,28 @@
          the notes (the description, a sentence a line, then the linked
          work). Only what experience.js says; no version numbers. -->
     <ol class="dispatches" reversed>
-      <li v-for="job in roles" :key="job.role + job.org" class="dispatch">
+      <li v-for="(job, i) in roles" :key="job.role + job.org" class="dispatch">
         <p class="when">{{ job.period }}</p>
         <div>
           <p v-if="job.now" class="kicker red current">Current</p>
           <h3 class="hed l">{{ job.role }}</h3>
           <p v-if="job.clarifier" class="clarifier">{{ job.clarifier }}</p>
           <p class="where">{{ job.org }}</p>
-          <ul class="notes">
+          <!-- On a phone an entry longer than about six lines folds to its
+               first few behind "Read more"; every word stays in the page. -->
+          <ul :id="`xp-notes-${i}`" class="notes" :class="{ folded: folds(job) && !opened[i] }">
             <li v-for="line in notesOf(job)" :key="line">{{ line }}</li>
           </ul>
+          <button
+            v-if="folds(job)"
+            class="more"
+            type="button"
+            :aria-expanded="String(Boolean(opened[i]))"
+            :aria-controls="`xp-notes-${i}`"
+            @click="opened[i] = !opened[i]"
+          >
+            {{ opened[i] ? 'Show less' : 'Read more' }}
+          </button>
           <!-- What the role shipped, as links to the work itself. -->
           <p v-if="job.shipped?.length" class="shipped">
             <span class="shipped-label">Shipped</span>
@@ -59,6 +71,7 @@
 </template>
 
 <script setup>
+import { computed, inject, reactive } from 'vue'
 import { RouterLink } from 'vue-router'
 import SectionHead from '../components/paper/SectionHead.vue'
 import { experience } from '../data/experience'
@@ -85,6 +98,14 @@ const notesOf = (job) =>
     .split(/(?<=[.!?])\s+/)
     .map((s) => s.trim())
     .filter(Boolean)
+
+/* The phone's fold: only in the swipe book (a button needs JavaScript),
+   and only for an entry of more than about six lines at 390px. */
+const book = inject('book', null)
+const swipe = computed(() => Boolean(book?.swipe?.value))
+const FOLD_AT = 260
+const folds = (job) => swipe.value && job.description.length > FOLD_AT
+const opened = reactive({})
 
 const shippedOf = (job) =>
   job.shipped.map((slug) => ({ project: projectBySlug(slug), to: storyLink(slug) }))
@@ -262,11 +283,82 @@ const shippedOf = (job) =>
   }
 }
 
-/* ---- phone ---- */
-@media (max-width: 767.98px) {
+.more {
+  display: none;
+}
+
+/* ---- phone ----
+   Each role as a compact release entry: the period as a small red tab,
+   the role, the org, the notes, and what it shipped as a two-column grid
+   of links. */
+@media (max-width: 767.98px), (max-height: 500px) and (pointer: coarse) {
   .dispatch {
     grid-template-columns: 1fr;
-    gap: 6px;
+    gap: 4px;
+    padding: 14px 0;
+  }
+  .when {
+    justify-self: start;
+    font: 500 12px/1 var(--font-display);
+    letter-spacing: 0.12em;
+    color: var(--on-accent);
+    background: var(--accent);
+    padding: 4px 8px 3px;
+  }
+  .dispatch .current {
+    display: none;
+  }
+  .dispatch .hed.l {
+    font-size: 26px;
+  }
+  .where {
+    margin-bottom: 4px;
+  }
+  .notes li {
+    padding: 2px 0 2px 18px;
+    line-height: 1.4;
+  }
+  .notes.folded {
+    max-height: calc(16px * 1.4 * 4 + 8px);
+    overflow: hidden;
+    mask-image: linear-gradient(#000 55%, transparent);
+  }
+  .more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    font: 700 14px/1 var(--font-display);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 5px;
+  }
+  .shipped {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+    margin-top: 2px;
+  }
+  .shipped-label {
+    grid-column: 1 / -1;
+    margin-top: 4px;
+  }
+  .shipped a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .pull p {
+    font-size: clamp(21px, 6vw, 24px);
+  }
+  .pull {
+    padding-bottom: 12px;
   }
   .xp-aside {
     grid-template-columns: 1fr;
@@ -274,6 +366,16 @@ const shippedOf = (job) =>
   .pull {
     border-bottom: 1px solid var(--rule-faint);
     margin-bottom: 18px;
+  }
+}
+
+/* the narrowest phones: the role titles a size down */
+@media (max-width: 374.98px) {
+  .dispatch .hed.l {
+    font-size: 23px;
+  }
+  .dispatch {
+    padding: 12px 0;
   }
 }
 </style>

@@ -116,7 +116,7 @@ usePageMeta({
     columns: 2;
   }
 }
-@media (max-width: 767.98px) {
+@media (max-width: 767.98px), (max-height: 500px) and (pointer: coarse) {
   .letters {
     columns: 1;
   }

@@ -840,7 +840,7 @@ html[data-mode='light'] .logo-ink {
     columns: 2;
   }
 }
-@media (max-width: 767.98px) {
+@media (max-width: 767.98px), (max-height: 500px) and (pointer: coarse) {
   .cols2,
   .cols3 {
     columns: 1;

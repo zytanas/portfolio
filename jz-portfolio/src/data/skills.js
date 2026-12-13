@@ -17,6 +17,9 @@ import { stack } from './stack'
 //   `proof`         "Where it shows": { slug, note } pointing at projects.js
 export const skills = [
   {
+    // `key`: the discipline's own sheet on a phone is #skills-<key>; the
+    // first discipline's sheet is #skills itself (data/edition.js).
+    key: 'design',
     icon: 'palette',
     eyebrow: 'start · design',
     title: 'UI/UX Design',
@@ -36,6 +39,7 @@ export const skills = [
     ],
   },
   {
+    key: 'systems',
     icon: 'layers',
     eyebrow: 'connective tissue',
     title: 'Design Systems',
@@ -65,6 +69,7 @@ export const skills = [
     ],
   },
   {
+    key: 'frontend',
     icon: 'code-xml',
     eyebrow: 'end · build',
     title: 'Frontend Development',

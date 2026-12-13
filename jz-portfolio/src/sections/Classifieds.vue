@@ -30,6 +30,7 @@
       action="/"
       novalidate
       @submit.prevent="send"
+      @focusin="keepInView"
     >
       <span class="scissors" aria-hidden="true">✂ Clip &amp; send</span>
       <h3 class="coupon-head">Send a dispatch</h3>
@@ -76,6 +77,16 @@ const profiles = PROFILES.map((href) => {
   const host = text.split('/')[0]
   return { href, text, label: LABELS[host] || host }
 })
+
+/* On a phone the on-screen keyboard covers the lower half of the sheet;
+   once it is up, bring the field being typed into to the middle of what is
+   left. Only in the swipe book, whose sheets scroll on their own. */
+function keepInView(e) {
+  const field = /** @type {HTMLElement} */ (e.target)
+  if (!field.matches('input, textarea')) return
+  if (!document.documentElement.classList.contains('is-swipe')) return
+  setTimeout(() => field.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300)
+}
 
 /** @type {import('vue').Ref<'idle'|'invalid'|'sending'|'sent'|'error'>} */
 const status = ref('idle')
@@ -347,9 +358,33 @@ async function send(e) {
     grid-column: 1 / -1;
   }
 }
-@media (max-width: 767.98px) {
-  .cl-ads {
-    grid-template-columns: 1fr;
+/* phone: the email panel first, then GitHub and LinkedIn side by side,
+   each whole box a link, then the coupon */
+@media (max-width: 767.98px), (max-height: 500px) and (pointer: coarse) {
+  .ad {
+    position: relative;
+    font-size: 16px;
+  }
+  .ad:not(.big) .ad-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .ad:not(.big) {
+    padding: 12px 12px 4px;
+  }
+  .ad:not(.big):active,
+  .ad:not(.big):focus-within {
+    border-color: var(--accent);
+  }
+  .ad-head {
+    font-size: 15px;
+  }
+  .ad-link {
+    font-size: 13px;
+  }
+  .ad-big-head {
+    font-size: clamp(42px, 13vw, 60px);
   }
 }
 </style>

@@ -9,7 +9,7 @@
          already there), so a static build never prints a stale date and
          hydration has nothing to disagree about. The slot's width is
          reserved in CSS, so the masthead does not move when it fills. -->
-    <time class="fp-date" :datetime="today.iso || null">{{ today.label || " " }}</time>
+    <time class="fp-date" :datetime="today.iso || null">{{ today.label || ' ' }}</time>
   </header>
 
   <!-- DOM order is headline → lead story → rail → portrait column, and the
@@ -96,9 +96,7 @@
               class="feat-link"
             >
               <span class="feat-title">{{ item.project.hed || item.project.title }}</span>
-              <span class="feat-blurb">{{
-                item.project.blurb || item.project.description
-              }}</span>
+              <span class="feat-blurb">{{ item.project.blurb || item.project.description }}</span>
             </RouterLink>
           </li>
         </ol>
@@ -134,9 +132,9 @@
 </template>
 
 <script setup>
-import { onMounted, reactive } from "vue";
-import { RouterLink } from "vue-router";
-import PortraitFrame from "../components/PortraitFrame.vue";
+import { onMounted, reactive } from 'vue'
+import { RouterLink } from 'vue-router'
+import PortraitFrame from '../components/PortraitFrame.vue'
 import {
   ABOUT,
   AVAILABILITY,
@@ -147,49 +145,49 @@ import {
   JOB_TITLE,
   MASTHEAD,
   PROFILES,
-} from "../data/site";
-import { metrics } from "../data/metrics";
-import { FRONT_FEATURED, projectBySlug, storyLink } from "../data/edition";
+} from '../data/site'
+import { metrics } from '../data/metrics'
+import { FRONT_FEATURED, projectBySlug, storyLink } from '../data/edition'
 
-const linkedin = PROFILES.find((u) => u.includes("linkedin.com"));
+const linkedin = PROFILES.find((u) => u.includes('linkedin.com'))
 
 /* The availability line minus its "open" flag, which the box's heading
    already says: frontend · ui/ux · design systems · freelance. */
-const offers = AVAILABILITY.split("·")
+const offers = AVAILABILITY.split('·')
   .map((s) => s.trim())
-  .filter((s) => s && s !== "open");
+  .filter((s) => s && s !== 'open')
 
 const featuredItems = FRONT_FEATURED.map((slug) => ({
   project: projectBySlug(slug),
   to: storyLink(slug),
-}));
+}))
 
 /* The date beside the nameplate, e.g. SUNDAY, DECEMBER 13, 2026 (the caps
    are CSS), and its machine form, 2026-12-13, both in Manila. Browser only:
    see the comment on the <time> above. */
-const today = reactive({ label: "", iso: "" });
+const today = reactive({ label: '', iso: '' })
 onMounted(() => {
-  const now = new Date();
-  const zone = { timeZone: EDITION_TIME_ZONE };
-  today.label = new Intl.DateTimeFormat("en-US", {
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
+  const now = new Date()
+  const zone = { timeZone: EDITION_TIME_ZONE }
+  today.label = new Intl.DateTimeFormat('en-US', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
     ...zone,
-  }).format(now);
+  }).format(now)
   const part = Object.fromEntries(
-    new Intl.DateTimeFormat("en-US", {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
+    new Intl.DateTimeFormat('en-US', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
       ...zone,
     })
       .formatToParts(now)
-      .map((p) => [p.type, p.value])
-  );
-  today.iso = `${part.year}-${part.month}-${part.day}`;
-});
+      .map((p) => [p.type, p.value]),
+  )
+  today.iso = `${part.year}-${part.month}-${part.day}`
+})
 </script>
 
 <style scoped>
@@ -215,10 +213,8 @@ onMounted(() => {
 }
 .masthead {
   font: 700
-    min(
-      calc((100vw - 2 * var(--margin-x) - 12px - var(--date-w) - var(--gutter)) / 6.5),
-      140px
-    ) / 0.84 var(--font-display);
+    min(calc((100vw - 2 * var(--margin-x) - 12px - var(--date-w) - var(--gutter)) / 6.5), 140px) /
+    0.84 var(--font-display);
   text-transform: uppercase;
   white-space: nowrap;
   letter-spacing: -0.005em;
@@ -332,7 +328,7 @@ onMounted(() => {
   margin-bottom: 8px;
 }
 .avail-head::before {
-  content: "";
+  content: '';
   display: inline-block;
   width: 0.36em;
   height: 0.36em;
@@ -464,7 +460,7 @@ onMounted(() => {
 }
 
 /* ---------- phone: one column ---------- */
-@media (max-width: 767.98px) {
+@media (max-width: 767.98px), (max-height: 500px) and (pointer: coarse) {
   /* the date drops under the nameplate, flush left, and the nameplate takes
      the whole measure again */
   .fp-head {
@@ -487,19 +483,76 @@ onMounted(() => {
     flex-direction: column;
     align-items: stretch;
   }
-  /* the portrait under the headline, the numbers last */
-  .fp-photo-col {
+  /* Round 5, the phone's front page, top to bottom: the headline; the
+     "Available for work" box with the email and the way to the coupon,
+     above the fold; the lead paragraph; the portrait at 60% under it; the
+     rest of the story and its calls to action; Featured this week as a
+     compact list; the numbers two by two. The DOM order (which crawlers
+     and verify-prerender read) is the desktop's; only the boxes move. */
+  .fp-photo-col,
+  .fp-rail,
+  .fp-lead {
     display: contents;
   }
-  .fp-photo {
+  .avail {
+    order: 1;
+    margin: 0 0 16px;
+    padding: 14px 16px 8px;
+  }
+  .avail-mail {
+    font-size: 18px;
+  }
+  .fp-hedblock {
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+  }
+  .fp-lead > .body:first-child {
     order: 2;
-    margin-bottom: 20px;
   }
-  .fp-lead {
+  .fp-photo {
     order: 3;
+    width: 60%;
+    margin: 12px 0 18px;
   }
-  .fp-rail {
+  .fp-lead > .body:nth-child(2) {
     order: 4;
+  }
+  .fp-byline {
+    order: 5;
+  }
+  .fp-cta {
+    order: 6;
+  }
+  .featured {
+    order: 7;
+    margin-top: 20px;
+  }
+  /* title and one line: the rest of the blurb is on the story itself */
+  .feat-link {
+    padding: 8px 0 9px;
+  }
+  .feat-title {
+    font-size: 20px;
+  }
+  .feat-blurb {
+    font-size: 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .avail-note,
+  .numbers dd {
+    font-size: 16px;
+  }
+  .avail-note {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .numbers dd a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
   /* the calls to action as a block: the filled one across the measure, the
      ghosts sharing the row beneath, so none is left alone on a ragged line */
@@ -510,12 +563,35 @@ onMounted(() => {
   .fp-cta .btn.solid {
     flex-basis: 100%;
   }
+  .fp-cta {
+    margin-top: 12px;
+  }
   .numbers {
-    order: 5;
-    margin-top: 24px;
+    order: 8;
+    margin-top: 18px;
+  }
+  .numbers dl {
+    gap: 6px var(--gutter);
+  }
+  .numbers dt {
+    font-size: 36px;
   }
   .fp-hed {
     font-size: clamp(36px, 11vw, 56px);
+  }
+}
+
+/* the narrowest phones (under 375px): a smaller portrait and figures, so
+   the front page still fits about two screens */
+@media (max-width: 374.98px) {
+  .fp-photo {
+    width: 50%;
+  }
+  .numbers dt {
+    font-size: 32px;
+  }
+  .feat-title {
+    font-size: 18px;
   }
 }
 </style>

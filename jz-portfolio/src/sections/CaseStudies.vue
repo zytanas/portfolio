@@ -1,14 +1,18 @@
 <template>
+  <!-- On a phone the stories are set two a sheet (`part`, data/edition.js →
+       WORK_PARTS); the title and the "All projects" link print on the
+       first. -->
   <SectionHead
+    v-if="part < 1"
     title="Projects"
     note="The colours are hiding in the case studies."
     :link="{ label: 'All projects', to: '/selected-work' }"
   />
 
-  <div class="work-grid">
+  <div class="work-grid" :class="{ single: part > -1 }">
     <!-- Lead story: the project carrying the deep study, with the biggest
          picture on the page. -->
-    <article v-if="lead" class="story lead-story">
+    <article v-if="lead && showLead" class="story lead-story">
       <p class="kicker red">{{ lead.tech.join(' · ') }}</p>
       <h3 class="hed xl">{{ lead.hed || lead.title }}</h3>
       <p class="dek">{{ lead.study?.tagline || lead.blurb }}</p>
@@ -65,14 +69,9 @@
       </div>
     </article>
 
-    <div class="sides">
-      <article v-for="p in sideStories" :key="p.slug" class="story side-story">
-        <PressPhoto
-          class="side-fig"
-          :project="p"
-          variant="panel"
-          :href="linkOf(p)?.href || ''"
-        />
+    <div v-if="sides.length" class="sides">
+      <article v-for="p in sides" :key="p.slug" class="story side-story">
+        <PressPhoto class="side-fig" :project="p" variant="panel" :href="linkOf(p)?.href || ''" />
         <div class="side-text">
           <p class="kicker">{{ p.tech[0] }}</p>
           <h3 class="hed m">{{ p.hed || p.title }}</h3>
@@ -103,7 +102,8 @@
 import { RouterLink } from 'vue-router'
 import SectionHead from '../components/paper/SectionHead.vue'
 import PressPhoto from '../components/paper/PressPhoto.vue'
-import { lead, sideStories, pageById, detailLine } from '../data/edition'
+import { computed } from 'vue'
+import { WORK_PARTS, lead, sideStories, pageById, detailLine } from '../data/edition'
 
 const leadPage = lead ? pageById(lead.slug) : null
 const linkOf = (p) => p.links?.find((l) => l.href) ?? null
@@ -117,6 +117,10 @@ const stackOf = (p) => {
 /* On a phone the page is split across sheets (data/edition.js →
    PHONE_SHEETS) and each sheet prints one part of it; -1 is the whole page. */
 const props = defineProps({ part: { type: Number, default: -1 } })
+const showLead = computed(() => props.part === -1 || WORK_PARTS[props.part]?.includes(lead))
+const sides = computed(() =>
+  props.part === -1 ? sideStories : (WORK_PARTS[props.part] || []).filter((p) => p !== lead),
+)
 </script>
 
 <style scoped>
@@ -232,7 +236,7 @@ const props = defineProps({ part: { type: Number, default: -1 } })
 }
 
 /* ---- phone: one column, pictures full width ---- */
-@media (max-width: 767.98px) {
+@media (max-width: 767.98px), (max-height: 500px) and (pointer: coarse) {
   .lead-cols,
   .sides {
     grid-template-columns: 1fr;
@@ -240,6 +244,73 @@ const props = defineProps({ part: { type: Number, default: -1 } })
   .side-story {
     border-top: 1px solid var(--rule);
     padding-top: 16px;
+  }
+}
+
+/* ---- phone sheet: two stories ----
+   The lead keeps its picture across the measure. A side story sets a small
+   picture (40%) beside its kicker and headline, role and link, with its
+   blurb and result under both. Reading text stays at 16px. */
+@media (max-width: 767.98px), (max-height: 500px) and (pointer: coarse) {
+  .result p,
+  .side-blurb,
+  .side-detail,
+  .side-result {
+    font-size: 16px;
+  }
+  .single .lead-story .hed.xl {
+    font-size: clamp(36px, 11vw, 48px);
+  }
+  .single .lead-fig .cap {
+    display: none;
+  }
+  .single .lead-cols {
+    gap: 12px;
+  }
+  .single .sides {
+    margin-top: 18px;
+    padding-top: 14px;
+  }
+  .single .sides:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .single .lead-story + .sides {
+    border-top: 4px solid var(--rule-strong);
+  }
+  .single .sides,
+  .single .side-story {
+    display: grid;
+  }
+  .single .side-story {
+    grid-template-columns: 40% minmax(0, 1fr);
+    column-gap: 14px;
+    align-items: start;
+  }
+  .single .side-story + .side-story,
+  .single .side-story:first-child {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .single .side-story + .side-story {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+  }
+  .single .side-fig {
+    grid-row: auto;
+    margin: 0;
+  }
+  .single .side-text .hed {
+    font-size: 21px;
+  }
+  .single .side-text .story-links {
+    margin: 0;
+  }
+  .single .side-body {
+    grid-column: 1 / -1;
   }
 }
 </style>

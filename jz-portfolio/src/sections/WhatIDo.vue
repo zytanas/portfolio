@@ -1,13 +1,16 @@
 <template>
-  <SectionHead title="What I build" note="Three disciplines, one desk." />
+  <!-- On a phone each discipline is a sheet of its own (`part`); the
+       section title prints on the first, and How I work at the foot of the
+       last. -->
+  <SectionHead v-if="part < 1" title="What I build" note="Three disciplines, one desk." />
 
   <!-- Three columns under column rules, in the order skills.js gives them
        (design → system → build). The bridge discipline (Design Systems)
        sits in the middle with heavier rules either side: it is the one that
        joins the other two. Every list on the page comes from skills.js. -->
-  <div class="desk-cols">
+  <div class="desk-cols" :class="{ single: part > -1 }">
     <article
-      v-for="skill in ordered"
+      v-for="skill in shown"
       :key="skill.title"
       class="desk-col"
       :class="{ bridge: skill.bridge }"
@@ -50,7 +53,11 @@
   </div>
 
   <!-- How I work: the same continuum as a sequence, so it is numbered. -->
-  <section v-if="PROCESS.length" class="process" aria-labelledby="how-i-work">
+  <section
+    v-if="PROCESS.length && (part === -1 || part === DESK_ORDER.length - 1)"
+    class="process"
+    aria-labelledby="how-i-work"
+  >
     <h3 id="how-i-work" class="process-head">How I work</h3>
     <ol>
       <li v-for="(step, i) in PROCESS" :key="step.step">
@@ -67,12 +74,9 @@
 <script setup>
 import { RouterLink } from 'vue-router'
 import SectionHead from '../components/paper/SectionHead.vue'
-import { skills, PROCESS } from '../data/skills'
-import { projectBySlug, storyLink } from '../data/edition'
-
-const bridge = skills.find((s) => s.bridge)
-const others = skills.filter((s) => !s.bridge)
-const ordered = bridge ? [others[0], bridge, ...others.slice(1)].filter(Boolean) : skills
+import { computed } from 'vue'
+import { PROCESS } from '../data/skills'
+import { DESK_ORDER, projectBySlug, storyLink } from '../data/edition'
 
 const proofOf = (skill) =>
   (skill.proof || []).map(({ slug, note }) => ({
@@ -84,6 +88,7 @@ const proofOf = (skill) =>
 /* On a phone the page is split across sheets (data/edition.js →
    PHONE_SHEETS) and each sheet prints one part of it; -1 is the whole page. */
 const props = defineProps({ part: { type: Number, default: -1 } })
+const shown = computed(() => (props.part > -1 ? [DESK_ORDER[props.part]] : DESK_ORDER))
 </script>
 
 <style scoped>
@@ -275,7 +280,7 @@ const props = defineProps({ part: { type: Number, default: -1 } })
 }
 
 /* ---- phone: one column ---- */
-@media (max-width: 767.98px) {
+@media (max-width: 767.98px), (max-height: 500px) and (pointer: coarse) {
   .desk-col,
   .desk-col:first-child,
   .desk-col:last-child,
@@ -288,6 +293,90 @@ const props = defineProps({ part: { type: Number, default: -1 } })
   .process ol {
     grid-template-columns: 1fr;
     row-gap: 16px;
+  }
+}
+
+/* ---- phone sheet: one discipline ----
+   kicker · headline · the paragraph · What you get (tight) · Tools (one row
+   of chips) · Where it shows (two project names side by side, under a
+   column rule) and, on the last sheet, How I work. */
+@media (max-width: 767.98px), (max-height: 500px) and (pointer: coarse) {
+  .single .desk-col,
+  .single .desk-col.bridge {
+    padding-top: 0;
+    border-top: 0;
+    border-bottom: 0;
+  }
+  /* the bridge keeps its red band, across the top of its own sheet */
+  .single .desk-col.bridge .desk-intro {
+    border-top-width: 8px;
+  }
+  .single .desk-col .hed {
+    margin-bottom: 8px;
+  }
+  .single .sub {
+    margin: 14px 0 6px;
+  }
+  .single .gets li {
+    padding: 1px 0 1px 18px;
+    line-height: 1.35;
+  }
+  .single .tools {
+    gap: 4px;
+  }
+  .single .tools li {
+    padding: 4px 7px 3px;
+    font-size: 12px;
+  }
+  .proof li {
+    font-size: 16px;
+  }
+  .single .proof {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+  }
+  .single .proof li:nth-child(n + 3) {
+    display: none;
+  }
+  .single .proof li + li {
+    border-top: 0;
+    border-left: 1px solid var(--rule);
+    padding-left: 14px;
+  }
+  .single .proof a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+  }
+  .single .proof b {
+    margin: 0;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .single .proof span {
+    display: none;
+  }
+  .single ~ .process {
+    margin-top: 18px;
+    padding-top: 8px;
+    border-top-width: 4px;
+  }
+  .single ~ .process .process-head {
+    font-size: 26px;
+    margin-bottom: 8px;
+  }
+  .single ~ .process ol {
+    row-gap: 10px;
+  }
+  .single ~ .process .n {
+    font-size: 34px;
+  }
+  .single ~ .process h4 {
+    font-size: 17px;
   }
 }
 </style>

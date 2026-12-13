@@ -2,7 +2,9 @@
   <SectionHead title="Stack" />
 
   <!-- The number is derived from stack.js, never typed in. -->
-  <h3 class="hed xl tb-hed"><span class="tb-n">{{ stackTotal }}</span> tools in circulation</h3>
+  <h3 class="hed xl tb-hed">
+    <span class="tb-n">{{ stackTotal }}</span> tools in circulation
+  </h3>
 
   <div class="groups">
     <section
@@ -118,9 +120,36 @@ import { stack, stackTotal } from '../data/stack'
     padding-right: var(--gutter);
   }
 }
-@media (max-width: 767.98px) {
+/* ---- phone: each group its purpose, then its tools two by two ---- */
+@media (max-width: 767.98px), (max-height: 500px) and (pointer: coarse) {
+  .tb-hed {
+    font-size: clamp(34px, 10.5vw, 46px);
+  }
   .groups {
     grid-template-columns: 1fr;
+    row-gap: 22px;
+  }
+  .group-head .hed.l {
+    font-size: 28px;
+  }
+  .use {
+    font-size: 16px;
+    padding: 6px 0 8px;
+  }
+  .tools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+  }
+  .tools li {
+    min-width: 0;
+    gap: 8px;
+    padding: 6px 0;
+    font-size: 18px;
+    overflow-wrap: anywhere;
+  }
+  .no {
+    width: auto;
   }
   .group:nth-child(even),
   .group:nth-child(odd) {
