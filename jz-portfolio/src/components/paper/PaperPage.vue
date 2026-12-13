@@ -4,10 +4,21 @@
        shared link opens this page. Its class list is static on purpose:
        useFlipBook adds the turn state to it directly, and a :class binding
        here would let the renderer wipe that state. -->
-  <section :id="id" class="sheet" :aria-label="label">
+  <section :id="id" class="sheet" :aria-label="name">
     <div class="face front">
       <div class="scroll">
         <article class="page">
+          <!-- The phone's folio strip: every sheet is a printed page, so it
+               carries the paper's name and its section at the top, the way
+               an inside page does. Not on the front page, whose nameplate
+               is the masthead itself. Phone only, and only after mount. -->
+          <header v-if="swipe && number > 1" class="folio-strip" aria-hidden="true">
+            <img class="logo-ink" :src="logo" alt="" width="39" height="16" decoding="async" />
+            <span
+              >{{ section || label
+              }}<template v-if="parts > 1"> · {{ part + 1 }}/{{ parts }}</template></span
+            >
+          </header>
           <slot />
           <!-- Print detail only: the page number and the section, at the
                foot. Navigation is the section bar's job. -->
@@ -22,7 +33,9 @@
               decoding="async"
             />
             <span>{{ section || label }}</span>
-            <span>Page {{ number }}</span>
+            <span
+              >Page {{ number }}<template v-if="swipe"> of {{ total }}</template></span
+            >
           </footer>
         </article>
       </div>
@@ -47,5 +60,11 @@ const props = defineProps({
 })
 
 const book = inject('book', null)
+const swipe = computed(() => Boolean(book?.swipe?.value))
+const total = computed(() => book?.list.value.length ?? 0)
+/* "What I Build, 2 of 3" when a page is split across sheets. */
+const name = computed(() =>
+  props.parts > 1 ? `${props.label}, ${props.part + 1} of ${props.parts}` : props.label,
+)
 const number = computed(() => (book?.list.value.findIndex((p) => p.id === props.id) ?? -1) + 1)
 </script>

@@ -336,6 +336,49 @@ html.is-swipe .scroll {
 }
 html.is-swipe .page {
   min-height: 100%;
+  padding-top: clamp(14px, 2.4vh, 24px);
+}
+
+/* ---------- swipe mode: the printed sheet ----------
+   Each sheet is a sheet of newsprint: its own paper and grain, a soft edge
+   shadow that shows only against the desk while a page turns (at rest the
+   sheet fills the screen and the shadow falls outside it), a folio strip
+   across the top and "Page 3 of 14" at the foot. */
+html.is-swipe .sheet {
+  /* no wider than the desk gap, so it never falls on the next page */
+  box-shadow: 0 0 var(--sheet-gap) rgba(0, 0, 0, 0.45);
+}
+html.is-swipe .face.front {
+  background: var(--grain), var(--bg);
+}
+.folio-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 8px;
+  margin-bottom: clamp(14px, 2.4vh, 22px);
+  border-bottom: 1px solid var(--rule);
+  font: 500 11px/1 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.folio-strip img {
+  display: block;
+  width: auto;
+  height: 16px;
+}
+/* The phone reading floor: body copy never under 16px, set ragged right,
+   with the drop caps a size down so they do not eat the narrow measure. */
+html.is-swipe .body p,
+html.is-swipe .cap {
+  font-size: max(16px, var(--body-size));
+  text-align: left;
+}
+html.is-swipe .drop::first-letter {
+  font-size: 3em;
+  padding: 4px 6px 0 0;
 }
 
 /* ---------- swipe mode: the turn ----------
@@ -408,11 +451,16 @@ html.is-swipe .page {
     opacity: 1;
   }
 }
+/* zero while the sheet still waits off screen, so it never shades the
+   page at rest; up as soon as it moves, gone as it lands */
 @keyframes leaf-shadow {
-  from {
+  0% {
+    opacity: 0;
+  }
+  12% {
     opacity: 1;
   }
-  to {
+  100% {
     opacity: 0;
   }
 }
@@ -638,7 +686,8 @@ html[data-mode='light'] .logo-ink {
   gap: 24px;
   /* The heavy rule is a background rather than a border so it can draw
      across when the page lands (see "landing" below). */
-  background: linear-gradient(var(--rule-strong), var(--rule-strong)) 0 100% / 100% var(--rule-w) no-repeat;
+  background: linear-gradient(var(--rule-strong), var(--rule-strong)) 0 100% / 100% var(--rule-w)
+    no-repeat;
   padding-bottom: calc(clamp(4px, 0.6vw, 10px) + var(--rule-w));
   margin-bottom: 4px;
 }
