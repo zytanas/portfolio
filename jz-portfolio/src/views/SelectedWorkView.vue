@@ -73,7 +73,8 @@ import PaperColophon from '../components/paper/PaperColophon.vue'
 import { projects } from '../data/projects'
 import { usePageMeta } from '../composables/usePageMeta'
 
-const PER_PAGE = 4
+// Two rows of three on a wide screen.
+const PER_PAGE = 6
 
 const spreads = []
 for (let start = 0; start < projects.length; start += PER_PAGE) {
@@ -104,23 +105,47 @@ usePageMeta({
 <style scoped>
 .archive {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-top: 8px;
 }
 .entry {
-  padding: 0 20px 18px;
+  padding: 0 18px 18px;
   border-left: 1px solid var(--rule);
 }
-.entry:nth-child(odd) {
+.entry:nth-child(3n + 1) {
   padding-left: 0;
   border-left: 0;
 }
-.entry:nth-child(even) {
+.entry:nth-child(3n) {
   padding-right: 0;
 }
-.entry:nth-child(n + 3) {
+.entry:nth-child(n + 4) {
   border-top: 1px solid var(--rule);
   padding-top: 16px;
+}
+
+/* Laptop widths: three columns get too narrow, fall back to two. */
+@media (max-width: 1200px) and (min-width: 901px) {
+  .archive {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .entry,
+  .entry:nth-child(3n + 1),
+  .entry:nth-child(3n) {
+    padding: 0 18px 18px;
+    border-left: 1px solid var(--rule);
+  }
+  .entry:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .entry:nth-child(even) {
+    padding-right: 0;
+  }
+  .entry:nth-child(n + 3) {
+    border-top: 1px solid var(--rule);
+    padding-top: 16px;
+  }
 }
 .entry-no {
   font: 500 10.5px var(--font-mono);

@@ -787,7 +787,7 @@ html[data-mode='light'] .logo-ink {
 }
 
 /* The way onward: a page's "see more" link beside its title, and a story's
-   own link right under its headline. Ink type on a heavy red underline,
+   own link right under its headline. Red type on a heavy ink underline,
    with an arrow, and a 44px tap target. */
 .head-link {
   /* inline-block, not flex: a flex box would break the underline at the
@@ -798,9 +798,11 @@ html[data-mode='light'] .logo-ink {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
-  color: var(--text);
+  /* Accent type on an ink underline (#262626 in light mode, --text so it
+     stays visible in dark mode). */
+  color: var(--accent-text);
   text-decoration: underline;
-  text-decoration-color: var(--accent);
+  text-decoration-color: var(--text);
   text-decoration-thickness: 3px;
   text-underline-offset: 6px;
   transition:

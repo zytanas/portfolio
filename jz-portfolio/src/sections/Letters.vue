@@ -4,7 +4,11 @@
   <SectionHead
     title="Recommendations"
     :note="`${recommendations.length} reviews, printed in full`"
-    :link="{ label: 'All code reviews', to: '/recommendation' }"
+    :link="
+      recommendations.length > 6
+        ? { label: 'All code reviews', to: '/recommendation' }
+        : null
+    "
   />
   <p class="dek letters-dek">{{ LETTERS_DEK }}</p>
 

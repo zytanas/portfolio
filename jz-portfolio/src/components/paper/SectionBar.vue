@@ -266,11 +266,13 @@ button {
   padding: 0 12px 0 0;
   margin-right: 6px;
   border-right: 1px solid var(--rule);
-  font: italic 16px var(--font-serif);
+  font: italic 600 16px var(--font-serif);
+  color: var(--accent-text);
   white-space: nowrap;
 }
 .sb-back:hover {
-  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .sb-row {
   flex: 1;
@@ -386,7 +388,8 @@ button {
   align-items: center;
   min-height: 44px;
   margin-bottom: 8px;
-  font: italic 18px var(--font-serif);
+  font: italic 600 18px var(--font-serif);
+  color: var(--accent-text);
 }
 .sb-index-foot {
   margin-top: auto;
