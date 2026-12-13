@@ -1,0 +1,514 @@
+/* ============================================================
+   PAPER — the newspaper grammar and the flip book.
+
+   Global rather than scoped: the grammar (kicker tabs, rules, deks,
+   halftone screens) is shared by every page component, and the book
+   rules have to reach markup rendered by several components at once
+   (FlipBook's <main>, PaperPage's sheets, BookControls).
+
+   Two modes, one markup:
+   - Stacked (the default, and all a crawler or a no-JS visitor ever
+     sees): every page in order down a normal scrolling document.
+   - Book (html.is-book, added by FlipBook after mount): the pages are
+     stacked sheets in 3D and turning the page is the navigation.
+   ============================================================ */
+
+/* ---------- stage + sheets: stacked mode ---------- */
+.paper-stage {
+  min-height: 100vh;
+  padding: 18px 12px 40px;
+  background: var(--desk);
+  background-image: radial-gradient(
+    ellipse at 50% 40%,
+    color-mix(in srgb, var(--desk) 82%, #fff 6%) 0,
+    var(--desk) 75%
+  );
+}
+.book {
+  position: relative;
+  max-width: var(--maxw);
+  margin: 0 auto;
+}
+.book:focus {
+  outline: none;
+}
+.sheet + .sheet {
+  margin-top: 18px;
+}
+.face {
+  position: relative;
+  background: var(--grain), var(--bg);
+  box-shadow:
+    0 30px 60px -20px rgba(0, 0, 0, 0.6),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: background var(--dur) var(--ease);
+}
+.face.back,
+.corner,
+.book-controls {
+  display: none;
+}
+.page {
+  padding: 22px 40px 46px;
+}
+
+/* ---------- book mode ---------- */
+html.is-book body {
+  overflow: hidden;
+}
+html.is-book .paper-stage {
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 16px 0;
+}
+html.is-book .book {
+  flex: 1;
+  min-height: 0;
+  width: min(var(--maxw), 100%);
+  margin: 0;
+  perspective: 2600px;
+  perspective-origin: 50% 40%;
+}
+html.is-book .sheet {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform var(--flip) var(--flip-ease);
+}
+html.is-book .sheet.flipped {
+  transform: rotateY(-180deg);
+}
+html.is-book .sheet.gone {
+  visibility: hidden;
+}
+html.is-book .book.instant .sheet {
+  transition: none;
+}
+html.is-book .face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+html.is-book .face.back {
+  display: block;
+  transform: rotateY(180deg);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 21px, color-mix(in srgb, var(--text) 4%, transparent) 21px 22px),
+    var(--grain),
+    var(--paper-back);
+}
+/* The shade that sweeps across a sheet while it turns. */
+html.is-book .face.front::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(to left, var(--shade), transparent 55%);
+  transition: opacity calc(var(--flip) * 0.5) ease;
+}
+html.is-book .sheet.turning .face.front::after {
+  opacity: 1;
+}
+/* The fold crease along the spine. */
+html.is-book .face.front::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 22px;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.12), transparent);
+}
+html.is-book .scroll {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-faint) transparent;
+}
+html.is-book .page {
+  min-height: 100%;
+}
+
+/* Dog-ear corners. */
+html.is-book .corner {
+  display: block;
+  position: absolute;
+  bottom: 0;
+  z-index: 5;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  background: none;
+}
+html.is-book .corner.next {
+  right: 0;
+  background: linear-gradient(135deg, transparent 50%, var(--paper-back) 50%);
+  box-shadow: -2px -2px 4px -2px rgba(0, 0, 0, 0.25);
+  transition: width 0.2s, height 0.2s;
+}
+html.is-book .corner.next:hover {
+  width: 62px;
+  height: 62px;
+}
+html.is-book .corner.prev {
+  left: 0;
+  width: 36px;
+  height: 36px;
+}
+html.is-book .book-controls {
+  display: flex;
+}
+
+/* Headings that receive focus after a turn are not controls, so they do not
+   wear the focus ring. */
+[data-page-heading]:focus {
+  outline: none;
+}
+
+/* Reduced motion: no rotation. The sheet on top fades out (turning forward)
+   or fades back in (turning back) — a short crossfade. These selectors carry
+   !important and out-specify main.css's blanket `* { transition: none
+   !important }`, which is what keeps this one transition alive. */
+@media (prefers-reduced-motion: reduce) {
+  html.is-book .book .sheet {
+    transform: none !important;
+    transition: opacity 0.2s ease, visibility 0s linear 0s !important;
+  }
+  html.is-book .book .sheet.flipped {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0s linear 0.2s !important;
+  }
+  html.is-book .book.instant .sheet {
+    transition: none !important;
+  }
+}
+
+/* ============================================================
+   NEWSPAPER GRAMMAR
+   ============================================================ */
+
+/* Folio bar: nameplate · section · folio, at the head of every inner page. */
+.folio {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font: 500 10.5px/1 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 7px;
+  margin-bottom: 12px;
+}
+.folio .nameplate {
+  font: 700 20px/1 var(--font-display);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.folio .nameplate:hover {
+  color: var(--accent);
+}
+
+/* Kicker tab: a solid ink block with paper-coloured type; red when it leads. */
+.kicker {
+  display: inline-block;
+  font: 500 12px/1 var(--font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bg);
+  background: var(--text);
+  padding: 4px 8px 3px;
+  margin-bottom: 8px;
+}
+.kicker.red {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.hed {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.hed.xl {
+  font-size: clamp(36px, 5.4vw, 70px);
+  line-height: 0.95;
+}
+.hed.l {
+  font-size: clamp(26px, 2.9vw, 38px);
+}
+.hed.m {
+  font-size: clamp(19px, 1.8vw, 23px);
+}
+.hed.s {
+  font-size: 17px;
+}
+.hed a:hover {
+  color: var(--accent);
+}
+
+.dek {
+  font: italic 400 clamp(16px, 1.5vw, 19px) / 1.32 var(--font-serif);
+  color: var(--text-dim);
+  margin: 8px 0 10px;
+  text-wrap: pretty;
+}
+.byline {
+  font: 400 10.5px/1.4 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+}
+.byline b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* Body copy: justified, hyphenated, indented after the first paragraph. */
+.body p {
+  font-size: 15.5px;
+  line-height: 1.48;
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  text-indent: 1.3em;
+}
+.body p:first-child,
+.body p.noindent {
+  text-indent: 0;
+}
+.drop::first-letter {
+  float: left;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 4.1em;
+  line-height: 0.82;
+  padding: 5px 8px 0 0;
+  color: var(--text);
+}
+.cols2 {
+  columns: 2;
+  column-gap: 26px;
+  column-rule: 1px solid var(--border);
+}
+.cols3 {
+  columns: 3;
+  column-gap: 24px;
+  column-rule: 1px solid var(--border);
+}
+
+.rule {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 12px 0;
+}
+.rule.double {
+  border-top: 3px double var(--border);
+}
+.rule.thick {
+  border-top: 4px solid var(--border);
+}
+
+.label {
+  font: 500 10px var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* "Continued on C2" style links. */
+.jump {
+  display: block;
+  margin-top: 8px;
+  font: italic 14px var(--font-serif);
+  color: var(--text-dim);
+}
+.jump a {
+  border-bottom: 1px solid var(--text-faint);
+}
+.jump a:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Mono STACK line between two hairlines. */
+.stack-line {
+  font: 400 10.5px/1.6 var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 4px 0;
+  margin: 10px 0;
+}
+.stack-line b {
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  margin-right: 6px;
+}
+
+.cap {
+  font: italic 13px/1.35 var(--font-serif);
+  color: var(--text-dim);
+  margin-top: 6px;
+}
+.cap b {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.credit {
+  display: block;
+  font: 10px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-top: 2px;
+}
+
+/* Section head: big condensed title on a 4px rule, a hairline under it. */
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 4px solid var(--border);
+  padding-bottom: 4px;
+  margin-bottom: 4px;
+}
+.section-head h1,
+.section-head h2 {
+  font: 700 clamp(44px, 6.6vw, 84px) / 0.88 var(--font-display);
+  text-transform: uppercase;
+}
+.section-head p {
+  font: italic 14px/1.3 var(--font-serif);
+  color: var(--text-dim);
+  max-width: 340px;
+  text-align: right;
+}
+.subrule {
+  border-top: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+/* Print link: an underlined phrase in mono caps. */
+.print-link {
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--text);
+  padding-bottom: 1px;
+}
+.print-link:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Draft treatment: an unwritten field shows its TODO, dashed and dimmed, so
+   a gap can never read as finished copy. */
+.todo {
+  border: 1px dashed var(--text-faint);
+  padding: 8px 10px;
+  font: italic 13.5px/1.45 var(--font-serif);
+  color: var(--text-faint);
+}
+.todo::before {
+  content: 'TODO · ';
+  font: 500 10px var(--font-mono);
+  letter-spacing: 0.12em;
+  font-style: normal;
+}
+
+/* ---------- halftone press photo ----------
+   The photo prints grayscale under a dot screen: a mesh in the paper colour
+   with round holes, laid over the image, so the picture shows through as
+   dots. Built from --bg, so it is right in every theme cell. Hover, focus
+   within, or a tap (.is-on) lifts the screen and the colour comes back —
+   the colours are hiding in the case studies. */
+.press {
+  position: relative;
+  margin: 0;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  background: var(--plate);
+  cursor: pointer;
+}
+.press img {
+  filter: grayscale(1) contrast(1.12);
+  transition: filter 0.35s var(--ease);
+}
+.press::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at center, transparent 0.85px, var(--bg) 1.45px) 0 0 / 4px 4px;
+  opacity: 0.5;
+  transition: opacity 0.35s var(--ease);
+}
+.press:hover img,
+.press.is-on img,
+.story:focus-within .press img {
+  filter: none;
+}
+.press:hover::after,
+.press.is-on::after,
+.story:focus-within .press::after {
+  opacity: 0;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px) {
+  .page {
+    padding: 16px 18px 56px;
+  }
+  .cols2,
+  .cols3 {
+    columns: 1;
+  }
+  .section-head p {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .paper-stage {
+    padding: 10px 8px 32px;
+  }
+  html.is-book .paper-stage {
+    padding: 8px 8px 0;
+  }
+  .folio {
+    font-size: 9.5px;
+  }
+  .folio .nameplate {
+    font-size: 16px;
+  }
+  .body p {
+    text-align: left;
+  }
+}

@@ -47,6 +47,23 @@ export const PROFILES = [
 
 export const EMAIL = 'juliazyrene23@gmail.com'
 
+/* ------------------------------------------------------------------
+   The newspaper's furniture. The homepage is set as a broadsheet, and
+   these are its fixed lines: the nameplate on the front page and in every
+   folio bar, the dateline under it, the front-page dek and the
+   availability notice in the classifieds.
+   ------------------------------------------------------------------ */
+export const MASTHEAD = 'The JZOA Daily'
+export const DATELINE = 'Est. 2023 · Philippines · Design + Frontend'
+
+/* The front-page dek, under the claim. Julia's own sentence: it was the hero
+   lede until 7ee7220 dropped it from the old layout. */
+export const HERO_LEDE =
+  'Most teams split that into two roles and lose the product in translation. I keep it one conversation — from wireframe to production Vue.'
+
+// Was the `availability --now` line in the old contact terminal.
+export const AVAILABILITY = 'open · frontend · ui/ux · design systems · freelance'
+
 /* Regenerate with `npm run og-image`. The query string is a cache-buster:
    LinkedIn and Slack cache a preview image against its URL more or less
    forever, so a redesigned card at the same path never reaches anyone who has
