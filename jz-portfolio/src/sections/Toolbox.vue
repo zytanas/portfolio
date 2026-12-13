@@ -7,7 +7,9 @@
   <div class="tables">
     <table v-for="group in stack" :key="group.label" class="listing">
       <caption>
-        {{ group.label }}
+        {{
+          group.label
+        }}
         <span>{{ group.items.length }} listed</span>
       </caption>
       <thead>

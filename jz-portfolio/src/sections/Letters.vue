@@ -14,7 +14,9 @@
   </div>
 
   <p class="all">
-    <RouterLink class="print-link" to="/recommendation">Read all letters → /recommendation</RouterLink>
+    <RouterLink class="print-link" to="/recommendation"
+      >Read all letters → /recommendation</RouterLink
+    >
   </p>
 </template>
 

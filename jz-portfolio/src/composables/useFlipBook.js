@@ -270,7 +270,9 @@ export function useFlipBook(bookRef, { onTurn, isLocked } = {}) {
   function onKeydown(e) {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || locked()) return
     const target = /** @type {Element} */ (e.target)
-    if (target.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])'))
+    if (
+      target.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])')
+    )
       return
     const sc = scroller()
     const focusInside = sc?.contains(document.activeElement)

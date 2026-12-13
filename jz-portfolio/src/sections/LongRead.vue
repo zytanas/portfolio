@@ -17,7 +17,9 @@
         <template v-for="(beat, i) in study.beats" :key="beat.label">
           <h4 class="subhead">{{ beat.label }}</h4>
           <p v-if="beat.kicker" class="deck-line">{{ beat.kicker }}</p>
-          <p v-if="filled(beat.body)" class="noindent" :class="{ drop: i === 0 }">{{ beat.body }}</p>
+          <p v-if="filled(beat.body)" class="noindent" :class="{ drop: i === 0 }">
+            {{ beat.body }}
+          </p>
           <!-- An unwritten beat shows its prompt as a visible draft. -->
           <p v-else-if="!beat.items && beat.todo" class="todo">{{ beat.todo }}</p>
           <ul v-if="beat.items" class="leadins">
@@ -39,7 +41,12 @@
             </template>
           </dl>
         </div>
-        <PressPhoto class="lr-photo" :project="project" variant="panel" :caption="project.imageAlt" />
+        <PressPhoto
+          class="lr-photo"
+          :project="project"
+          variant="panel"
+          :caption="project.imageAlt"
+        />
         <a
           v-if="link"
           class="print-link"
@@ -54,7 +61,11 @@
     <!-- The one line of the study that is a claim rather than a description,
          so it gets its own box. Unwritten, it is a dashed draft and never
          reads as a shipped result. -->
-    <div v-if="project.outcome" class="result" :class="{ 'is-todo': !filled(project.outcome.body) }">
+    <div
+      v-if="project.outcome"
+      class="result"
+      :class="{ 'is-todo': !filled(project.outcome.body) }"
+    >
       <h4 class="result-head">The result</h4>
       <p v-if="filled(project.outcome.body)">{{ project.outcome.body }}</p>
       <p v-else class="todo">{{ project.outcome.todo }}</p>

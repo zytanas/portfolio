@@ -2,11 +2,13 @@
   <header class="fp-head">
     <div class="ears">
       <p v-if="remote" class="ear">
-        <b>{{ remote.label }}</b>{{ remote.value }}
+        <b>{{ remote.label }}</b
+        >{{ remote.value }}
       </p>
       <p class="masthead">{{ MASTHEAD }}</p>
       <p v-if="since" class="ear ear-r">
-        <b>{{ since.label }}</b>{{ since.value }}
+        <b>{{ since.label }}</b
+        >{{ since.value }}
       </p>
     </div>
     <!-- The date is filled in on the client only, in onMounted: the
@@ -26,13 +28,16 @@
     Need a design? Done. Need it built? <span class="hl">Also me.</span>
   </h1>
   <p class="dek fp-dek">{{ HERO_LEDE }}</p>
-  <p class="byline">By <b>{{ FULL_NAME }}</b> · {{ JOB_TITLE }}</p>
+  <p class="byline">
+    By <b>{{ FULL_NAME }}</b> · {{ JOB_TITLE }}
+  </p>
 
   <div class="front-grid">
     <figure class="fp-photo">
       <PortraitFrame />
       <figcaption class="cap">
-        <b>{{ SITE_NAME }}</b>, {{ JOB_TITLE }}. Hover or tap the print for colour.
+        <b>{{ SITE_NAME }}</b
+        >, {{ JOB_TITLE }}. Hover or tap the print for colour.
       </figcaption>
     </figure>
 
@@ -46,13 +51,15 @@
         </div>
         <p class="jump">
           Continued on
-          <RouterLink :to="{ path: '/', hash: `#${leadPage.id}` }"
+          <RouterLink :to="{ path: '/', hash: `#${leadPage.id}` }" replace
             >{{ leadPage.folio }}, {{ leadPage.label }}</RouterLink
           >
         </p>
       </template>
 
-      <!-- Three calls to action, one filled: the work is the highest-value
+      <!-- In-book links replace rather than push: like a page turn, jumping
+           to a page reflects it in the hash without a history entry.
+           Three calls to action, one filled: the work is the highest-value
            first action. scripts/verify-prerender.mjs holds this hierarchy —
            exactly three `.btn` links between the <h1> and the numbers box,
            the filled one pointing at /#work. -->
@@ -60,16 +67,23 @@
         <RouterLink
           class="btn solid"
           :to="{ path: '/', hash: '#work' }"
+          replace
           aria-current-value="false"
           >View work →</RouterLink
         >
         <RouterLink
           class="btn ghost"
           :to="{ path: '/', hash: '#skills' }"
+          replace
           aria-current-value="false"
           >What I do →</RouterLink
         >
-        <a v-if="linkedin" class="btn ghost" :href="linkedin" target="_blank" rel="me noopener noreferrer"
+        <a
+          v-if="linkedin"
+          class="btn ghost"
+          :href="linkedin"
+          target="_blank"
+          rel="me noopener noreferrer"
           >LinkedIn ↗</a
         >
       </div>
@@ -79,7 +93,7 @@
       <p class="label">In this edition</p>
       <ol class="index-list">
         <li v-for="page in contents" :key="page.id">
-          <RouterLink :to="{ path: '/', hash: `#${page.id}` }" aria-current-value="false">{{
+          <RouterLink :to="{ path: '/', hash: `#${page.id}` }" replace aria-current-value="false">{{
             page.label
           }}</RouterLink>
           <span>{{ page.folio }}</span>
@@ -98,6 +112,7 @@
                 v-if="m.href"
                 class="num-link"
                 :to="{ path: '/', hash: m.href }"
+                replace
                 :aria-label="`${m.value} ${m.label} — open page`"
                 aria-current-value="false"
                 >→</RouterLink
@@ -115,7 +130,9 @@
     <p class="sr-only">In the toolbox: {{ toolNames.join(', ') }}.</p>
     <div class="run" aria-hidden="true">
       <span v-for="n in 2" :key="n" class="run-half">
-        <b v-for="tool in stackFlat" :key="`${n}-${tool.name}`">{{ tool.name }}<i>{{ tool.cat }}</i></b>
+        <b v-for="tool in stackFlat" :key="`${n}-${tool.name}`"
+          >{{ tool.name }}<i>{{ tool.cat }}</i></b
+        >
       </span>
     </div>
   </div>
@@ -212,8 +229,12 @@ onMounted(() => {
 .fp-hed {
   max-width: 22ch;
 }
+/* The mark as a band the height of the caps rather than the font's whole
+   content area, which at this size and leading would paint over the lines
+   above and below. */
 .fp-hed .hl {
   padding-inline: 0.12em;
+  background: linear-gradient(var(--text), var(--text)) 0 58% / 100% 1.02em no-repeat;
 }
 .fp-dek {
   max-width: 62ch;

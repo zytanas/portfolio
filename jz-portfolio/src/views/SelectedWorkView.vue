@@ -14,7 +14,11 @@
         <p class="back">
           <RouterLink class="print-link" to="/#work">← Back to C1, Case Studies</RouterLink>
         </p>
-        <SectionHead level="h1" title="case studies" :note="`${projects.length} projects in this supplement`" />
+        <SectionHead
+          level="h1"
+          title="case studies"
+          :note="`${projects.length} projects in this supplement`"
+        />
         <p class="dek">
           Every project in full — client sites, product UI, and prototypes, with the stack behind
           each one.
@@ -72,7 +76,8 @@ for (let start = 0; start < projects.length; start += PER_PAGE) {
   spreads.push({
     id: `page-${n}`,
     folio: `S${n}`,
-    label: slice.length > 1 ? `Projects ${start + 1}–${start + slice.length}` : `Project ${start + 1}`,
+    label:
+      slice.length > 1 ? `Projects ${start + 1}–${start + slice.length}` : `Project ${start + 1}`,
     items: slice.map((project, j) => ({ project, no: String(start + j + 1).padStart(2, '0') })),
   })
 }

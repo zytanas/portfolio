@@ -11,7 +11,8 @@
         :aria-current="k === current ? 'page' : null"
         @click="emit('go', k)"
       >
-        <em>{{ page.folio }}</em><span>{{ page.label }}</span>
+        <em>{{ page.folio }}</em
+        ><span>{{ page.label }}</span>
       </button>
     </div>
 
@@ -39,7 +40,9 @@
       >
         {{ mounted ? (mode === 'dark' ? 'Day edition' : 'Night edition') : 'Edition' }}
       </button>
-      <span class="bc-count" aria-hidden="true">{{ pages[current]?.folio }} / {{ pages.length }}</span>
+      <span class="bc-count" aria-hidden="true"
+        >{{ pages[current]?.folio }} / {{ pages.length }}</span
+      >
       <button
         class="bc-arrow"
         type="button"
@@ -71,12 +74,9 @@
       <p class="bc-sheet-head">In this edition</p>
       <ol>
         <li v-for="(page, k) in pages" :key="page.id">
-          <button
-            type="button"
-            :aria-current="k === current ? 'page' : null"
-            @click="choose(k)"
-          >
-            <span>{{ page.label }}</span><em>{{ page.folio }}</em>
+          <button type="button" :aria-current="k === current ? 'page' : null" @click="choose(k)">
+            <span>{{ page.label }}</span
+            ><em>{{ page.folio }}</em>
           </button>
         </li>
       </ol>
@@ -228,8 +228,10 @@ button {
   display: none;
 }
 
-@media (max-width: 1100px) {
-  .bc-tabs span {
+/* Eight labelled tabs need a wide desk. Below it every tab keeps its folio
+   and only the current one keeps its label. */
+@media (max-width: 1440px) {
+  .bc-tabs button:not([aria-current='page']) span {
     display: none;
   }
 }
@@ -263,13 +265,18 @@ button {
     transform: translateY(12px);
     opacity: 0;
     visibility: hidden;
-    transition: transform 0.25s var(--ease), opacity 0.25s var(--ease), visibility 0s 0.25s;
+    transition:
+      transform 0.25s var(--ease),
+      opacity 0.25s var(--ease),
+      visibility 0s 0.25s;
   }
   .bc-sheet.open {
     transform: none;
     opacity: 1;
     visibility: visible;
-    transition: transform 0.25s var(--ease), opacity 0.25s var(--ease);
+    transition:
+      transform 0.25s var(--ease),
+      opacity 0.25s var(--ease);
   }
   .bc-sheet-head {
     font: 700 13px var(--font-mono);

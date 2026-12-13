@@ -51,6 +51,20 @@
 .page {
   padding: 22px 40px 46px;
 }
+/* Condensed caps set solid (line-height under 1) have an inline content area
+   taller than their line box — Oswald's runs ~0.3em past it at the top and
+   bottom — and a later heading both paints and hit-tests over whatever sits
+   just above it. Without this a section title swallowed clicks on the link
+   right above it ("← Back", the folio nameplate). Controls on the paper sit
+   one layer up, so they always win the hit test. */
+.page a,
+.page button,
+.page input,
+.page textarea,
+.page [tabindex='0'] {
+  position: relative;
+  z-index: 1;
+}
 
 /* ---------- book mode ---------- */
 html.is-book body {
@@ -103,9 +117,12 @@ html.is-book .face.back {
   display: block;
   transform: rotateY(180deg);
   background:
-    repeating-linear-gradient(0deg, transparent 0 21px, color-mix(in srgb, var(--text) 4%, transparent) 21px 22px),
-    var(--grain),
-    var(--paper-back);
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 21px,
+      color-mix(in srgb, var(--text) 4%, transparent) 21px 22px
+    ),
+    var(--grain), var(--paper-back);
 }
 /* The shade that sweeps across a sheet while it turns. */
 html.is-book .face.front::after {
@@ -162,7 +179,9 @@ html.is-book .corner.next {
   right: 0;
   background: linear-gradient(135deg, transparent 50%, var(--paper-back) 50%);
   box-shadow: -2px -2px 4px -2px rgba(0, 0, 0, 0.25);
-  transition: width 0.2s, height 0.2s;
+  transition:
+    width 0.2s,
+    height 0.2s;
 }
 html.is-book .corner.next:hover {
   width: 62px;
@@ -190,12 +209,16 @@ html.is-book .book-controls {
 @media (prefers-reduced-motion: reduce) {
   html.is-book .book .sheet {
     transform: none !important;
-    transition: opacity 0.2s ease, visibility 0s linear 0s !important;
+    transition:
+      opacity 0.2s ease,
+      visibility 0s linear 0s !important;
   }
   html.is-book .book .sheet.flipped {
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.2s ease, visibility 0s linear 0.2s !important;
+    transition:
+      opacity 0.2s ease,
+      visibility 0s linear 0.2s !important;
   }
   html.is-book .book.instant .sheet {
     transition: none !important;

@@ -53,7 +53,8 @@ for (let start = 0; start < recommendations.length; start += PER_PAGE) {
   spreads.push({
     id: `letters-${n}`,
     folio: `R${n}`,
-    label: slice.length > 1 ? `Letters ${start + 1}–${start + slice.length}` : `Letter ${start + 1}`,
+    label:
+      slice.length > 1 ? `Letters ${start + 1}–${start + slice.length}` : `Letter ${start + 1}`,
     items: slice,
   })
 }

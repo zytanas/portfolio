@@ -4,10 +4,10 @@
        even at min 1 the indicator appears a beat after the header paints. -->
   <div v-if="count >= min" class="live" :title="label" role="status" :aria-label="label">
     <span class="faces" aria-hidden="true">
-      <span v-for="seed in shown" :key="seed" class="face">
+      <span v-for="seed in shown" :key="seed" class="lv-face">
         <PixelAvatar :seed="seed" />
       </span>
-      <span v-if="extra > 0" class="face more">+{{ extra }}</span>
+      <span v-if="extra > 0" class="lv-face more">+{{ extra }}</span>
     </span>
     <!-- aria-hidden: the same sentence is already on the wrapper as aria-label,
          which is what gets announced whether or not `.words` is showing. -->
@@ -62,7 +62,7 @@ onUnmounted(leave)
   display: flex;
   align-items: center;
 }
-.face {
+.lv-face {
   width: 22px;
   height: 22px;
   border-radius: 50%;
@@ -83,16 +83,16 @@ onUnmounted(leave)
 }
 /* One extra pixel of overlap to absorb the new outer ring, so the visible gap
    between sprites stays what it was. */
-.face + .face {
+.lv-face + .lv-face {
   margin-left: -8px;
 }
 /* Later faces sit on top of earlier ones by document order; reversing that
    would need explicit z-index per item for no visual gain. */
-.face :deep(svg) {
+.lv-face :deep(svg) {
   width: 14px;
   height: 14px;
 }
-.face.more {
+.lv-face.more {
   font-family: var(--font-mono);
   font-size: 0.58rem;
   letter-spacing: -0.02em;

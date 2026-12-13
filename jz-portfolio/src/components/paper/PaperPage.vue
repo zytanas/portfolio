@@ -8,7 +8,14 @@
       <div class="scroll">
         <article class="page">
           <header v-if="!bare" class="folio">
-            <RouterLink class="nameplate" to="/">{{ MASTHEAD }}</RouterLink>
+            <!-- To the front page. Within the homepage that is a page turn, so
+                 it replaces like one. -->
+            <RouterLink
+              class="nameplate"
+              :to="{ path: '/', hash: '#top' }"
+              :replace="route.path === '/'"
+              >{{ MASTHEAD }}</RouterLink
+            >
             <span>{{ section || label }}</span>
             <span>{{ folio }}</span>
           </header>
@@ -40,7 +47,7 @@
 
 <script setup>
 import { computed, inject } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import { MASTHEAD } from '../../data/site'
 
 const props = defineProps({
@@ -53,6 +60,7 @@ const props = defineProps({
   bare: { type: Boolean, default: false },
 })
 
+const route = useRoute()
 const book = inject('book', null)
 const count = computed(() => book?.pages.length ?? 0)
 const index = computed(() => book?.pages.findIndex((p) => p.id === props.id) ?? -1)

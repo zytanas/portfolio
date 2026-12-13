@@ -26,13 +26,15 @@
       <p class="jump">
         <template v-if="leadPage">
           The full case study:
-          <RouterLink :to="{ path: '/', hash: `#${leadPage.id}` }"
+          <RouterLink :to="{ path: '/', hash: `#${leadPage.id}` }" replace
             >{{ leadPage.folio }}, {{ leadPage.label }}</RouterLink
           >.
         </template>
         <template v-if="linkOf(lead)">
           Live at
-          <a :href="linkOf(lead).href" target="_blank" rel="noopener noreferrer">{{ hostOf(linkOf(lead).href) }} ↗</a>
+          <a :href="linkOf(lead).href" target="_blank" rel="noopener noreferrer"
+            >{{ hostOf(linkOf(lead).href) }} ↗</a
+          >
         </template>
       </p>
     </article>

@@ -5,7 +5,12 @@
        Systems) takes the centre column and heavier rules either side: it is
        the one that joins the other two. -->
   <div class="desk-cols">
-    <article v-for="skill in ordered" :key="skill.title" class="desk-col" :class="{ bridge: skill.bridge }">
+    <article
+      v-for="skill in ordered"
+      :key="skill.title"
+      class="desk-col"
+      :class="{ bridge: skill.bridge }"
+    >
       <p class="kicker" :class="{ red: skill.bridge }">{{ skill.eyebrow }}</p>
       <h3 class="hed l">{{ skill.title }}</h3>
       <div class="body">

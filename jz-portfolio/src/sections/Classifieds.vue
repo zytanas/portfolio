@@ -2,10 +2,23 @@
   <SectionHead title="Classifieds" />
 
   <div class="cl-grid">
-    <div class="ad big">
-      <h3 class="ad-big-head">Available for work</h3>
-      <p class="avail"><span class="dot" aria-hidden="true"></span>{{ AVAILABILITY }}</p>
-      <p class="ad-name">{{ FULL_NAME }} · {{ JOB_TITLE }}</p>
+    <div class="cl-ads">
+      <div class="ad big">
+        <h3 class="ad-big-head">Available for work</h3>
+        <p class="avail"><span class="dot" aria-hidden="true"></span>{{ AVAILABILITY }}</p>
+        <p class="ad-name">{{ FULL_NAME }} · {{ JOB_TITLE }}</p>
+      </div>
+
+      <div class="ad inv">
+        <h3 class="ad-head">Email</h3>
+        <a class="ad-link" :href="`mailto:${EMAIL}`">{{ EMAIL }}</a>
+      </div>
+      <div v-for="p in profiles" :key="p.href" class="ad">
+        <h3 class="ad-head">{{ p.label }}</h3>
+        <a class="ad-link" :href="p.href" target="_blank" rel="me noopener noreferrer"
+          >{{ p.text }} ↗</a
+        >
+      </div>
     </div>
 
     <!-- The coupon posts to the Netlify Forms `contact` form registered by the
@@ -34,23 +47,22 @@
       <input id="f-mail" name="email" type="email" autocomplete="email" required />
       <label for="f-msg">Message</label>
       <textarea id="f-msg" name="message" rows="3" required></textarea>
-      <button class="btn solid send" type="submit" :disabled="status === 'sending' || status === 'sent'">
+      <button
+        class="btn solid send"
+        type="submit"
+        :disabled="status === 'sending' || status === 'sent'"
+      >
         {{ status === 'sending' ? 'Sending…' : 'Send dispatch' }}
       </button>
       <div class="stamp" aria-hidden="true">Received</div>
-      <p class="coupon-status" :class="{ error: status === 'error' || status === 'invalid' }" role="status">
+      <p
+        class="coupon-status"
+        :class="{ error: status === 'error' || status === 'invalid' }"
+        role="status"
+      >
         {{ message }}
       </p>
     </form>
-
-    <div class="ad inv">
-      <h3 class="ad-head">Email</h3>
-      <a class="ad-link" :href="`mailto:${EMAIL}`">{{ EMAIL }}</a>
-    </div>
-    <div v-for="p in profiles" :key="p.href" class="ad">
-      <h3 class="ad-head">{{ p.label }}</h3>
-      <a class="ad-link" :href="p.href" target="_blank" rel="me noopener noreferrer">{{ p.text }} ↗</a>
-    </div>
   </div>
 
   <PaperColophon />
@@ -100,9 +112,18 @@ async function send(e) {
 </script>
 
 <style scoped>
+/* Two halves: the ads on the left in their own two-column grid, the coupon
+   on the right. Separate grids, so the coupon's height never stretches the
+   rows of small ads beside it. */
 .cl-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.cl-ads {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   align-items: start;
 }
@@ -169,9 +190,11 @@ async function send(e) {
 
 /* ---- coupon ---- */
 .coupon {
-  grid-column: span 2;
-  grid-row: span 3;
   position: relative;
+  /* the stamp waits at 1.6x scale before it lands; clip it sideways so the
+     page never scrolls horizontally, while the scissors tab still pokes out
+     above the dashed edge */
+  overflow-x: clip;
   border: 2px dashed var(--border);
   padding: 18px 18px 14px;
 }
@@ -247,9 +270,12 @@ async function send(e) {
   letter-spacing: 0.2em;
   text-transform: uppercase;
   pointer-events: none;
+  z-index: 2;
   opacity: 0;
   transform: rotate(-9deg) scale(1.6);
-  transition: transform 0.25s cubic-bezier(0.2, 1.6, 0.4, 1), opacity 0.2s;
+  transition:
+    transform 0.25s cubic-bezier(0.2, 1.6, 0.4, 1),
+    opacity 0.2s;
 }
 .coupon.sent .stamp {
   opacity: 0.92;
@@ -268,17 +294,15 @@ async function send(e) {
 
 @media (max-width: 900px) {
   .cl-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-  .coupon,
-  .ad.big {
-    grid-column: 1 / -1;
-    grid-row: auto;
+    grid-template-columns: 1fr;
   }
 }
 @media (max-width: 480px) {
-  .cl-grid {
+  .cl-ads {
     grid-template-columns: 1fr;
+  }
+  .ad.big {
+    grid-column: auto;
   }
 }
 </style>
