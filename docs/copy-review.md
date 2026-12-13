@@ -43,7 +43,6 @@ The newspaper framing stays; the section names now speak a frontend developer's 
 | [ ] | I design and I build. UI/UX engineer, working remote from the Philippines on GMT+8, and shipping since 2023. | `site.js` → `ABOUT[0]` | `metrics.js` (since 2023, PH, gmt+8), `JOB_TITLE`, the headline |
 | [ ] | At CoreProc I take products from Figma to production. I led design and frontend on VibeTeams, and on client products SynerPark and Prestige Paper. On the side I freelance on Clowder, an iOS app for a US-based client: Figma prototypes, design tokens, and checking each build against the spec. | `site.js` → `ABOUT[1]` | `experience.js`, the two current roles |
 | [ ] | Julia Almoite, UI/UX engineer, working remote from the Philippines. | `site.js` → `PORTRAIT_CAPTION` | `SITE_NAME`, `JOB_TITLE`, `metrics.js` |
-| [ ] | Hover or tap the print for colour. | `site.js` → `PRINT_HINT` | Round 1's portrait caption, moved into data |
 | [ ] | Available for work *(box heading)* | `sections/FrontPage.vue` heading; items from `site.js` → `AVAILABILITY` | Round 1's Classifieds ad |
 | [ ] | Email me, or clip the coupon on the Contact page. | `site.js` → `AVAILABLE_NOTE` | The email and the coupon on the Contact page |
 | [ ] | Featured this week: VibeTeams, SynerPark, Marlboro.ph, Eeny Meeny Eats *(choice and order)* | `edition.js` → `FRONT_FEATURED` | Each item prints its existing `blurb` |

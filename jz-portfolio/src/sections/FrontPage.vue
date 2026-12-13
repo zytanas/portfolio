@@ -100,9 +100,7 @@
     <div class="fp-photo-col">
       <figure class="fp-photo">
         <PortraitFrame />
-        <figcaption class="cap">
-          {{ PORTRAIT_CAPTION }} <span class="hint">{{ PRINT_HINT }}</span>
-        </figcaption>
+        <figcaption class="cap">{{ PORTRAIT_CAPTION }}</figcaption>
       </figure>
 
       <!-- Only what metrics.js says. -->
@@ -140,7 +138,6 @@ import {
   JOB_TITLE,
   MASTHEAD,
   PORTRAIT_CAPTION,
-  PRINT_HINT,
   PROFILES,
 } from '../data/site'
 import { metrics } from '../data/metrics'
@@ -346,9 +343,6 @@ const featuredItems = FRONT_FEATURED.map((slug) => ({
 /* ---------- portrait column ---------- */
 .fp-photo {
   margin: 0 0 clamp(14px, 2vh, 24px);
-}
-.fp-photo .cap .hint {
-  color: var(--text-faint);
 }
 .numbers {
   border-top: 0;
