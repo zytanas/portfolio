@@ -14,6 +14,17 @@
         <feFuncB type="table" tableValues="0.149 0.247 0.839" />
       </feComponentTransfer>
     </filter>
+    <!-- The same print tuned for dark paper: shadows sink to the panel
+         black and highlights stop at a muted cream, so a portrait sits in
+         the charcoal page instead of glowing on it. -->
+    <filter id="duotone-dark" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0" />
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues="0.086 0.898 0.85" />
+        <feFuncG type="table" tableValues="0.086 0.255 0.81" />
+        <feFuncB type="table" tableValues="0.086 0.247 0.735" />
+      </feComponentTransfer>
+    </filter>
   </svg>
 </template>
 
