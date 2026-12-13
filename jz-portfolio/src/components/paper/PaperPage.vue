@@ -41,8 +41,11 @@ const props = defineProps({
   label: { type: String, required: true },
   /** Folio text; defaults to the label. */
   section: { type: String, default: '' },
+  /** On a phone, which of its page's sheets this is, and how many it has. */
+  part: { type: Number, default: 0 },
+  parts: { type: Number, default: 1 },
 })
 
 const book = inject('book', null)
-const number = computed(() => (book?.pages.findIndex((p) => p.id === props.id) ?? -1) + 1)
+const number = computed(() => (book?.list.value.findIndex((p) => p.id === props.id) ?? -1) + 1)
 </script>

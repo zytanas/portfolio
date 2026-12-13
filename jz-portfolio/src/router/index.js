@@ -45,8 +45,12 @@ export const quietNav = { on: 0 }
 const barHeight = () =>
   parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')) || 0
 
+/* The desktop flip book and the phone's swipe book both open pages
+   themselves; the window never scrolls in either. */
 const isBook = () =>
-  typeof document !== 'undefined' && document.documentElement.classList.contains('is-book')
+  typeof document !== 'undefined' &&
+  (document.documentElement.classList.contains('is-book') ||
+    document.documentElement.classList.contains('is-swipe'))
 
 /* Coming from an inner route (/selected-work → /#work) the target page does not
    exist yet when scrollBehavior runs — the home view has been resolved but not
@@ -88,6 +92,12 @@ export async function scrollBehavior(to, from, saved) {
     const sheet = el?.closest('.sheet')
     if (sheet && isBook()) {
       window.dispatchEvent(new CustomEvent(BOOK_OPEN, { detail: { id: sheet.id } }))
+      return false
+    }
+    // An id the open book has not set, such as a phone sheet (#skills-systems)
+    // on a desktop: the book knows which page holds it.
+    if (!el && isBook()) {
+      window.dispatchEvent(new CustomEvent(BOOK_OPEN, { detail: { id: to.hash.slice(1) } }))
       return false
     }
     if (el) return { el, top: barHeight() }

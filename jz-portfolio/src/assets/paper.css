@@ -264,6 +264,80 @@ html.is-book .page {
   }
 }
 
+/* ---------- swipe mode (phones, JavaScript on) ----------
+   The phone edition (round 5): the book is a horizontal scroller and every
+   sheet one full-screen snap point that scrolls vertically inside itself.
+   The browser owns the gesture: a sideways swipe turns exactly one page
+   (scroll-snap-stop), an upward one reads on. useSwipeBook.js only watches
+   which sheet is in view and, when asked, scrolls to one. Between the
+   sheets a strip of the desk shows while a page is turning; at rest the
+   sheet fills the screen. */
+html.is-swipe {
+  /* what sits above the sheets: the section bar (and, from round 5's
+     navigation step, the page dots) */
+  --swipe-top: var(--bar-h);
+  --sheet-gap: 8px;
+}
+html.is-swipe body {
+  overflow: hidden;
+}
+html.is-swipe .paper-stage {
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  padding: 0;
+  background: var(--desk);
+}
+html.is-swipe .book {
+  position: absolute;
+  top: var(--swipe-top);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  column-gap: var(--sheet-gap);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  background: var(--desk);
+  transition: opacity 0.14s var(--ease);
+}
+html.is-swipe .book::-webkit-scrollbar {
+  display: none;
+}
+/* a jump of more than one page: out, jump, back in (useSwipeBook) */
+html.is-swipe .book.is-fading {
+  opacity: 0;
+}
+html.is-swipe .sheet {
+  position: relative;
+  flex: 0 0 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+html.is-swipe .face.front {
+  position: absolute;
+  inset: 0;
+}
+html.is-swipe .scroll {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+html.is-swipe .page {
+  min-height: 100%;
+}
+
 /* ============================================================
    NEWSPAPER GRAMMAR
    ============================================================ */

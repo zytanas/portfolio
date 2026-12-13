@@ -38,6 +38,24 @@ export const HOME_PAGES = [
 
 export const pageById = (id) => HOME_PAGES.find((p) => p.id === id)
 
+/* THE PHONE EDITION (round 5)
+   On a phone each page is one or more full-screen sheets, turned by swiping
+   sideways. A page that would run long is split into several sheets; the
+   first keeps the page's id, so every old link still opens it, and the rest
+   get their own (#skills-systems). Desktop and tablet read HOME_PAGES and
+   never see these.
+
+   `page` is the page a sheet belongs to (the section bar marks it), `part`
+   and `parts` say which of its sheets this is.
+
+   @type {{ id: string, label: string, page: string, part: number, parts: number }[]} */
+const SPLITS = {}
+
+export const PHONE_SHEETS = HOME_PAGES.flatMap((p) => {
+  const ids = SPLITS[p.id] || [p.id]
+  return ids.map((id, part) => ({ id, label: p.label, page: p.id, part, parts: ids.length }))
+})
+
 /* Projects by slug. A slug named anywhere in the data (featured list, proof
    notes, shipped mentions) that projects.js does not have fails the build
    instead of printing a dead link. */

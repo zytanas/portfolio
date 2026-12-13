@@ -23,6 +23,10 @@
 <script setup>
 import SectionHead from '../components/paper/SectionHead.vue'
 import { recommendations, LETTERS_DEK } from '../data/recommendations'
+
+/* On a phone the page is split across sheets (data/edition.js →
+   PHONE_SHEETS) and each sheet prints one part of it; -1 is the whole page. */
+const props = defineProps({ part: { type: Number, default: -1 } })
 </script>
 
 <style scoped>

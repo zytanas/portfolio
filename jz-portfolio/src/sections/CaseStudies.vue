@@ -113,6 +113,10 @@ const stackOf = (p) => {
   const stack = p.study?.meta?.find((m) => m.label === 'Stack')?.value
   return stack || p.tech.join(' · ')
 }
+
+/* On a phone the page is split across sheets (data/edition.js →
+   PHONE_SHEETS) and each sheet prints one part of it; -1 is the whole page. */
+const props = defineProps({ part: { type: Number, default: -1 } })
 </script>
 
 <style scoped>
