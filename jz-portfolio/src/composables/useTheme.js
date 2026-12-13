@@ -5,9 +5,9 @@ const KEY = 'julia.theme.v2'
 /* Paper colour per cell of the theme matrix — mirrors --bg in main.css and
    feeds <meta name="theme-color">, so the browser chrome matches the page. */
 const PAPER = {
-  neutral: { dark: '#0a0a0a', light: '#fbfbfa' },
-  warm: { dark: '#0b0a08', light: '#faf7f2' },
-  cool: { dark: '#08090b', light: '#f8fafb' },
+  neutral: { dark: '#1a1a19', light: '#ebe9e4' },
+  warm: { dark: '#1b1915', light: '#eee6d3' },
+  cool: { dark: '#171a1d', light: '#e6e9ea' },
 }
 
 /* This module runs during the static build as well as in the browser, and

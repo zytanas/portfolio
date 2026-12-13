@@ -10,30 +10,42 @@
 const AA_BODY = 4.5
 
 // Mirrors the ramps in src/assets/main.css. Keep in step with them.
+//
+// `surfaces` are everything body text sits on: the paper, the boxed panels
+// (surface) and the back of a sheet / tinted boxes (surface-2). `pairs` are
+// the one-off combinations: the press-red accent used as link-hover text on
+// the paper, paper-coloured text on a red kicker tab, and the control bar,
+// which sits on the desk outside the paper.
 const THEMES = {
   'dark / neutral': {
-    surfaces: { bg: '#0a0a0a', card: '#161616', 'card-hi': '#1f1f1f', surface: '#121212' },
-    text: { text: '#f4f4f4', 'text-dim': '#a0a0a0', 'text-faint': '#868686' },
+    surfaces: { bg: '#1a1a19', surface: '#1f1f1e', 'surface-2': '#252524' },
+    text: { text: '#e8e7e3', 'text-dim': '#b3b1ab', 'text-faint': '#97958f' },
+    pairs: { accent: ['#e46e54', '#1a1a19'], 'on-accent': ['#140c09', '#e46e54'], 'desk-ink': ['#e8e7e3', '#0b0b0b'], 'desk-dim': ['#a3a19b', '#0b0b0b'] },
   },
   'light / neutral': {
-    surfaces: { bg: '#fbfbfa', card: '#ffffff', 'card-hi': '#f5f5f3', surface: '#ffffff' },
-    text: { text: '#101010', 'text-dim': '#585858', 'text-faint': '#6f6f6f' },
+    surfaces: { bg: '#ebe9e4', surface: '#e4e2dc', 'surface-2': '#dcd9d2' },
+    text: { text: '#1a1a19', 'text-dim': '#474643', 'text-faint': '#5c5a55' },
+    pairs: { accent: ['#9a2b1d', '#ebe9e4'], 'on-accent': ['#f4eee0', '#9a2b1d'], 'desk-ink': ['#e4e2dc', '#262625'], 'desk-dim': ['#a5a39e', '#262625'] },
   },
   'dark / warm': {
-    surfaces: { bg: '#0b0a08', card: '#17150f', 'card-hi': '#211e17', surface: '#141210' },
-    text: { text: '#f6f2ec', 'text-dim': '#a39c92', 'text-faint': '#8b857c' },
+    surfaces: { bg: '#1b1915', surface: '#211e19', 'surface-2': '#26231d' },
+    text: { text: '#ece4d2', 'text-dim': '#b9af9c', 'text-faint': '#9c927f' },
+    pairs: { accent: ['#e46e54', '#1b1915'], 'on-accent': ['#140c09', '#e46e54'], 'desk-ink': ['#ece4d2', '#0e0d0b'], 'desk-dim': ['#a39c90', '#0e0d0b'] },
   },
   'light / warm': {
-    surfaces: { bg: '#faf7f2', card: '#fffdfa', 'card-hi': '#f5f0e7', surface: '#fffdfa' },
-    text: { text: '#14110c', 'text-dim': '#5d564b', 'text-faint': '#736b5e' },
+    surfaces: { bg: '#eee6d3', surface: '#e7dfcb', 'surface-2': '#e3d9c2' },
+    text: { text: '#1c1a16', 'text-dim': '#4b453b', 'text-faint': '#62594b' },
+    pairs: { accent: ['#9a2b1d', '#eee6d3'], 'on-accent': ['#f4eee0', '#9a2b1d'], 'desk-ink': ['#e9e0cc', '#2a2622'], 'desk-dim': ['#a69c8a', '#2a2622'] },
   },
   'dark / cool': {
-    surfaces: { bg: '#08090b', card: '#13161a', 'card-hi': '#1c2024', surface: '#101214' },
-    text: { text: '#eef1f4', 'text-dim': '#98a0a8', 'text-faint': '#808890' },
+    surfaces: { bg: '#171a1d', surface: '#1c2024', 'surface-2': '#22272b' },
+    text: { text: '#e3e8eb', 'text-dim': '#aab3ba', 'text-faint': '#8e98a0' },
+    pairs: { accent: ['#e46e54', '#171a1d'], 'on-accent': ['#140c09', '#e46e54'], 'desk-ink': ['#e3e8eb', '#0a0c0e'], 'desk-dim': ['#9aa3aa', '#0a0c0e'] },
   },
   'light / cool': {
-    surfaces: { bg: '#f8fafb', card: '#ffffff', 'card-hi': '#f1f5f7', surface: '#ffffff' },
-    text: { text: '#0d1114', 'text-dim': '#525a61', 'text-faint': '#666f76' },
+    surfaces: { bg: '#e6e9ea', surface: '#dfe3e5', 'surface-2': '#d6dbde' },
+    text: { text: '#15191c', 'text-dim': '#424a51', 'text-faint': '#56606a' },
+    pairs: { accent: ['#9a2b1d', '#e6e9ea'], 'on-accent': ['#f4eee0', '#9a2b1d'], 'desk-ink': ['#dfe3e5', '#1f2428'], 'desk-dim': ['#9aa3aa', '#1f2428'] },
   },
 }
 
@@ -58,7 +70,7 @@ const ratio = (a, b) => {
 
 let failures = 0
 
-for (const [name, { surfaces, text }] of Object.entries(THEMES)) {
+for (const [name, { surfaces, text, pairs }] of Object.entries(THEMES)) {
   console.log(`\n${name}`)
   for (const [textName, textHex] of Object.entries(text)) {
     for (const [surfaceName, surfaceHex] of Object.entries(surfaces)) {
@@ -68,6 +80,12 @@ for (const [name, { surfaces, text }] of Object.entries(THEMES)) {
       const label = `${textName} on ${surfaceName}`.padEnd(26)
       console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${label} ${r.toFixed(2)}:1`)
     }
+  }
+  for (const [pairName, [fg, bg]] of Object.entries(pairs)) {
+    const r = ratio(fg, bg)
+    const ok = r >= AA_BODY
+    if (!ok) failures++
+    console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${pairName.padEnd(26)} ${r.toFixed(2)}:1`)
   }
 }
 

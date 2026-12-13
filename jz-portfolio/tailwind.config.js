@@ -7,7 +7,11 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        // Newsreader carries body copy, so `sans` (Tailwind's default family)
+        // points at it too rather than at a face the page no longer loads.
+        sans: ['Newsreader', 'Georgia', '"Times New Roman"', 'serif'],
+        serif: ['Newsreader', 'Georgia', '"Times New Roman"', 'serif'],
+        display: ['Oswald', '"Arial Narrow"', 'Impact', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', '"SF Mono"', 'monospace'],
       },
       // Variable-backed palette. The theme is a six-cell matrix
@@ -25,6 +29,8 @@ export default {
         dim: 'var(--text-dim)',
         faint: 'var(--text-faint)',
         plate: 'var(--plate)',
+        accent: 'var(--accent)',
+        desk: 'var(--desk)',
       },
     },
   },
