@@ -28,12 +28,12 @@
       <div class="body">
         <p class="drop">{{ ABOUT[0] }}</p>
       </div>
-      <p class="byline fp-byline">
-        By <b>{{ FULL_NAME }}</b> · {{ JOB_TITLE }}
-      </p>
       <div class="body">
         <p v-for="para in ABOUT.slice(1)" :key="para" class="noindent">{{ para }}</p>
       </div>
+      <p class="byline fp-byline">
+        By <b>{{ FULL_NAME }}</b> · {{ JOB_TITLE }}
+      </p>
 
       <!-- In-book links replace rather than push: like a page turn, jumping
            to a page reflects it in the hash without a history entry. -->
