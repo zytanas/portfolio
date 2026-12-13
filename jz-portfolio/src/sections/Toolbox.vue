@@ -1,30 +1,23 @@
 <template>
-  <SectionHead title="The toolbox" />
+  <SectionHead title="Toolbox" />
 
   <!-- The number is derived from stack.js, never typed in. -->
-  <h3 class="hed l tb-hed">{{ stackTotal }} tools in circulation</h3>
+  <h3 class="hed xl tb-hed">{{ stackTotal }} tools in circulation</h3>
 
-  <div class="tables">
-    <table v-for="group in stack" :key="group.label" class="listing">
-      <caption>
-        {{
-          group.label
-        }}
-        <span>{{ group.items.length }} listed</span>
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">No.</th>
-          <th scope="col">Tool</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="(tool, i) in group.items" :key="tool">
-          <td>{{ String(i + 1).padStart(2, '0') }}</td>
-          <td>{{ tool }}</td>
-        </tr>
-      </tbody>
-    </table>
+  <div class="groups">
+    <section v-for="group in stack" :key="group.label" class="group" :aria-labelledby="`tb-${group.cat}`">
+      <header class="group-head">
+        <h4 :id="`tb-${group.cat}`" class="hed l">{{ group.label }}</h4>
+        <p class="count">{{ group.items.length }} listed</p>
+      </header>
+      <p v-if="group.use" class="use">{{ group.use }}</p>
+      <ol class="tools">
+        <li v-for="(tool, i) in group.items" :key="tool">
+          <span class="no" aria-hidden="true">{{ String(i + 1).padStart(2, '0') }}</span>
+          {{ tool }}
+        </li>
+      </ol>
+    </section>
   </div>
 </template>
 
@@ -35,74 +28,92 @@ import { stack, stackTotal } from '../data/stack'
 
 <style scoped>
 .tb-hed {
-  margin: 4px 0 16px;
+  margin: 0 0 clamp(18px, 3vh, 36px);
 }
-.tables {
+.groups {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
 }
-.listing {
-  width: 100%;
-  border-collapse: collapse;
-  font: 400 13px var(--font-mono);
-}
-.tables > .listing {
-  padding: 0;
-}
-.tables > .listing + .listing {
+.group {
+  padding: 0 var(--gutter);
   border-left: 1px solid var(--border);
 }
-caption {
-  caption-side: top;
-  text-align: left;
-  font: 700 22px var(--font-display);
-  text-transform: uppercase;
-  padding: 0 14px 6px;
+.group:first-child {
+  padding-left: 0;
+  border-left: 0;
 }
-caption span {
-  display: block;
-  font: 500 10px var(--font-mono);
-  letter-spacing: 0.12em;
+.group:last-child {
+  padding-right: 0;
+}
+.group-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  border-bottom: 4px solid var(--border);
+  padding-bottom: 6px;
+}
+.count {
+  font: 500 12px var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--text-dim);
-  margin-top: 4px;
+  white-space: nowrap;
 }
-th {
-  font: 500 9.5px var(--font-mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-align: left;
-  border-top: 2px solid var(--border);
+.use {
+  font: italic 400 clamp(17px, 1.3vw, 20px) / 1.35 var(--font-serif);
+  color: var(--text-dim);
+  padding: 10px 0 12px;
   border-bottom: 1px solid var(--border);
-  padding: 5px 14px;
 }
-td {
-  padding: 7px 14px;
+.tools {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tools li {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: clamp(6px, 1vh, 10px) 0;
   border-bottom: 1px dotted var(--border-soft);
+  font: 400 clamp(22px, 1.9vw, 32px) / 1.15 var(--font-serif);
 }
-td:first-child {
-  width: 3.5em;
+.no {
+  flex: none;
+  width: 2em;
+  font: 500 12px var(--font-mono);
   color: var(--text-faint);
 }
-td:last-child {
-  font: 400 16px var(--font-serif);
-}
-tbody tr:hover td {
-  background: color-mix(in srgb, var(--text) 5%, transparent);
-}
 
-@media (max-width: 900px) {
-  .tables {
+/* ---- tablet: two columns, the third group wraps under ---- */
+@media (max-width: 1199.98px) {
+  .groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 28px;
+  }
+  .group,
+  .group:first-child,
+  .group:last-child {
+    padding: 0;
+    border: 0;
+  }
+  .group:nth-child(even) {
+    padding-left: var(--gutter);
+    border-left: 1px solid var(--border);
+  }
+  .group:nth-child(odd) {
+    padding-right: var(--gutter);
+  }
+}
+@media (max-width: 767.98px) {
+  .groups {
     grid-template-columns: 1fr;
-    gap: 20px;
   }
-  .tables > .listing + .listing {
-    border-left: 0;
-  }
-  caption,
-  th,
-  td {
-    padding-inline: 0;
+  .group:nth-child(even),
+  .group:nth-child(odd) {
+    padding: 0;
+    border: 0;
   }
 }
 </style>

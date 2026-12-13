@@ -37,12 +37,35 @@ export const HOME_PAGES = [
 
 export const pageById = (id) => HOME_PAGES.find((p) => p.id === id)
 
-/* Cuts prose to a word boundary for a teaser, taking trailing punctuation
-   with it so it never reads "work,…". Same rule as `teaser` in
-   recommendations.js, with the length as a parameter. */
-export function excerpt(text, max) {
-  if (!text || text.length <= max) return text || ''
-  const cut = text.slice(0, max)
-  const lastSpace = cut.lastIndexOf(' ')
-  return `${(lastSpace > 0 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.—–-]+$/, '')}…`
+/* Projects by slug. A slug named anywhere in the data (featured list, proof
+   notes, shipped mentions) that projects.js does not have fails the build
+   instead of printing a dead link. */
+export function projectBySlug(slug) {
+  const p = projects.find((x) => x.slug === slug)
+  if (!p) throw new Error(`No project with slug "${slug}" in projects.js`)
+  return p
+}
+
+/* Where a mention of a project should take the reader: the Long Read for the
+   lead, the Case Studies page for the rest of the homepage cut, and the
+   project's own entry in the /selected-work supplement for everything else. */
+export function storyLink(slug) {
+  const p = projectBySlug(slug)
+  if (lead?.study && p === lead) return { path: '/', hash: `#${p.slug}` }
+  if (featured.includes(p)) return { path: '/', hash: '#work' }
+  return { path: '/selected-work', hash: `#${p.slug}` }
+}
+
+/* "Featured this week" on the front page: three or four projects, in the
+   order given, each printed with its `blurb` and a link from storyLink.
+   The lead is one item among them, not the main story. */
+export const FRONT_FEATURED = ['vibeteams', 'synerpark', 'marlboro', 'eme']
+
+/* The line of a project's `description` that a story prints under its blurb.
+   The blurb usually paraphrases the first sentence, so this is what comes
+   after it; an entry can set `detail` to choose the line itself. */
+export function detailLine(p) {
+  if (p.detail) return p.detail
+  const sentences = (p.description || '').match(/[^.!?]+[.!?]+(\s|$)/g) || []
+  return sentences.length > 1 ? sentences.slice(1).join('').trim() : p.description || ''
 }

@@ -8,7 +8,7 @@
 import { readFileSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { projects } from '../src/data/projects.js'
-import { recommendations, teaser } from '../src/data/recommendations.js'
+import { recommendations } from '../src/data/recommendations.js'
 import { SITE_URL, FULL_NAME, PROFILES, INDEXABLE_ROUTES } from '../src/data/site.js'
 
 const dist = (p) => fileURLToPath(new URL(`../dist/${p}`, import.meta.url))
@@ -31,10 +31,10 @@ const PAGES = [
       // Three of the four in the homepage cut (data/edition.js) — the rest of
       // the list is in the /selected-work supplement, not on this page.
       ...projects.slice(0, 3).map((p) => p.title),
-      // The three testimonials the homepage teases — sliced from the data
-      // rather than hardcoded, so re-ordering the list cannot make this pass
-      // against a quote the page no longer shows.
-      ...recommendations.slice(0, 3).map((r) => teaser(r.quote)),
+      // Every recommendation, in full and signed, on the Letters page — read
+      // from the data rather than hardcoded, so adding or editing a letter
+      // cannot make this pass against text the page no longer shows.
+      ...recommendations.flatMap((r) => [r.quote, r.name]),
     ],
   },
   {
@@ -46,7 +46,8 @@ const PAGES = [
   {
     file: 'recommendation/index.html',
     url: `${SITE}/recommendation`,
-    contains: ['recommendations', 'Celine Terrado', 'Quan Doan'],
+    // Every letter in full, not just the first and last signatures.
+    contains: ['recommendations', ...recommendations.flatMap((r) => [r.quote, r.name])],
   },
 ]
 
@@ -248,18 +249,38 @@ console.log('\nchange request')
   if (home.includes('>Praise<')) fail('nav still says "Praise"')
 
   // 04 — the derived stack count reflects the curated list.
-  if (!/16[\s\S]{0,80}tools in stack/.test(home))
+  if (!/>16<\/dt>[\s\S]{0,240}tools in stack/.test(home))
     fail('hero stat bar does not show the curated tool count of 16')
 
-  /* 05 — teasers open with the recommendation as written and trail off rather
-     than being clamped mid-word. recommendations[0] is long enough to be cut,
-     so the full quote must NOT be on the homepage: that is what proves the
-     ellipsis is doing its job and /recommendation still has something to show. */
-  const first = teaser(recommendations[0].quote)
-  if (!home.includes(first)) fail('homepage testimonial is not the quote as written')
-  if (!first.endsWith('…')) fail('the first teaser no longer trails off — nothing invites a click')
-  if (home.includes(recommendations[0].quote))
-    fail('homepage is rendering the full quote instead of the teaser')
+  /* 05 — the Letters page prints every recommendation as written, each in its
+     own <blockquote>, so none is cut, merged or paraphrased. Counted against
+     the data: a dropped letter fails, and so does a duplicated one. */
+  const letters = [
+    ...home.matchAll(/<blockquote[^>]*class="letter[^"]*"[^>]*>([\s\S]*?)<\/blockquote>/g),
+  ]
+  if (letters.length !== recommendations.length)
+    fail(`Letters page sets ${letters.length} letters, expected ${recommendations.length}`)
+  for (const r of recommendations) {
+    const own = letters.find((m) => m[1].includes(r.name))
+    if (!own) fail(`no letter signed by ${r.name}`)
+    else if (!own[1].includes(r.quote)) fail(`${r.name}'s letter is not the quote as written`)
+  }
+  if (letters.some((m) => /…\s*<\/p>/.test(m[1]))) fail('a letter on the homepage trails off')
+
+  /* No navigation by code. The round-one folio codes (A1, C2…), the arrow
+     buttons, the dog-ears and the ticker are gone; a page number is written
+     out as "Page N", and every view has the section bar. */
+  for (const [label, html] of [
+    ['homepage', home],
+    ['/selected-work', work],
+  ]) {
+    const body = html.slice(html.indexOf('<body'))
+    if (/>\s*[A-GRS][1-9]\s*(?:<|·|,|\/)/.test(body)) fail(`${label} still prints a folio code`)
+    if (/aria-label="(Previous|Next) page"|class="corner/.test(body))
+      fail(`${label} still has page-turn arrows or dog-ears`)
+    if (!/class="section-bar/.test(body)) fail(`${label} has no section bar`)
+  }
+  if (/class="ticker|class="run"/.test(home)) fail('the front-page ticker is back')
 
   // 01 — one thumbnail per card on the work grid, and images (once supplied)
   // are lazy and described.

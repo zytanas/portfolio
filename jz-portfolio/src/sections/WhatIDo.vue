@@ -1,9 +1,10 @@
 <template>
   <SectionHead title="What I do" note="Three disciplines, one desk." />
 
-  <!-- Three columns under column rules. The bridge discipline (Design
-       Systems) takes the centre column and heavier rules either side: it is
-       the one that joins the other two. -->
+  <!-- Three columns under column rules, in the order skills.js gives them
+       (design → system → build). The bridge discipline (Design Systems)
+       sits in the middle with heavier rules either side: it is the one that
+       joins the other two. Every list on the page comes from skills.js. -->
   <div class="desk-cols">
     <article
       v-for="skill in ordered"
@@ -11,32 +12,83 @@
       class="desk-col"
       :class="{ bridge: skill.bridge }"
     >
-      <p class="kicker" :class="{ red: skill.bridge }">{{ skill.eyebrow }}</p>
-      <h3 class="hed l">{{ skill.title }}</h3>
-      <div class="body">
-        <p class="drop">{{ skill.description }}</p>
+      <div class="desk-intro">
+        <p class="kicker" :class="{ red: skill.bridge }">{{ skill.eyebrow }}</p>
+        <h3 class="hed l">{{ skill.title }}</h3>
+        <div class="body">
+          <p class="drop">{{ skill.description }}</p>
+        </div>
+      </div>
+
+      <div class="desk-detail">
+        <template v-if="skill.deliverables?.length">
+          <h4 class="sub">What you get</h4>
+          <ul class="gets">
+            <li v-for="d in skill.deliverables" :key="d">{{ d }}</li>
+          </ul>
+        </template>
+
+        <template v-if="skill.tools?.length">
+          <h4 class="sub">Tools</h4>
+          <ul class="tools">
+            <li v-for="t in skill.tools" :key="t">{{ t }}</li>
+          </ul>
+        </template>
+
+        <template v-if="skill.proof?.length">
+          <h4 class="sub">Where it shows</h4>
+          <ul class="proof">
+            <li v-for="item in proofOf(skill)" :key="item.project.slug">
+              <RouterLink :to="item.to" :replace="item.to.path === '/'" aria-current-value="false"
+                ><b>{{ item.project.title }}</b> <span>{{ item.note }}</span></RouterLink
+              >
+            </li>
+          </ul>
+        </template>
       </div>
     </article>
   </div>
+
+  <!-- How I work: the same continuum as a sequence, so it is numbered. -->
+  <section v-if="PROCESS.length" class="process" aria-labelledby="how-i-work">
+    <h3 id="how-i-work" class="process-head">How I work</h3>
+    <ol>
+      <li v-for="(step, i) in PROCESS" :key="step.step">
+        <span class="n" aria-hidden="true">{{ i + 1 }}</span>
+        <div>
+          <h4>{{ step.step }}</h4>
+          <p>{{ step.body }}</p>
+        </div>
+      </li>
+    </ol>
+  </section>
 </template>
 
 <script setup>
+import { RouterLink } from 'vue-router'
 import SectionHead from '../components/paper/SectionHead.vue'
-import { skills } from '../data/skills'
+import { skills, PROCESS } from '../data/skills'
+import { projectBySlug, storyLink } from '../data/edition'
 
 const bridge = skills.find((s) => s.bridge)
 const others = skills.filter((s) => !s.bridge)
 const ordered = bridge ? [others[0], bridge, ...others.slice(1)].filter(Boolean) : skills
+
+const proofOf = (skill) =>
+  (skill.proof || []).map(({ slug, note }) => ({
+    project: projectBySlug(slug),
+    to: storyLink(slug),
+    note,
+  }))
 </script>
 
 <style scoped>
 .desk-cols {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 6px;
 }
 .desk-col {
-  padding: 4px 22px 0;
+  padding: 0 var(--gutter);
   border-left: 1px solid var(--border);
 }
 .desk-col:first-child {
@@ -50,34 +102,173 @@ const ordered = bridge ? [others[0], bridge, ...others.slice(1)].filter(Boolean)
   margin-bottom: 12px;
 }
 .desk-col.bridge {
-  border-left: 3px double var(--border);
-  border-right: 3px double var(--border);
-  padding-inline: 24px;
+  border-left: 4px double var(--border);
+  border-right: 4px double var(--border);
 }
 .desk-col.bridge + .desk-col {
   border-left: 0;
 }
 
-@media (max-width: 900px) {
+.sub {
+  font: 700 15px/1 var(--font-display);
+  letter-spacing: 0.06em;
+  border-top: 2px solid var(--border);
+  padding-top: 8px;
+  margin: 18px 0 6px;
+}
+.gets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.gets li {
+  position: relative;
+  padding: 3px 0 3px 18px;
+  font: 400 16px/1.38 var(--font-serif);
+}
+.gets li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.78em;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+}
+.tools {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tools li {
+  padding: 5px 9px 4px;
+  border: 1px solid var(--border-soft);
+  font: 500 13px var(--font-mono);
+  letter-spacing: 0.04em;
+}
+.proof {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.proof li {
+  font: 400 15px/1.4 var(--font-serif);
+  color: var(--text-dim);
+}
+.proof li + li {
+  border-top: 1px dotted var(--border-soft);
+}
+.proof a {
+  display: block;
+  padding: 7px 0 8px;
+}
+.proof b {
+  display: block;
+  font: 700 17px/1.2 var(--font-display);
+  text-transform: uppercase;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+.proof a:hover b {
+  color: var(--accent);
+}
+
+/* ---- how I work ---- */
+.process {
+  margin-top: clamp(22px, 3vh, 36px);
+  border-top: 5px solid var(--border);
+  padding-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  align-items: start;
+}
+.process-head {
+  grid-column: 1 / 3;
+  font: 700 clamp(26px, 2.4vw, 40px) / 0.95 var(--font-display);
+}
+.process ol {
+  grid-column: 3 / -1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+.process li {
+  display: flex;
+  gap: 12px;
+}
+.process .n {
+  flex: none;
+  font: 700 clamp(40px, 3.6vw, 60px) / 0.8 var(--font-display);
+  color: var(--accent);
+}
+.process h4 {
+  font: 700 19px/1 var(--font-display);
+  margin-bottom: 4px;
+}
+.process p {
+  font: 400 16px/1.42 var(--font-serif);
+}
+
+/* ---- tablet: each discipline is a row, intro beside its detail ---- */
+@media (max-width: 1199.98px) {
   .desk-cols {
     grid-template-columns: 1fr;
   }
   .desk-col,
+  .desk-col:first-child,
+  .desk-col:last-child,
   .desk-col.bridge {
-    padding: 16px 0 0;
-    margin-top: 16px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    padding: 20px 0;
     border: 0;
     border-top: 1px solid var(--border);
   }
   .desk-col:first-child {
-    padding-top: 0;
-    margin-top: 0;
     border-top: 0;
+    padding-top: 0;
   }
   .desk-col.bridge {
-    border-top: 3px double var(--border);
-    border-bottom: 3px double var(--border);
-    padding-bottom: 16px;
+    border-top: 4px double var(--border);
+    border-bottom: 4px double var(--border);
+  }
+  .desk-col.bridge + .desk-col {
+    border-top: 0;
+  }
+  .desk-detail > .sub:first-child {
+    margin-top: 0;
+  }
+  .process-head {
+    grid-column: 1 / -1;
+    margin-bottom: 12px;
+  }
+  .process ol {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- phone: one column ---- */
+@media (max-width: 767.98px) {
+  .desk-col,
+  .desk-col:first-child,
+  .desk-col:last-child,
+  .desk-col.bridge {
+    grid-template-columns: 1fr;
+  }
+  .desk-detail > .sub:first-child {
+    margin-top: 18px;
+  }
+  .process ol {
+    grid-template-columns: 1fr;
+    row-gap: 16px;
   }
 }
 </style>

@@ -11,9 +11,7 @@
     >
       <template v-if="i === 0">
         <SectionHead level="h1" title="recommendations" />
-        <p class="dek">
-          What leaders, teammates, and mentors say about working with me — straight from LinkedIn.
-        </p>
+        <p class="dek">{{ LETTERS_DEK }}</p>
       </template>
       <SectionHead v-else title="recommendations" :note="`Continued · ${page.label}`" />
 
@@ -36,7 +34,7 @@ import FlipBook from '../components/paper/FlipBook.vue'
 import PaperPage from '../components/paper/PaperPage.vue'
 import SectionHead from '../components/paper/SectionHead.vue'
 import PaperColophon from '../components/paper/PaperColophon.vue'
-import { recommendations } from '../data/recommendations'
+import { recommendations, LETTERS_DEK } from '../data/recommendations'
 import { usePageMeta } from '../composables/usePageMeta'
 
 const PER_PAGE = 3

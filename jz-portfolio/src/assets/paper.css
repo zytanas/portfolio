@@ -341,7 +341,7 @@ html.is-book .page {
 .jump {
   display: block;
   margin-top: 8px;
-  font: italic 14px var(--font-serif);
+  font: italic 16px var(--font-serif);
   color: var(--text-dim);
 }
 .jump a {

@@ -9,6 +9,11 @@
  * now; if one comes back, keep it to a single row, since a clarifier on every
  * row stops being a signal.
  *
+ * `shipped` (optional) lists the slugs in projects.js that the role
+ * produced. The Experience page prints each as a linked mention, so a role
+ * points at the work instead of only naming it. Only projects that exist
+ * in projects.js and that the description already names are listed.
+ *
  * This list is final copy. Nothing here is a placeholder.
  */
 export const experience = [
@@ -19,6 +24,7 @@ export const experience = [
       'I take products from Figma to production. Led design and frontend on VibeTeams (live at vibeteams.ai), a multi-agent AI platform, and on client products — Synerpark, a smart-parking platform, and Prestige Paper, an editorial e-commerce revamp. Also supporting UI/dev on the CoreProc corporate site.',
     period: '2024 — present',
     now: true,
+    shipped: ['vibeteams', 'synerpark', 'prestige-paper-products', 'coreproc-website'],
   },
   {
     role: 'UI/UX Developer — Freelance',
@@ -27,6 +33,7 @@ export const experience = [
       'UI/UX and design QA on Clowder, an iOS app for a US-based client: Figma prototypes, design tokens, and QA of builds against design specs. Plus a personal portfolio build for a client in Makati. Design and frontend, end to end.',
     period: '2026 — present',
     now: true,
+    shipped: ['clowder'],
   },
   {
     role: 'Front-End Developer',

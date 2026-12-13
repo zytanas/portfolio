@@ -7,7 +7,7 @@
       <WhatIDo v-else-if="page.id === 'skills'" />
       <CaseStudies v-else-if="page.id === 'work'" />
       <LongRead v-else-if="lead && page.id === lead.slug" :project="lead" />
-      <TheRecord v-else-if="page.id === 'experience'" />
+      <Experience v-else-if="page.id === 'experience'" />
       <Toolbox v-else-if="page.id === 'stack'" />
       <Letters v-else-if="page.id === 'recommendations'" />
       <Classifieds v-else-if="page.id === 'contact'" />
@@ -22,7 +22,7 @@ import FrontPage from '../sections/FrontPage.vue'
 import WhatIDo from '../sections/WhatIDo.vue'
 import CaseStudies from '../sections/CaseStudies.vue'
 import LongRead from '../sections/LongRead.vue'
-import TheRecord from '../sections/TheRecord.vue'
+import Experience from '../sections/Experience.vue'
 import Toolbox from '../sections/Toolbox.vue'
 import Letters from '../sections/Letters.vue'
 import Classifieds from '../sections/Classifieds.vue'

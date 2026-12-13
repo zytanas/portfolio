@@ -1,36 +1,11 @@
 // Real recommendations, carried over from the previous ClientStory section.
 //
-// One field: `quote`, the complete text as written. /recommendation renders it
-// whole; the three homepage teasers render it from the start through `teaser`
-// below, which trails off if it runs long. Add a recommendation by adding its
-// quote — there is nothing to curate by hand.
+// `quote` is the complete text as written. Both the homepage Letters page and
+// /recommendation print every recommendation in full — nothing is cut to a
+// teaser, so a reader never sees an edited sentence. Add a recommendation by
+// adding its quote.
 //
-// Order matters: the homepage teases the first three, in this order, so moving
-// an entry up or down changes which three the landing page shows and where.
-
-/* The homepage cards used to show a hand-picked excerpt, which meant the reader
-   saw an edited sentence rather than the recommendation. They now open with the
-   real text and end in an ellipsis when there is more, which is what sends them
-   to /recommendation.
-
-   The cut is made here rather than with a CSS line clamp because a clamp breaks
-   mid-word ("...adds gre...") and reads as a rendering fault. This lands on a
-   word boundary and takes any trailing punctuation with it, so the text never
-   reads "work,…".
-
-   150 characters is four lines at the narrowest the three-up row gets (a card
-   fits roughly 37 characters per line there). Budgeting for the narrow case
-   means the cards stay four lines at every width rather than growing to five
-   or six as the row tightens. The Letters page sets them in three columns, so
-   the same budget keeps the three letters close to the same length. */
-const TEASER_MAX = 150
-
-export function teaser(quote) {
-  if (quote.length <= TEASER_MAX) return quote
-  const cut = quote.slice(0, TEASER_MAX)
-  const lastSpace = cut.lastIndexOf(' ')
-  return `${(lastSpace > 0 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.—–-]+$/, '')}…`
-}
+// Order matters: it is the order the letters are set in.
 
 export const recommendations = [
   {
@@ -42,6 +17,10 @@ export const recommendations = [
   {
     quote:
       "Her ability to code what she designs is incredibly rare. We didn't need to relay specs to a developer — she handled the entire design-to-code pipeline herself. Saved us weeks.",
+    /* `pull` (optional): a sentence lifted verbatim from the quote, set as
+       a pull quote on the Experience page. Must be an exact substring —
+       checked below — so it can never misquote. */
+    pull: 'Her ability to code what she designs is incredibly rare.',
     name: 'Justin Barnes',
     role: 'software engineer · live stream effort',
   },
@@ -70,5 +49,14 @@ export const recommendations = [
     role: 'backend developer · live stream effort',
   },
 ]
+
+for (const r of recommendations) {
+  if (r.pull && !r.quote.includes(r.pull))
+    throw new Error(`recommendations.js: the pull quote for ${r.name} is not in the quote`)
+}
+
+/* The Letters dek, shared by the homepage page and /recommendation. */
+export const LETTERS_DEK =
+  'What leaders, teammates, and mentors say about working with me — straight from LinkedIn.'
 
 export default recommendations

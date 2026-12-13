@@ -1,11 +1,13 @@
 <template>
-  <SectionHead title="Classifieds" />
+  <SectionHead title="Contact" note="Classifieds" />
 
   <div class="cl-grid">
     <div class="cl-ads">
+      <!-- The largest item on the page. -->
       <div class="ad big">
         <h3 class="ad-big-head">Available for work</h3>
         <p class="avail"><span class="dot" aria-hidden="true"></span>{{ AVAILABILITY }}</p>
+        <a class="ad-big-mail" :href="`mailto:${EMAIL}`">{{ EMAIL }}</a>
         <p class="ad-name">{{ FULL_NAME }} · {{ JOB_TITLE }}</p>
       </div>
 
@@ -117,52 +119,78 @@ async function send(e) {
    rows of small ads beside it. */
 .cl-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  row-gap: 24px;
   align-items: start;
 }
 .cl-ads {
+  grid-column: 1 / 8;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
-  align-items: start;
+  align-items: stretch;
+}
+.coupon {
+  grid-column: 8 / -1;
 }
 .ad {
   border: 1px solid var(--border);
-  padding: 10px 12px;
-  font-size: 14px;
+  padding: 12px 14px;
+  font-size: 15px;
   line-height: 1.4;
   min-width: 0;
 }
 .ad-head {
-  font: 700 12px var(--font-mono);
+  font: 700 13px var(--font-mono);
   letter-spacing: 0.08em;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 .ad-link {
-  font: 400 13px var(--font-mono);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 400 14px var(--font-mono);
   overflow-wrap: anywhere;
-  border-bottom: 1px solid currentColor;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .ad-link:hover {
   color: var(--accent);
 }
 .ad.big {
-  grid-column: span 2;
-  border-width: 2px;
+  grid-column: 1 / -1;
+  border: 6px double var(--border);
+  padding: clamp(18px, 2.4vw, 36px);
+  text-align: center;
 }
 .ad-big-head {
-  font: 700 clamp(26px, 3vw, 36px) / 1 var(--font-display);
+  font: 700 clamp(48px, 7.2vw, 128px) / 0.86 var(--font-display);
   text-align: center;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 8px;
-  margin-bottom: 10px;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: clamp(10px, 1.4vw, 18px);
+  margin-bottom: clamp(12px, 1.6vw, 20px);
+  overflow-wrap: break-word;
 }
 .avail {
-  font: 500 13px/1.5 var(--font-mono);
+  font: 500 clamp(13px, 1.1vw, 16px) / 1.5 var(--font-mono);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-align: center;
+}
+.ad-big-mail {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 10px;
+  font: 600 clamp(20px, 2vw, 32px) var(--font-serif);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  overflow-wrap: anywhere;
+}
+.ad-big-mail:hover {
+  color: var(--accent);
 }
 .dot {
   display: inline-block;
@@ -175,7 +203,7 @@ async function send(e) {
 .ad-name {
   margin-top: 8px;
   text-align: center;
-  font: italic 14px var(--font-serif);
+  font: italic 16px var(--font-serif);
   color: var(--text-dim);
 }
 .ad.inv {
@@ -209,12 +237,12 @@ async function send(e) {
   text-transform: uppercase;
 }
 .coupon-head {
-  font: 700 30px/1 var(--font-display);
+  font: 700 clamp(30px, 2.6vw, 44px) / 1 var(--font-display);
   margin-bottom: 4px;
 }
 .coupon label {
   display: block;
-  font: 500 10px var(--font-mono);
+  font: 500 12px var(--font-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   margin-top: 12px;
@@ -248,7 +276,11 @@ async function send(e) {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+.coupon input {
+  min-height: 44px;
+}
 .send {
+  min-height: 44px;
   margin-top: 14px;
 }
 .send:disabled {
@@ -292,17 +324,16 @@ async function send(e) {
   font-style: normal;
 }
 
-@media (max-width: 900px) {
-  .cl-grid {
-    grid-template-columns: 1fr;
+/* tablet: the ads across the page, the coupon under them */
+@media (max-width: 1199.98px) {
+  .cl-ads,
+  .coupon {
+    grid-column: 1 / -1;
   }
 }
-@media (max-width: 480px) {
+@media (max-width: 767.98px) {
   .cl-ads {
     grid-template-columns: 1fr;
-  }
-  .ad.big {
-    grid-column: auto;
   }
 }
 </style>

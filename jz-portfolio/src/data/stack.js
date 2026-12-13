@@ -6,6 +6,8 @@ export const stack = [
     // `cat` is the short tag the flat grid prints next to each tool. The full
     // `label` is too long to sit in a 150px cell beside the name.
     cat: 'design',
+    // `use`: one line on what the group is for, printed on the Toolbox page.
+    use: 'Wireframes, prototypes and tokens in Figma, plus branding and landing pages.',
     items: ['Figma', 'Elementor', 'Webflow', 'Photoshop', 'Canva'],
   },
   {
@@ -15,22 +17,17 @@ export const stack = [
     // peers.
     label: 'Development',
     cat: 'dev',
+    use: 'Components and production frontends in Vue, React and Nuxt, styled with Tailwind.',
     items: ['Vue', 'React', 'Nuxt', 'Reka UI', 'Tailwind', 'HTML/CSS/JS'],
   },
   {
     label: 'AI Tools',
     cat: 'ai',
+    use: 'The assistants I keep open while I design and build.',
     items: ['Claude Code', 'ChatGPT', 'Microsoft Copilot', 'Gemini', 'GitHub Copilot'],
   },
 ]
 
 export const stackTotal = stack.reduce((sum, group) => sum + group.items.length, 0)
-
-/* Flattened for the front-page ticker, which runs every tool past in one line
-   instead of grouped rows. Derived rather than re-listed, so the two views can
-   never disagree about what is in the stack. */
-export const stackFlat = stack.flatMap((group) =>
-  group.items.map((name) => ({ name, cat: group.cat })),
-)
 
 export default stack

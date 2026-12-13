@@ -1,4 +1,7 @@
 <template>
+  <!-- The nameplate and dateline stay on screen while the page scrolls in the
+       book (sticky inside the sheet). The masthead is sized to fill the
+       measure between its two ears. -->
   <header class="fp-head">
     <div class="ears">
       <p v-if="remote" class="ear">
@@ -20,49 +23,32 @@
     </p>
   </header>
 
-  <p class="kicker red">{{ JOB_TITLE }}</p>
-  <!-- The claim, set in tabloid caps by CSS — the source stays in sentence
-       case, so the words a crawler (and verify-prerender) reads are the
-       words as written. -->
-  <h1 class="hed xl fp-hed" data-page-heading tabindex="-1">
-    Need a design? Done. Need it built? <span class="hl">Also me.</span>
-  </h1>
-  <p class="dek fp-dek">{{ HERO_LEDE }}</p>
-  <p class="byline">
-    By <b>{{ FULL_NAME }}</b> · {{ JOB_TITLE }}
-  </p>
+  <!-- DOM order is headline → lead story → rail → portrait column, and the
+       grid places them. scripts/verify-prerender.mjs reads the stretch from
+       the <h1> to the numbers box (class="stats …") and expects exactly the
+       three calls to action in it, the filled one pointing at /#work. -->
+  <div class="fp-grid">
+    <div class="fp-hedblock">
+      <p class="kicker red">{{ JOB_TITLE }}</p>
+      <!-- The claim, set in tabloid caps by CSS — the source stays in
+           sentence case, so the words a crawler reads are the words as
+           written. -->
+      <h1 class="hed fp-hed" data-page-heading tabindex="-1">
+        Need a design? Done. Need it built? <span class="hl">Also me.</span>
+      </h1>
+    </div>
 
-  <div class="front-grid">
-    <figure class="fp-photo">
-      <PortraitFrame />
-      <figcaption class="cap">
-        <b>{{ SITE_NAME }}</b
-        >, {{ JOB_TITLE }}. Hover or tap the print for colour.
-      </figcaption>
-    </figure>
-
-    <div class="fp-lead">
-      <template v-if="leadPage">
-        <p class="label">Inside</p>
-        <h2 class="hed m">{{ lead.hed || lead.title }}</h2>
-        <p v-if="lead.study?.tagline" class="dek">{{ lead.study.tagline }}</p>
-        <div class="body">
-          <p class="drop">{{ leadExcerpt }}</p>
-        </div>
-        <p class="jump">
-          Continued on
-          <RouterLink :to="{ path: '/', hash: `#${leadPage.id}` }" replace
-            >{{ leadPage.label }}</RouterLink
-          >
-        </p>
-      </template>
+    <article class="fp-lead">
+      <p class="dek fp-dek">{{ HERO_LEDE }}</p>
+      <p class="byline">
+        By <b>{{ FULL_NAME }}</b> · {{ JOB_TITLE }}
+      </p>
+      <div class="body">
+        <p v-for="(para, i) in ABOUT" :key="i" :class="{ drop: i === 0 }">{{ para }}</p>
+      </div>
 
       <!-- In-book links replace rather than push: like a page turn, jumping
-           to a page reflects it in the hash without a history entry.
-           Three calls to action, one filled: the work is the highest-value
-           first action. scripts/verify-prerender.mjs holds this hierarchy —
-           exactly three `.btn` links between the <h1> and the numbers box,
-           the filled one pointing at /#work. -->
+           to a page reflects it in the hash without a history entry. -->
       <div class="fp-cta">
         <RouterLink
           class="btn solid"
@@ -76,7 +62,7 @@
           :to="{ path: '/', hash: '#skills' }"
           replace
           aria-current-value="false"
-          >What I do →</RouterLink
+          >What I do</RouterLink
         >
         <a
           v-if="linkedin"
@@ -87,75 +73,108 @@
           >LinkedIn ↗</a
         >
       </div>
-    </div>
+    </article>
 
-    <aside class="fp-aside">
+    <aside class="fp-rail">
+      <section class="avail" aria-labelledby="fp-avail">
+        <h2 id="fp-avail" class="avail-head">Available for work</h2>
+        <ul class="avail-list">
+          <li v-for="item in offers" :key="item">{{ item }}</li>
+        </ul>
+        <a class="avail-mail" :href="`mailto:${EMAIL}`">{{ EMAIL }}</a>
+        <RouterLink
+          class="avail-note"
+          :to="{ path: '/', hash: '#contact' }"
+          replace
+          aria-current-value="false"
+          >{{ AVAILABLE_NOTE }}</RouterLink
+        >
+      </section>
+
+      <section class="featured" aria-labelledby="fp-featured">
+        <h2 id="fp-featured" class="rail-head">Featured this week</h2>
+        <ol>
+          <li v-for="item in featuredItems" :key="item.project.slug">
+            <RouterLink
+              :to="item.to"
+              :replace="item.to.path === '/'"
+              aria-current-value="false"
+              class="feat-link"
+            >
+              <span class="feat-title">{{ item.project.hed || item.project.title }}</span>
+              <span class="feat-blurb">{{ item.project.blurb || item.project.description }}</span>
+            </RouterLink>
+          </li>
+        </ol>
+      </section>
+    </aside>
+
+    <div class="fp-photo-col">
+      <figure class="fp-photo">
+        <PortraitFrame />
+        <figcaption class="cap">
+          {{ PORTRAIT_CAPTION }} <span class="hint">{{ PRINT_HINT }}</span>
+        </figcaption>
+      </figure>
+
       <!-- Only what metrics.js says. -->
       <div class="stats numbers">
-        <h3 class="numbers-head">By the numbers</h3>
+        <h2 class="rail-head">By the numbers</h2>
         <dl>
           <template v-for="m in metrics" :key="m.label">
             <dt>{{ m.value }}</dt>
             <dd>
-              {{ m.label }}
               <RouterLink
                 v-if="m.href"
-                class="num-link"
                 :to="{ path: '/', hash: m.href }"
                 replace
-                :aria-label="`${m.value} ${m.label} — open page`"
                 aria-current-value="false"
-                >→</RouterLink
+                >{{ m.label }}</RouterLink
               >
+              <template v-else>{{ m.label }}</template>
             </dd>
           </template>
         </dl>
       </div>
-    </aside>
-  </div>
-
-  <!-- Tool names only, from stack.js. The moving strip is decorative and
-       hidden from assistive tech; the same list is read once, plainly. -->
-  <div class="ticker">
-    <p class="sr-only">In the toolbox: {{ toolNames.join(', ') }}.</p>
-    <div class="run" aria-hidden="true">
-      <span v-for="n in 2" :key="n" class="run-half">
-        <b v-for="tool in stackFlat" :key="`${n}-${tool.name}`"
-          >{{ tool.name }}<i>{{ tool.cat }}</i></b
-        >
-      </span>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import PortraitFrame from '../components/PortraitFrame.vue'
 import {
+  ABOUT,
+  AVAILABILITY,
+  AVAILABLE_NOTE,
   DATELINE,
+  EMAIL,
   FULL_NAME,
   HERO_LEDE,
   JOB_TITLE,
   MASTHEAD,
+  PORTRAIT_CAPTION,
+  PRINT_HINT,
   PROFILES,
-  SITE_NAME,
 } from '../data/site'
 import { metrics } from '../data/metrics'
-import { stackFlat } from '../data/stack'
-import { excerpt, lead, pageById } from '../data/edition'
+import { FRONT_FEATURED, projectBySlug, storyLink } from '../data/edition'
 
 const since = metrics.find((m) => m.key === 'since')
 const remote = metrics.find((m) => m.key === 'remote')
 const linkedin = PROFILES.find((u) => u.includes('linkedin.com'))
-const toolNames = stackFlat.map((t) => t.name)
 
-const leadPage = lead ? pageById(lead.slug) : null
+/* The availability line minus its "open" flag, which the box's heading
+   already says: frontend · ui/ux · design systems · freelance. */
+const offers = AVAILABILITY.split('·')
+  .map((s) => s.trim())
+  .filter((s) => s && s !== 'open')
 
-/* A teaser of the long read: the first beat of the study, cut on a word. */
-const leadExcerpt = computed(() =>
-  excerpt(lead?.study?.beats?.[0]?.body || lead?.description || '', 340),
-)
+const featuredItems = FRONT_FEATURED.map((slug) => ({
+  project: projectBySlug(slug),
+  to: storyLink(slug),
+}))
 
 const today = ref('')
 onMounted(() => {
@@ -169,45 +188,68 @@ onMounted(() => {
 </script>
 
 <style scoped>
+/* ---------- nameplate ---------- */
+.fp-head {
+  background: var(--grain), var(--bg);
+}
+/* In the book the nameplate and dateline hold at the top of the sheet while
+   the page scrolls under them. The sheet's top margin is pulled inside the
+   sticky block, so nothing peeks above it. */
+:global(html.is-book .fp-head) {
+  position: sticky;
+  top: calc(-1 * var(--margin-y));
+  z-index: 4;
+  margin-top: calc(-1 * var(--margin-y));
+  padding-top: var(--margin-y);
+}
 .ears {
+  --ear: clamp(110px, 10vw, 180px);
   display: grid;
-  grid-template-columns: 150px minmax(0, 1fr) 150px;
+  grid-template-columns: var(--ear) minmax(0, 1fr) var(--ear);
   align-items: center;
-  gap: 16px;
-  margin-top: 4px;
+  gap: var(--gutter);
 }
 .ear {
   border: 1px solid var(--border);
-  padding: 6px 8px;
-  font: 600 15px/1.2 var(--font-display);
+  padding: 8px 10px;
+  font: 600 clamp(17px, 1.4vw, 22px) / 1.15 var(--font-display);
   text-transform: uppercase;
 }
 .ear b {
   display: block;
-  font: 500 9.5px var(--font-mono);
+  font: 500 11px var(--font-mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  margin-bottom: 3px;
+  margin-bottom: 4px;
 }
 .ear-r {
   text-align: right;
 }
+/* Sized to the measure between the ears: Oswald Bold sets THE JZOA DAILY
+   about 6.4em wide (6.6 leaves room for rounding), so the width left over divided by that fills the line.
+   Capped near 200px on very wide screens. */
 .masthead {
-  font: 700 var(--masthead-size) / 0.86 var(--font-display);
+  font: 700
+    min(
+      calc((100vw - 2 * var(--margin-x) - 2 * var(--ear) - 2 * var(--gutter) - 12px) / 6.6),
+      200px
+    )
+    / 0.84 var(--font-display);
   text-align: center;
   text-transform: uppercase;
   white-space: nowrap;
+  letter-spacing: -0.005em;
 }
 .dateline {
   display: flex;
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
-  border-top: 1px solid var(--border);
-  border-bottom: 3px double var(--border);
-  padding: 5px 2px;
-  margin: 10px 0 16px;
-  font: 500 10.5px/1.2 var(--font-mono);
+  border-top: 2px solid var(--border);
+  border-bottom: 4px double var(--border);
+  padding: 7px 2px;
+  margin: clamp(8px, 1.2vh, 14px) 0 clamp(14px, 2.2vh, 26px);
+  font: 500 12px/1.2 var(--font-mono);
   letter-spacing: 0.09em;
   text-transform: uppercase;
 }
@@ -215,171 +257,192 @@ onMounted(() => {
   display: none;
 }
 
+/* ---------- the page ----------
+   desktop:  portrait | headline (9 cols)
+             portrait | lead story (5) | rail (4)                       */
+.fp-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  align-items: start;
+}
+.fp-hedblock {
+  grid-column: 4 / -1;
+  grid-row: 1;
+  padding-bottom: clamp(12px, 1.8vh, 22px);
+  margin-bottom: clamp(12px, 1.8vh, 22px);
+  border-bottom: 1px solid var(--border);
+}
+.fp-lead {
+  grid-column: 4 / 9;
+  grid-row: 2;
+}
+.fp-rail {
+  grid-column: 9 / -1;
+  grid-row: 2;
+  padding-left: var(--gutter);
+  border-left: 1px solid var(--border);
+}
+.fp-photo-col {
+  grid-column: 1 / 4;
+  grid-row: 1 / 3;
+  padding-right: var(--gutter);
+  border-right: 1px solid var(--border);
+  /* the column rule runs the height of the page body */
+  align-self: stretch;
+}
 .fp-hed {
-  max-width: 22ch;
+  font-size: clamp(40px, 4.6vw, 84px);
+  line-height: 1;
 }
 /* The mark as a band the height of the caps rather than the font's whole
    content area, which at this size and leading would paint over the lines
    above and below. */
 .fp-hed .hl {
   padding-inline: 0.12em;
-  background: linear-gradient(var(--text), var(--text)) 0 58% / 100% 1.02em no-repeat;
+  background: linear-gradient(var(--text), var(--text)) 0 62% / 100% 0.9em no-repeat;
 }
 .fp-dek {
-  max-width: 62ch;
+  margin-top: 0;
 }
-
-.front-grid {
-  display: grid;
-  grid-template-columns: 1fr 1.7fr 1fr;
-  margin-top: 14px;
-}
-.front-grid > * {
-  padding: 0 18px;
-  border-left: 1px solid var(--border);
-}
-.front-grid > :first-child {
-  padding-left: 0;
-  border-left: 0;
-}
-.front-grid > :last-child {
-  padding-right: 0;
-}
-.fp-photo {
-  margin: 0;
-}
-.fp-lead .label {
-  margin-bottom: 4px;
-}
-.fp-lead .hed {
-  margin-bottom: 2px;
+.fp-lead .body p + p {
+  margin-top: 0.5em;
 }
 .fp-cta {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
   margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
+}
+.fp-cta .btn {
+  min-height: 44px;
 }
 
-.index-list {
-  list-style: none;
-  margin: 6px 0 0;
-  padding: 0;
+/* ---------- rail ---------- */
+.rail-head {
+  font: 700 clamp(18px, 1.4vw, 22px) / 1 var(--font-display);
+  border-bottom: 3px solid var(--border);
+  padding-bottom: 6px;
+  margin-bottom: 4px;
 }
-.index-list li {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 6px 0;
-  border-bottom: 1px dotted var(--border-soft);
-  font-size: 15px;
+.avail {
+  border: 3px double var(--border);
+  padding: 14px 16px 12px;
+  margin-bottom: clamp(16px, 2.4vh, 28px);
 }
-/* dotted leader between the title and its folio */
-.index-list li::after {
+.avail-head {
+  font: 700 clamp(26px, 2.3vw, 40px) / 0.95 var(--font-display);
+  margin-bottom: 8px;
+}
+.avail-head::before {
   content: '';
-  order: 2;
-  flex: 1;
-  border-bottom: 1px dotted var(--text-faint);
-  transform: translateY(-4px);
+  display: inline-block;
+  width: 0.36em;
+  height: 0.36em;
+  margin-right: 0.3em;
+  vertical-align: 0.14em;
+  background: var(--accent);
 }
-.index-list a {
-  order: 1;
+.avail-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 0;
+  font: 500 12.5px/1.5 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
-.index-list a:hover {
+.avail-list li + li::before {
+  content: '·';
+  margin: 0 8px;
+  color: var(--text-dim);
+}
+.avail-mail {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 600 clamp(17px, 1.3vw, 20px) var(--font-serif);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+.avail-mail:hover,
+.avail-note:hover {
   color: var(--accent);
 }
-.index-list span {
-  order: 3;
-  font: 500 11px var(--font-mono);
+.avail-note {
+  display: block;
+  font: italic 15px/1.4 var(--font-serif);
+  color: var(--text-dim);
 }
 
-.numbers {
-  border: 2px solid var(--border);
-  padding: 10px 12px;
-  margin-top: 16px;
+.featured ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
-.numbers-head {
-  font: 700 12px var(--font-mono);
-  letter-spacing: 0.14em;
-  text-align: center;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 6px;
-  margin-bottom: 6px;
+.featured li + li {
+  border-top: 1px dotted var(--border-soft);
+}
+.feat-link {
+  display: block;
+  padding: 9px 0 10px;
+}
+.feat-title {
+  display: block;
+  font: 700 clamp(19px, 1.45vw, 24px) / 1 var(--font-display);
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+.feat-blurb {
+  display: block;
+  font: 400 15px/1.4 var(--font-serif);
+  color: var(--text-dim);
+}
+.feat-link:hover .feat-title {
+  color: var(--accent);
+}
+
+/* ---------- portrait column ---------- */
+.fp-photo {
+  margin: 0 0 clamp(14px, 2vh, 24px);
+}
+.fp-photo .cap .hint {
+  color: var(--text-faint);
+}
+.numbers {
+  border-top: 0;
 }
 .numbers dl {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 6px 10px;
+  gap: 4px 12px;
   align-items: baseline;
-  margin: 0;
+  margin: 6px 0 0;
 }
 .numbers dt {
-  font: 700 30px/1 var(--font-display);
+  font: 700 clamp(28px, 2.3vw, 40px) / 1 var(--font-display);
   text-align: right;
 }
 .numbers dd {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.25;
+  font: 400 15px/1.25 var(--font-serif);
   color: var(--text-dim);
 }
-.num-link {
-  font-family: var(--font-mono);
+.numbers dd a {
   color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--text-faint);
+  text-underline-offset: 3px;
 }
-.num-link:hover {
+.numbers dd a:hover {
   color: var(--accent);
 }
 
-/* ---- ticker ---- */
-.ticker {
-  margin-top: 18px;
-  border-top: 3px double var(--border);
-  border-bottom: 1px solid var(--border);
-  padding: 7px 0;
-  overflow: hidden;
-  white-space: nowrap;
-  font: 400 11.5px var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-.run {
-  display: inline-flex;
-  animation: tick 50s linear infinite;
-}
-.run-half {
-  display: inline-flex;
-  flex: none;
-}
-.run b {
-  font-weight: 500;
-  margin-right: 26px;
-}
-.run i {
-  font-style: normal;
-  color: var(--text-faint);
-  margin-left: 6px;
-}
-@keyframes tick {
-  to {
-    transform: translateX(-50%);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ticker {
-    white-space: normal;
-  }
-  .run-half + .run-half {
-    display: none;
-  }
-  .run-half {
-    flex-wrap: wrap;
-  }
-}
-
-@media (max-width: 900px) {
+/* ---------- tablet: two columns ---------- */
+@media (max-width: 1199.98px) {
   .ears {
     grid-template-columns: 1fr;
   }
@@ -387,25 +450,62 @@ onMounted(() => {
     display: none;
   }
   .masthead {
-    white-space: normal;
-    font-size: clamp(38px, 11vw, 64px);
+    font-size: calc((100vw - 2 * var(--margin-x) - 12px) / 6.6);
   }
-  .front-grid {
-    grid-template-columns: 1fr;
+  .fp-hedblock {
+    grid-column: 1 / -1;
   }
-  .front-grid > * {
-    padding: 14px 0 0;
+  .fp-photo-col {
+    grid-column: 1 / 6;
+    grid-row: 2 / 4;
+  }
+  .fp-lead {
+    grid-column: 6 / -1;
+    grid-row: 2;
+  }
+  .fp-rail {
+    grid-column: 6 / -1;
+    grid-row: 3;
+    padding-left: 0;
     border-left: 0;
+    margin-top: 24px;
+    padding-top: 20px;
     border-top: 1px solid var(--border);
-    margin-top: 14px;
   }
-  .front-grid > :first-child {
-    padding-top: 0;
-    border-top: 0;
-    margin-top: 0;
+  .fp-hed {
+    font-size: clamp(40px, 7vw, 76px);
+  }
+}
+
+/* ---------- phone: one column ---------- */
+@media (max-width: 767.98px) {
+  .fp-grid {
+    display: flex;
+    flex-direction: column;
+  }
+  /* the portrait under the headline, the numbers last */
+  .fp-photo-col {
+    display: contents;
   }
   .fp-photo {
-    max-width: 300px;
+    order: 2;
+    margin-bottom: 20px;
+  }
+  .fp-lead {
+    order: 3;
+  }
+  .fp-rail {
+    order: 4;
+  }
+  .numbers {
+    order: 5;
+    margin-top: 24px;
+  }
+  .fp-hed {
+    font-size: clamp(36px, 11vw, 56px);
+  }
+  .dateline {
+    font-size: 11px;
   }
 }
 </style>
