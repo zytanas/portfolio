@@ -483,63 +483,22 @@ onMounted(() => {
     flex-direction: column;
     align-items: stretch;
   }
-  /* Round 5, the phone's front page, top to bottom: the headline; the
-     "Available for work" box with the email and the way to the coupon,
-     above the fold; the lead paragraph; the portrait at 60% under it; the
-     rest of the story and its calls to action; Featured this week as a
-     compact list; the numbers two by two. The DOM order (which crawlers
-     and verify-prerender read) is the desktop's; only the boxes move. */
-  .fp-photo-col,
-  .fp-rail,
-  .fp-lead {
+  /* the portrait under the headline, the numbers last */
+  .fp-photo-col {
     display: contents;
   }
-  .avail {
-    order: 1;
-    margin: 0 0 16px;
-    padding: 14px 16px 8px;
-  }
-  .avail-mail {
-    font-size: 18px;
-  }
-  .fp-hedblock {
-    padding-bottom: 12px;
-    margin-bottom: 14px;
-  }
-  .fp-lead > .body:first-child {
-    order: 2;
-  }
   .fp-photo {
-    order: 3;
-    width: 60%;
-    margin: 12px 0 18px;
+    order: 2;
+    margin-bottom: 20px;
   }
-  .fp-lead > .body:nth-child(2) {
+  .fp-lead {
+    order: 3;
+  }
+  .fp-rail {
     order: 4;
   }
-  .fp-byline {
-    order: 5;
-  }
-  .fp-cta {
-    order: 6;
-  }
-  .featured {
-    order: 7;
-    margin-top: 20px;
-  }
-  /* title and one line: the rest of the blurb is on the story itself */
-  .feat-link {
-    padding: 8px 0 9px;
-  }
-  .feat-title {
-    font-size: 20px;
-  }
-  .feat-blurb {
-    font-size: 16px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+  /* reading sizes and tap targets for a thumb */
+  .feat-blurb,
   .avail-note,
   .numbers dd {
     font-size: 16px;
@@ -565,35 +524,12 @@ onMounted(() => {
   .fp-cta .btn.solid {
     flex-basis: 100%;
   }
-  .fp-cta {
-    margin-top: 12px;
-  }
   .numbers {
-    order: 8;
-    margin-top: 18px;
-  }
-  .numbers dl {
-    gap: 6px var(--gutter);
-  }
-  .numbers dt {
-    font-size: 36px;
+    order: 5;
+    margin-top: 24px;
   }
   .fp-hed {
     font-size: clamp(36px, 11vw, 56px);
-  }
-}
-
-/* the narrowest phones (under 375px): a smaller portrait and figures, so
-   the front page still fits about two screens */
-@media (max-width: 374.98px) {
-  .fp-photo {
-    width: 50%;
-  }
-  .numbers dt {
-    font-size: 32px;
-  }
-  .feat-title {
-    font-size: 18px;
   }
 }
 
