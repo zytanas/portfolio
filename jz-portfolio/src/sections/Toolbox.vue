@@ -2,7 +2,7 @@
   <SectionHead title="Toolbox" />
 
   <!-- The number is derived from stack.js, never typed in. -->
-  <h3 class="hed xl tb-hed">{{ stackTotal }} tools in circulation</h3>
+  <h3 class="hed xl tb-hed"><span class="tb-n">{{ stackTotal }}</span> tools in circulation</h3>
 
   <div class="groups">
     <section
@@ -34,6 +34,13 @@ import { stack, stackTotal } from '../data/stack'
 <style scoped>
 .tb-hed {
   margin: 0 0 clamp(18px, 3vh, 36px);
+}
+/* The spread's red block: the count, as a solid red tab. */
+.tb-n {
+  display: inline-block;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: 0 0.12em;
 }
 .groups {
   display: grid;

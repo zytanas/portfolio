@@ -156,18 +156,22 @@ async function send(e) {
   text-underline-offset: 3px;
 }
 .ad-link:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
+/* The largest item on the page, as a solid charcoal panel. */
 .ad.big {
   grid-column: 1 / -1;
-  border: 6px double var(--border);
+  background: var(--panel);
+  color: var(--on-panel);
+  border: 0;
   padding: clamp(18px, 2.4vw, 36px);
   text-align: center;
 }
 .ad-big-head {
   font: 700 clamp(48px, 7.2vw, 128px) / 0.86 var(--font-display);
   text-align: center;
-  border-bottom: 2px solid var(--border);
+  color: var(--accent);
+  border-bottom: 2px solid var(--on-panel);
   padding-bottom: clamp(10px, 1.4vw, 18px);
   margin-bottom: clamp(12px, 1.6vw, 20px);
   overflow-wrap: break-word;
@@ -190,7 +194,8 @@ async function send(e) {
   overflow-wrap: anywhere;
 }
 .ad-big-mail:hover {
-  color: var(--accent);
+  color: var(--on-panel);
+  text-decoration-color: var(--accent);
 }
 .dot {
   display: inline-block;
@@ -204,27 +209,30 @@ async function send(e) {
   margin-top: 8px;
   text-align: center;
   font: italic 16px var(--font-serif);
-  color: var(--text-dim);
 }
+/* The email ad is the page's red block. */
 .ad.inv {
-  background: var(--text);
-  color: var(--bg);
-  border-color: var(--text);
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
 }
 .ad.inv .ad-link:hover {
-  color: var(--bg);
-  opacity: 0.8;
+  color: var(--on-accent);
+  text-decoration-thickness: 2px;
 }
 
 /* ---- coupon ---- */
 .coupon {
   position: relative;
+  /* the site's second (and last) stripe block: a red diagonal band along
+     the coupon's top edge, like the printed edge of a clip-out */
+  background: var(--stripes) top / 100% 14px no-repeat;
   /* the stamp waits at 1.6x scale before it lands; clip it sideways so the
      page never scrolls horizontally, while the scissors tab still pokes out
      above the dashed edge */
   overflow-x: clip;
   border: 2px dashed var(--border);
-  padding: 18px 18px 14px;
+  padding: 32px 18px 14px;
 }
 .scissors {
   position: absolute;
@@ -320,7 +328,7 @@ async function send(e) {
   color: var(--text-dim);
 }
 .coupon-status.error {
-  color: var(--accent);
+  color: var(--accent-text);
   font-style: normal;
 }
 

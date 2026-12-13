@@ -57,12 +57,12 @@ const inks = [
   box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--text);
 }
 .ink[data-ink='neutral'] {
-  background: linear-gradient(135deg, #f4f4f4 50%, #101010 50%);
+  background: linear-gradient(135deg, #edebe6 50%, #262626 50%);
 }
 .ink[data-ink='warm'] {
-  background: linear-gradient(135deg, #f6f2ec 50%, #14110c 50%);
+  background: linear-gradient(135deg, #efe7d6 50%, #282521 50%);
 }
 .ink[data-ink='cool'] {
-  background: linear-gradient(135deg, #eef1f4 50%, #0d1114 50%);
+  background: linear-gradient(135deg, #e8eaea 50%, #24272a 50%);
 }
 </style>

@@ -300,7 +300,8 @@ onMounted(() => {
    above and below. */
 .fp-hed .hl {
   padding-inline: 0.12em;
-  background: linear-gradient(var(--text), var(--text)) 0 62% / 100% 0.9em no-repeat;
+  background: linear-gradient(var(--accent), var(--accent)) 0 62% / 100% 0.9em no-repeat;
+  color: var(--on-accent);
 }
 .fp-dek {
   margin-top: 0;
@@ -325,10 +326,26 @@ onMounted(() => {
   padding-bottom: 6px;
   margin-bottom: 4px;
 }
+/* The call to action, as a solid charcoal panel with cream type. */
 .avail {
-  border: 3px double var(--border);
-  padding: 14px 16px 12px;
+  background: var(--panel);
+  color: var(--on-panel);
+  padding: 16px 18px 14px;
   margin-bottom: clamp(16px, 2.4vh, 28px);
+}
+.avail .avail-list li + li::before,
+.avail .avail-note {
+  color: var(--on-panel);
+}
+.avail .avail-mail:hover,
+.avail .avail-note:hover {
+  color: var(--on-panel);
+  text-decoration-color: var(--accent);
+}
+.avail .avail-note {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--on-panel) 40%, transparent);
+  text-underline-offset: 3px;
 }
 .avail-head {
   font: 700 clamp(26px, 2.3vw, 40px) / 0.95 var(--font-display);
@@ -370,7 +387,7 @@ onMounted(() => {
 }
 .avail-mail:hover,
 .avail-note:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .avail-note {
   display: block;
@@ -402,7 +419,7 @@ onMounted(() => {
   color: var(--text-dim);
 }
 .feat-link:hover .feat-title {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* ---------- portrait column ---------- */
@@ -438,7 +455,7 @@ onMounted(() => {
   text-underline-offset: 3px;
 }
 .numbers dd a:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* ---------- tablet: two columns ---------- */

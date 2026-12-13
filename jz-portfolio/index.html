@@ -8,7 +8,7 @@
          They are per-route and come from usePageMeta(), which vite-ssg writes
          into each prerendered page at build time. Duplicating them here would
          emit two of each. -->
-    <meta name="theme-color" content="#eee6d3" />
+    <meta name="theme-color" content="#efe7d6" />
     <!-- same opt-out as the CSS, but in effect before the stylesheet lands -->
     <meta name="color-scheme" content="light dark" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -20,9 +20,9 @@
          useTheme.js then syncs with whatever it finds on <html>. */
       ;(function () {
         var PAPER = {
-          neutral: { dark: '#1a1a19', light: '#ebe9e4' },
-          warm: { dark: '#1b1915', light: '#eee6d3' },
-          cool: { dark: '#171a1d', light: '#e6e9ea' },
+          neutral: { dark: '#262626', light: '#edebe6' },
+          warm: { dark: '#282521', light: '#efe7d6' },
+          cool: { dark: '#24272a', light: '#e8eaea' },
         }
         var mode = 'light'
         var ink = 'warm'

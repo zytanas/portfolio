@@ -110,6 +110,7 @@ const shippedOf = (job) =>
 }
 .when {
   font: 700 clamp(26px, 2.4vw, 40px) / 0.95 var(--font-display);
+  color: var(--accent);
   text-transform: uppercase;
 }
 .current {
@@ -143,7 +144,7 @@ const shippedOf = (job) =>
   font: 700 12px var(--font-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
   margin-right: 4px;
 }
 .shipped a {
@@ -155,7 +156,7 @@ const shippedOf = (job) =>
   text-underline-offset: 3px;
 }
 .shipped a:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .sep {
   color: var(--text-faint);

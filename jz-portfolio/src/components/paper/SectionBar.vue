@@ -243,7 +243,7 @@ button {
   min-height: 44px;
 }
 .sb-name:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .sb-nav {
@@ -266,7 +266,7 @@ button {
   white-space: nowrap;
 }
 .sb-back:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .sb-row {
   flex: 1;
@@ -398,7 +398,7 @@ button {
   text-transform: uppercase;
 }
 .sb-index li a[aria-current='page'] {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .sb-index-back {
   display: inline-flex;

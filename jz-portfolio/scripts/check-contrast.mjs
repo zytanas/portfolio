@@ -8,45 +8,71 @@
    gate a build. */
 
 const AA_BODY = 4.5
+// Large type (24px+, or 18.66px+ bold): the red's big figures, the masthead
+// highlight bar, section-sized type on the charcoal panel.
+const AA_LARGE = 3
 
 // Mirrors the ramps in src/assets/main.css. Keep in step with them.
 //
 // `surfaces` are everything body text sits on: the paper, the boxed panels
-// (surface) and the back of a sheet / tinted boxes (surface-2). `pairs` are
-// the one-off combinations: the press-red accent used as link-hover text on
-// the paper and paper-coloured text on a red kicker tab. The section bar
-// sits on the paper itself, so the text ramps above already cover it.
+// (surface) and the back of a sheet / tinted boxes (surface-2). `text` is
+// the ink ramp plus --accent-text, the red that small red type uses, so it
+// is checked on every surface too. `pairs` are one-off combinations at body
+// size: small type on the red fill, and on the charcoal panel. `large` are
+// pairs only ever set at large-text sizes. The section bar sits on the paper
+// itself, so the ramps above already cover it.
+const RED = '#e5413f'
+const ON_RED = '#111111'
+const cell = (surfaces, text, accentText, panel) => ({
+  surfaces,
+  text: { ...text, 'accent-text': accentText },
+  pairs: {
+    'on-accent on accent': [ON_RED, RED],
+    'on-panel on panel': ['#efe7d6', panel],
+  },
+  large: {
+    'accent on bg': [RED, surfaces.bg],
+    'accent on panel': [RED, panel],
+    'text on accent': [text.text, RED],
+  },
+})
 const THEMES = {
-  'dark / neutral': {
-    surfaces: { bg: '#1a1a19', surface: '#1f1f1e', 'surface-2': '#252524' },
-    text: { text: '#e8e7e3', 'text-dim': '#b3b1ab', 'text-faint': '#97958f' },
-    pairs: { accent: ['#e46e54', '#1a1a19'], 'on-accent': ['#140c09', '#e46e54'] },
-  },
-  'light / neutral': {
-    surfaces: { bg: '#ebe9e4', surface: '#e4e2dc', 'surface-2': '#dcd9d2' },
-    text: { text: '#1a1a19', 'text-dim': '#474643', 'text-faint': '#5c5a55' },
-    pairs: { accent: ['#9a2b1d', '#ebe9e4'], 'on-accent': ['#f4eee0', '#9a2b1d'] },
-  },
-  'dark / warm': {
-    surfaces: { bg: '#1b1915', surface: '#211e19', 'surface-2': '#26231d' },
-    text: { text: '#ece4d2', 'text-dim': '#b9af9c', 'text-faint': '#9c927f' },
-    pairs: { accent: ['#e46e54', '#1b1915'], 'on-accent': ['#140c09', '#e46e54'] },
-  },
-  'light / warm': {
-    surfaces: { bg: '#eee6d3', surface: '#e7dfcb', 'surface-2': '#e3d9c2' },
-    text: { text: '#1c1a16', 'text-dim': '#4b453b', 'text-faint': '#62594b' },
-    pairs: { accent: ['#9a2b1d', '#eee6d3'], 'on-accent': ['#f4eee0', '#9a2b1d'] },
-  },
-  'dark / cool': {
-    surfaces: { bg: '#171a1d', surface: '#1c2024', 'surface-2': '#22272b' },
-    text: { text: '#e3e8eb', 'text-dim': '#aab3ba', 'text-faint': '#8e98a0' },
-    pairs: { accent: ['#e46e54', '#171a1d'], 'on-accent': ['#140c09', '#e46e54'] },
-  },
-  'light / cool': {
-    surfaces: { bg: '#e6e9ea', surface: '#dfe3e5', 'surface-2': '#d6dbde' },
-    text: { text: '#15191c', 'text-dim': '#424a51', 'text-faint': '#56606a' },
-    pairs: { accent: ['#9a2b1d', '#e6e9ea'], 'on-accent': ['#f4eee0', '#9a2b1d'] },
-  },
+  'dark / neutral': cell(
+    { bg: '#262626', surface: '#2c2c2c', 'surface-2': '#323232' },
+    { text: '#efede8', 'text-dim': '#c4c1ba', 'text-faint': '#a9a59e' },
+    '#ff7b6f',
+    '#161616',
+  ),
+  'light / neutral': cell(
+    { bg: '#edebe6', surface: '#e6e3dd', 'surface-2': '#e0ddd6' },
+    { text: '#262626', 'text-dim': '#4a4845', 'text-faint': '#5c5955' },
+    '#b42a25',
+    '#262626',
+  ),
+  'dark / warm': cell(
+    { bg: '#282521', surface: '#2e2b26', 'surface-2': '#34302b' },
+    { text: '#efe7d6', 'text-dim': '#c6bca9', 'text-faint': '#aba190' },
+    '#ff7b6f',
+    '#161616',
+  ),
+  'light / warm': cell(
+    { bg: '#efe7d6', surface: '#e9e0cd', 'surface-2': '#e3d9c4' },
+    { text: '#262626', 'text-dim': '#4b4640', 'text-faint': '#5e574e' },
+    '#b42a25',
+    '#262626',
+  ),
+  'dark / cool': cell(
+    { bg: '#24272a', surface: '#2a2d31', 'surface-2': '#303438' },
+    { text: '#e9edef', 'text-dim': '#bcc3c8', 'text-faint': '#a0a8ae' },
+    '#ff7b6f',
+    '#161616',
+  ),
+  'light / cool': cell(
+    { bg: '#e8eaea', surface: '#e1e4e5', 'surface-2': '#d9dddf' },
+    { text: '#24272a', 'text-dim': '#464b50', 'text-faint': '#585e64' },
+    '#b42a25',
+    '#24272a',
+  ),
 }
 
 const channel = (c) => {
@@ -68,7 +94,7 @@ const ratio = (a, b) => {
 
 let failures = 0
 
-for (const [name, { surfaces, text, pairs }] of Object.entries(THEMES)) {
+for (const [name, { surfaces, text, pairs, large }] of Object.entries(THEMES)) {
   console.log(`\n${name}`)
   for (const [textName, textHex] of Object.entries(text)) {
     for (const [surfaceName, surfaceHex] of Object.entries(surfaces)) {
@@ -84,6 +110,12 @@ for (const [name, { surfaces, text, pairs }] of Object.entries(THEMES)) {
     const ok = r >= AA_BODY
     if (!ok) failures++
     console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${pairName.padEnd(26)} ${r.toFixed(2)}:1`)
+  }
+  for (const [pairName, [fg, bg]] of Object.entries(large)) {
+    const r = ratio(fg, bg)
+    const ok = r >= AA_LARGE
+    if (!ok) failures++
+    console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${`${pairName} (large)`.padEnd(26)} ${r.toFixed(2)}:1`)
   }
 }
 

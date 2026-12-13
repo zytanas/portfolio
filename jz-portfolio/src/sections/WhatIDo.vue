@@ -105,6 +105,11 @@ const proofOf = (skill) =>
   border-left: 4px double var(--border);
   border-right: 4px double var(--border);
 }
+/* The spread's red block: a solid red band over the bridge discipline. */
+.desk-col.bridge .desk-intro {
+  border-top: 10px solid var(--accent);
+  padding-top: 12px;
+}
 .desk-col.bridge + .desk-col {
   border-left: 0;
 }
@@ -173,7 +178,7 @@ const proofOf = (skill) =>
   margin-bottom: 2px;
 }
 .proof a:hover b {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* ---- how I work ---- */

@@ -175,22 +175,23 @@ const filled = (v) => Boolean(v && String(v).trim())
   margin-bottom: 10px;
 }
 
+/* The spread's red block: the one claim in the study. */
 .result {
   margin-top: 18px;
-  border: 3px double var(--border);
-  padding: 12px 16px;
-  background: var(--surface);
+  padding: 14px 18px;
+  background: var(--accent);
+  color: var(--on-accent);
 }
-.result-head {
-  color: var(--accent);
+.result .result-head {
+  border-color: var(--on-accent);
 }
 .result p {
   font: 400 17px/1.45 var(--font-serif);
 }
 .result.is-todo {
-  border-style: dashed;
-  border-width: 1px;
+  border: 1px dashed var(--border);
   background: transparent;
+  color: var(--text);
 }
 .result.is-todo .result-head {
   color: var(--text-faint);

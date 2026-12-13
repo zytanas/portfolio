@@ -131,16 +131,16 @@ const stackOf = (p) => {
 .lead-text .body p + p {
   margin-top: 0.5em;
 }
+/* The spread's red block: the lead's result, as a solid red panel. */
 .result {
   margin-top: 14px;
-  border: 3px double var(--border);
-  padding: 10px 12px;
-  background: var(--surface);
+  padding: 12px 14px;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .result h4 {
   font: 700 13px var(--font-mono);
   letter-spacing: 0.12em;
-  color: var(--accent);
   margin-bottom: 4px;
 }
 .result p {
@@ -187,7 +187,7 @@ const stackOf = (p) => {
   font: 700 11px var(--font-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .archive {
   margin-top: clamp(16px, 2.4vh, 28px);

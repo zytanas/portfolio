@@ -53,6 +53,7 @@ import { recommendations, LETTERS_DEK } from '../data/recommendations'
 }
 .letter-body::first-letter {
   font: 700 2.6em/0.8 var(--font-display);
+  color: var(--accent);
   float: left;
   padding: 5px 7px 0 0;
 }

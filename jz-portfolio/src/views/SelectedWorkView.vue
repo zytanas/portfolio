@@ -142,7 +142,7 @@ usePageMeta({
   font: 700 10.5px var(--font-mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
   margin-bottom: 3px;
 }
 
