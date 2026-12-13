@@ -26,7 +26,7 @@ export const stack = [
 
 export const stackTotal = stack.reduce((sum, group) => sum + group.items.length, 0)
 
-/* Flattened for the spotlight grid, which lays every tool out in one run
+/* Flattened for the front-page ticker, which runs every tool past in one line
    instead of grouped rows. Derived rather than re-listed, so the two views can
    never disagree about what is in the stack. */
 export const stackFlat = stack.flatMap((group) =>

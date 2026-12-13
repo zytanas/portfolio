@@ -54,18 +54,12 @@
     </script>
 
     <!-- The page is prerendered, so its content is in the HTML whether or not
-         JavaScript runs. But .reveal starts at opacity: 0 and is cleared by an
-         IntersectionObserver, so without JS the text would be there and
-         invisible. This turns the reveals off in that case. -->
+         JavaScript runs, and without JS it reads as a plain stacked newspaper.
+         The one thing JS would otherwise have to remove is the preloader
+         overlay, so it is hidden here in that case. -->
     <noscript>
       <style>
         #jz-preloader { display: none !important; }
-        .reveal,
-        .reveal .chip,
-        .reveal-hero > * {
-          opacity: 1 !important;
-          transform: none !important;
-        }
       </style>
     </noscript>
   </head>

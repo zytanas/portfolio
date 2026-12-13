@@ -1,13 +1,11 @@
 // Real project list, carried over from the previous portfolio build.
 //
 // ORDER IS THE HIERARCHY
-// The homepage shows the first four entries only — see sections/SelectedWork.vue,
-// which owns the cut point, and components/ProjectPanels.vue, which renders them
-// as a strip of panels where the hovered one expands. [0] gets the strip open on
-// it by default, so it is the first project a visitor sees — currently CoreProc,
-// the most recognisable client name. Halden sits at [1], VibeTeams at [2] and
-// Eeny Meeny Eats at [3]; note that VibeTeams is the entry carrying the deep
-// case study, so it reads as the lead wherever it lands in the strip.
+// The homepage shows the first four entries only — see data/edition.js, which
+// owns the cut point. Of those four, the entry carrying the deep case study
+// (VibeTeams) is the lead story on the Case Studies page and gets the Long Read
+// page to itself; the other three are side stories, in this order — currently
+// CoreProc, the most recognisable client name, then Halden and Eeny Meeny Eats.
 //
 // Everything past [3] lives behind the section's "Explore more" link. So
 // reordering this array reweights the homepage; nothing else to change.
@@ -19,14 +17,21 @@
 //
 //   src/assets/images/work/<slug>.webp
 //
-// and it appears on the /selected-work card and as the backdrop of the
-// project's panel in the homepage strip. Nothing else to wire up. See
+// and it appears on the project's /selected-work entry and, for the homepage
+// cut, on the Case Studies page — printed as a halftone that takes colour on
+// hover. Nothing else to wire up. See
 // components/ProjectThumb.vue for the lookup, and the README in that folder
 // for sizing.
 //
 // A project with no file falls back to a typographic tile, so the grid is
 // never holed while artwork is outstanding. `imageAlt` describes the shot for
-// screen readers and is worth writing before the file exists.
+// screen readers — and is printed as the lead story's photo caption — so it is
+// worth writing before the file exists.
+//
+// HEADLINES
+// `hed` is optional on any entry: a headline-style title for the newspaper
+// pages. Every place that prints a headline falls back to `title` without it,
+// and no entry sets one yet.
 export const projects = [
   {
     slug: 'coreproc-website',
@@ -34,14 +39,14 @@ export const projects = [
     description:
       'Corporate site for a B2B SaaS company. Supporting UI and frontend development — contributed design work in Figma and helped build the site against a cohesive visual language and dev-ready specs.',
     /* ============================================================
-       `blurb` — THE ONE LINE THE HOMEPAGE PANEL SHOWS
+       `blurb` — THE ONE LINE A SIDE STORY SHOWS
        ============================================================
-       components/ProjectPanels.vue renders the first three entries as hover-
-       expanded panels, and a panel has room for a title and a single line. That
-       is a different job from `description`, which is a full summary on a card
-       with space for three — so it is its own field rather than a truncation.
-       Keep it under ~90 characters; without one the panel falls back to
-       `description` and simply clamps it. */
+       sections/CaseStudies.vue sets the homepage cut's non-lead entries as
+       narrow side stories, which have room for a headline and a line or two.
+       That is a different job from `description`, the full summary on the
+       /selected-work archive — so it is its own field rather than a
+       truncation. Keep it under ~90 characters; without one the side story
+       falls back to `description`. */
     blurb: 'Corporate site for a B2B SaaS company — supporting UI and frontend.',
     imageAlt: 'CoreProc corporate site homepage — full-width hero over a product feature grid.',
     tech: ['Web', 'Corporate'],
@@ -50,10 +55,10 @@ export const projects = [
     /* ============================================================
        `role` — THE CREDIT LINE ON A SUPPORTING STUDY
        ============================================================
-       The featured rows state what the involvement actually was, in the same
-       mono voice as the lead card's `study.roleLine` — see the panel in
-       components/ProjectRow.vue. One string, not segments: a row's credit is a
-       single fact, so it has nothing to wrap between.
+       Side stories and archive entries state what the involvement actually
+       was, as a mono credit line in the same voice as the lead story's
+       `study.roleLine` byline. One string, not segments: a credit is a single
+       fact, so it has nothing to wrap between.
 
        It matters most where the honest answer is "supporting", as here: the
        row says so up front rather than letting the tier imply ownership.
@@ -85,8 +90,8 @@ export const projects = [
     slug: 'vibeteams',
     title: 'VibeTeams',
     /* The one-line summary. The lead card does NOT render this — its narrative
-       replaces it — but /selected-work's card and the accordion rows still do,
-       so it stays. */
+       replaces it — but the /selected-work archive entry still does, so it
+       stays. */
     description:
       'A chat platform where you consult a team of specialist agents, not a single chatbot. Led the UI/UX for the room and agent system in Figma and built the Vue 3 frontend.',
     // See the `blurb` note on the CoreProc entry above.
@@ -106,9 +111,9 @@ export const projects = [
        THE DEEP CASE STUDY
        ============================================================
        Only the lead project has this, and it is what makes the lead a case
-       study rather than a longer card. components/ProjectLead.vue renders it as
-       two columns: the beats on the left, `meta` in a sticky panel on the
-       right.
+       study rather than a longer story. sections/LongRead.vue sets it as the
+       Long Read page: the beats as a two-column article, `meta` in a fact box
+       beside it.
 
        Beat shapes, all optional past `label`:
          `kicker`  a clause after the label — "The key decision — make the
@@ -129,10 +134,8 @@ export const projects = [
          · separators are markup and the line can wrap between facts instead of
          mid-fact on a narrow screen.
 
-         Deliberately the same four facts as `meta` below. At desktop that is a
-         repeat of the sticky panel two columns to the right — see the note in
-         components/ProjectLead.vue, which hides it there and shows it only
-         where the panel is not alongside it. */
+         Deliberately the same four facts as `meta` below: it is the lead
+         story's byline on the Case Studies page, where the fact box is not. */
       roleLine: ['Lead UI/UX + frontend', 'Figma → Vue 3', '~3 months', 'oct 2025 – jan 2026'],
 
       meta: [
@@ -207,10 +210,10 @@ export const projects = [
        `outcome` — ONE CONCRETE RESULT
        ============================================================
        The fifth beat, and the one every featured study carries. Rendered in
-       components/CaseOutcome.vue: the lead card shows it as the last beat of
-       its narrative, a supporting row at the foot of its panel. It is the only
+       sections/LongRead.vue as the boxed "The result" panel that closes the
+       long read, and on the project's /selected-work entry. It is the only
        line in a study that is a claim rather than a description, which is why
-       it gets its own box and the lime rule.
+       it gets its own box.
 
        An empty `body` renders the `todo` prompt as a visible draft, and the
        box withholds the accent until the result is real — so a placeholder can
@@ -220,7 +223,7 @@ export const projects = [
        test is whether there is a result, not which tier the project is in:
        SynerPark sits below the cut and still carries one.
 
-       This one is written, so it renders with the lime rule rather than as a
+       This one is written, so it renders as a result rather than as a
        draft. */
     outcome: {
       body:
@@ -273,10 +276,9 @@ export const projects = [
     },
   },
   {
-    // The one row with a live preview: `type: 'figma'` switches the header link
-    // to "open in figma" and tells the row to render `embedSrc` in a portrait
-    // phone frame inside its panel. The embed is only mounted once the row is
-    // opened — see ProjectRow.
+    // A Figma prototype rather than a site: `type: 'figma'` switches the archive
+    // link to "Open the prototype". `embedSrc` is the embeddable prototype URL;
+    // no page embeds it at the moment.
     type: 'figma',
     slug: 'clowder',
     title: 'Clowder',

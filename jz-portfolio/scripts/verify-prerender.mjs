@@ -19,7 +19,7 @@ const PAGES = [
   {
     file: 'index.html',
     url: `${SITE}/`,
-    // Hero copy plus every project title the homepage strip renders.
+    // Front-page copy plus the project titles the Case Studies page prints.
     contains: [
       'Julia Almoite',
       // The full legal name has to appear in the body text, not only in the
@@ -28,8 +28,8 @@ const PAGES = [
       'UI/UX engineer',
       'Need it built?',
       'View work',
-      // Three, matching the cut point in sections/SelectedWork.vue — the rest
-      // of the list is behind "Explore more" now, not on this page.
+      // Three of the four in the homepage cut (data/edition.js) — the rest of
+      // the list is in the /selected-work supplement, not on this page.
       ...projects.slice(0, 3).map((p) => p.title),
       // The three testimonials the homepage teases — sliced from the data
       // rather than hardcoded, so re-ordering the list cannot make this pass
@@ -116,7 +116,7 @@ for (const page of PAGES) {
      to a bare rel=preload hint and appends the real link at the end of <body>.
      That is only safe when the critical CSS it extracts is inlined into <head>
      — and it is not, because mergeStylesheets folds it into the first <style>
-     in the document, which here is the noscript reveal fallback in index.html.
+     in the document, which here is the noscript fallback in index.html.
      CSS inside <noscript> never applies in a browser with JS on.
 
      The result is a fully prerendered page painted with no CSS at all until
@@ -235,6 +235,14 @@ console.log('\nchange request')
   if (!heroAnchor('#work').test(hero))
     fail('the filled hero button is not "View work" pointing at /#work')
   if (heroAnchor('#skills').test(hero)) fail('"What I do" is still the filled button')
+
+  /* Links shared before the newspaper redesign point at the old section
+     anchors. Each must still be the id of a page in the book, so the link
+     opens that page rather than the front page. */
+  for (const id of ['top', 'skills', 'work', 'experience', 'stack', 'recommendations', 'contact']) {
+    if (!new RegExp(`<section(?=[^>]*\\sid="${id}")(?=[^>]*class="sheet\\b)`).test(home))
+      fail(`homepage has no page with id="${id}" — old #${id} links would not land`)
+  }
 
   // 08 — one term everywhere.
   if (home.includes('>Praise<')) fail('nav still says "Praise"')

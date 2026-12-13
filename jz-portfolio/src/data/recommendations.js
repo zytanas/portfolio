@@ -21,8 +21,8 @@
    150 characters is four lines at the narrowest the three-up row gets (a card
    fits roughly 37 characters per line there). Budgeting for the narrow case
    means the cards stay four lines at every width rather than growing to five
-   or six as the row tightens. RecommendationCard backs this with a four-line
-   clamp for the fonts and widths this estimate cannot predict. */
+   or six as the row tightens. The Letters page sets them in three columns, so
+   the same budget keeps the three letters close to the same length. */
 const TEASER_MAX = 150
 
 export function teaser(quote) {

@@ -64,7 +64,7 @@ export default defineConfig(({ mode, isSsrBuild }) => ({
        rel=preload hint, moving the real link to the end of <body>. That trade
        only pays off if the extracted critical CSS is inlined into <head>, and
        here it is not: beasties' mergeStylesheets folds every inlined style into
-       the first <style> in the document, which is the noscript reveal fallback
+       the first <style> in the document, which is the noscript fallback
        in index.html. CSS inside <noscript> is inert in any browser with JS on,
        so every prerendered page painted completely unstyled until the
        end-of-body stylesheet arrived — unstyled links, images at full

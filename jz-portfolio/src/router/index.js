@@ -84,12 +84,3 @@ export async function scrollBehavior(to, from, saved) {
   if (isBook()) return false
   return saved || { top: 0 }
 }
-
-/* Legacy: only the old floating header uses this, and it goes when that does. */
-const HEADER_OFFSET = 72
-export function scrollToHash(hash) {
-  const el = hash && document.querySelector(hash)
-  if (!el) return
-  const top = el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET
-  window.scrollTo({ top, behavior: 'smooth' })
-}

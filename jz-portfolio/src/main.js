@@ -1,8 +1,5 @@
 import './assets/main.css'
 import './assets/paper.css'
-// After main.css on purpose — the reveal rules are unlayered and have to win
-// over the reduced-motion reset main.css declares for the whole document.
-import './reveal/reveal.css'
 
 import { ViteSSG } from 'vite-ssg'
 import App from './App.vue'
