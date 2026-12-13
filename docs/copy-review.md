@@ -12,8 +12,8 @@ No sentence was reworded or shortened for phones, so there was nothing for the h
 
 | ✓ | On the phone | What the desktop prints | Where |
 |---|---|---|---|
-| [ ] | Where it shows: the **first two** projects, **names only** | Three projects, each with its note | What I Build sheets (`skills.js` → `proof`) |
-| [ ] | The lead story's picture caption is left out | The caption under the VibeTeams picture | Projects, sheet 1 (`projects.js` → VibeTeams `imageAlt`; the picture keeps it as alt text) |
+| [ ] | Where it shows: the **first two** projects, **names only** | Three projects, each with its note | What I Build (`skills.js` → `proof`) |
+| [ ] | The lead story's picture caption is left out | The caption under the VibeTeams picture | Projects (`projects.js` → VibeTeams `imageAlt`; the picture keeps it as alt text) |
 | [ ] | The red "Current" tab is left out; the period ("2024 — present") says the same | A "Current" tab over each current role | Experience |
 | [ ] | The CoreProc entry folds after four lines behind **Read more** / **Show less** | The whole entry | Experience (`experience.js` → CoreProc `description`; it folds only when the text runs past about six lines at 390px) |
 
@@ -21,11 +21,10 @@ New interface text on phones (none of it comes from the data files, because it d
 
 | ✓ | Copy | Where |
 |---|---|---|
-| [ ] | Page 3 of 13 | Foot of every phone sheet (desktop keeps "Page 3") |
-| [ ] | WHAT I BUILD · 2/3 | Folio strip at the top of a sheet that is one of several |
+| [ ] | Page 3 of 8 | Foot of every phone sheet (desktop keeps "Page 3") |
 | [ ] | Read more / Show less | Experience, the folded entry |
 | [ ] | Swipe up for the next page ↑ | First-visit hint on the front page, once a session |
-| [ ] | Page 3 of 13, What I Build, part 2 of 3 | Screen-reader announcement after each turn |
+| [ ] | Page 2 of 8, What I Build | Screen-reader announcement after each turn |
 
 ## Round 3: developer vocabulary
 

@@ -211,6 +211,12 @@ function resolve(id) {
   let sid = id
   const el = document.getElementById(id)
   if (el) sid = el.closest('.sheet')?.id || id
+  // The phone once split long pages into extra sheets (#skills-systems,
+  // #work-2, #recommendations-2); a link to one opens its page.
+  if (!el && !sheetList.value.some((s) => s.id === sid)) {
+    const owner = props.pages.find((p) => sid.startsWith(`${p.id}-`))
+    if (owner) sid = owner.id
+  }
   const sheet = sheetList.value.findIndex((s) => s.id === sid)
   const pageId = sheet > -1 ? sheetList.value[sheet].page : sid
   return { page: props.pages.findIndex((p) => p.id === pageId), sheet }

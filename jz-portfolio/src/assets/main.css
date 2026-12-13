@@ -124,7 +124,7 @@ html[data-mode='light'] {
   --tint: #e6dcc8;
 }
 html[data-mode='dark'] {
-  --bg: #282521;
+  --bg: #1b1a17;
   --paper-back: #322e29;
   --surface: #2e2b26;
   --surface-2: #34302b;

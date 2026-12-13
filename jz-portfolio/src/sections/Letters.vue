@@ -1,20 +1,18 @@
 <template>
-  <!-- On a phone the letters are set two a sheet (`part`, data/edition.js →
-       LETTER_PARTS), every one in full and signed; the title, the link and
-       the dek print on the first. -->
+  <!-- On a phone (`phone`) every letter prints on the one sheet, in full
+       and signed, one column. -->
   <SectionHead
-    v-if="part < 1"
     title="Recommendations"
     :note="`${recommendations.length} reviews, printed in full`"
     :link="{ label: 'All code reviews', to: '/recommendation' }"
   />
-  <p v-if="part < 1" class="dek letters-dek">{{ LETTERS_DEK }}</p>
+  <p class="dek letters-dek">{{ LETTERS_DEK }}</p>
 
   <!-- Every recommendation, as written, flowing down newspaper columns. No
        letter is split across a column. The same letters are also at
        /recommendation. -->
   <div class="letters">
-    <blockquote v-for="r in shown" :key="r.name" class="letter">
+    <blockquote v-for="r in recommendations" :key="r.name" class="letter">
       <p class="letter-body">{{ r.quote }}</p>
       <footer class="sig">
         <span class="sig-name">{{ r.name }}</span>
@@ -26,14 +24,10 @@
 
 <script setup>
 import SectionHead from '../components/paper/SectionHead.vue'
-import { computed } from 'vue'
 import { recommendations, LETTERS_DEK } from '../data/recommendations'
-import { LETTER_PARTS } from '../data/edition'
 
-/* On a phone the page is split across sheets (data/edition.js →
-   PHONE_SHEETS) and each sheet prints one part of it; -1 is the whole page. */
-const props = defineProps({ part: { type: Number, default: -1 } })
-const shown = computed(() => (props.part > -1 ? LETTER_PARTS[props.part] || [] : recommendations))
+/* On a phone the page is set for the narrow measure. */
+defineProps({ phone: { type: Boolean, default: false } })
 </script>
 
 <style scoped>

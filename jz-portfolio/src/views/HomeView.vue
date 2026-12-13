@@ -8,8 +8,8 @@
     :title="`${MASTHEAD} — ${SITE_NAME}`"
   >
     <!-- On a phone, after mount, the pages are set as the phone's sheets
-         (data/edition.js → PHONE_SHEETS): the long pages split across two
-         or three, each sheet printing its `part`. Prerendered, and on a
+         (data/edition.js → PHONE_SHEETS), one a page, each section set
+         for the narrow measure (`phone`). Prerendered, and on a
          desktop or tablet, one sheet per page as before. -->
     <PaperPage
       v-for="sheet in swipe ? PHONE_SHEETS : HOME_PAGES"
@@ -20,12 +20,12 @@
       :parts="sheet.parts || 1"
     >
       <FrontPage v-if="pageOf(sheet) === 'top'" />
-      <WhatIDo v-else-if="pageOf(sheet) === 'skills'" :part="partOf(sheet, swipe)" />
-      <CaseStudies v-else-if="pageOf(sheet) === 'work'" :part="partOf(sheet, swipe)" />
+      <WhatIDo v-else-if="pageOf(sheet) === 'skills'" :phone="swipe" />
+      <CaseStudies v-else-if="pageOf(sheet) === 'work'" :phone="swipe" />
       <LongRead v-else-if="lead && pageOf(sheet) === lead.slug" :project="lead" />
       <Experience v-else-if="pageOf(sheet) === 'experience'" />
       <Toolbox v-else-if="pageOf(sheet) === 'stack'" />
-      <Letters v-else-if="pageOf(sheet) === 'recommendations'" :part="partOf(sheet, swipe)" />
+      <Letters v-else-if="pageOf(sheet) === 'recommendations'" :phone="swipe" />
       <Classifieds v-else-if="pageOf(sheet) === 'contact'" />
     </PaperPage>
   </FlipBook>
@@ -52,6 +52,4 @@ usePageMeta({ path: '/' })
 
 /* A phone sheet names its page; a desktop page is its own. */
 const pageOf = (sheet) => sheet.page || sheet.id
-/* Which part of a split page a sheet prints; -1 is the whole page. */
-const partOf = (sheet, swipe) => (swipe && sheet.parts > 1 ? sheet.part : -1)
 </script>

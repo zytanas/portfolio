@@ -1,9 +1,9 @@
 /* Audits the phone edition (the swipe book, FlipBook's html.is-swipe mode)
    sheet by sheet, and can photograph every sheet.
 
-   For each sheet it reports how many screens tall it is and fails on:
-   - a sheet over two screens tall (except the Deep Dive and the front page),
-     upright only;
+   For each sheet it reports how many screens tall it is (a sheet is a whole
+   page, so a long one simply scrolls; height is reported, not failed) and
+   fails on:
    - anything wider than the sheet (horizontal overflow);
    - reading text under 16px;
    - a control smaller than 44px a side (links inside running text are
@@ -32,12 +32,6 @@ const sizes = (process.argv.slice(2).length ? process.argv.slice(2) : ['390x844'
 const DARK = Boolean(process.env.DARK)
 const SHOTS = process.env.SHOTS || ''
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean)
-// may run long: the Deep Dive, and the front page, which keeps its full
-// portrait and featured blurbs on phones (Julia's call, round 5)
-const LONG_READS = new Set(['vibeteams', 'top'])
-// "About two screens": held strictly at the reference phone (390×844),
-// with a little give on other sizes, where the same copy wraps differently.
-const maxScreens = ({ width, height }) => (width === 390 && height === 844 ? 2.05 : 2.15)
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 
@@ -169,12 +163,7 @@ try {
       await page.waitForTimeout(250)
       const r = await page.evaluate(inspect, k)
       if (ONLY.length && !ONLY.includes(r.id)) continue
-      // On its side a phone is 390px tall, so "two screens" is a portrait
-      // measure; landscape is checked for everything else.
-      const portrait = viewport.height > viewport.width
-      const tall = portrait && r.screens > maxScreens(viewport) && !LONG_READS.has(r.id)
       const bad = [
-        tall && `${r.screens.toFixed(2)} screens tall`,
         ...r.overflow.slice(0, 4).map((x) => `overflow: ${x}`),
         ...r.small.slice(0, 4).map((x) => `small text: ${x}`),
         ...r.taps.slice(0, 6).map((x) => `tap target: ${x}`),
@@ -194,7 +183,10 @@ try {
               const b = document.querySelector('.book')
               const s = b.children[k]
               const end = s.offsetTop + s.offsetHeight - b.clientHeight
-              b.scrollTo({ top: Math.min(end, s.offsetTop + i * b.clientHeight), behavior: 'instant' })
+              b.scrollTo({
+                top: Math.min(end, s.offsetTop + i * b.clientHeight),
+                behavior: 'instant',
+              })
             },
             [k, i],
           )

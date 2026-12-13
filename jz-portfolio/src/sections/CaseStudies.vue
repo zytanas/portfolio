@@ -1,18 +1,16 @@
 <template>
-  <!-- On a phone the stories are set two a sheet (`part`, data/edition.js →
-       WORK_PARTS); the title and the "All projects" link print on the
-       first. -->
+  <!-- On a phone (`phone`) every story prints on the one sheet, set for the
+       narrow measure (the `.single` styles). -->
   <SectionHead
-    v-if="part < 1"
     title="Projects"
     note="The colours are hiding in the case studies."
     :link="{ label: 'All projects', to: '/selected-work' }"
   />
 
-  <div class="work-grid" :class="{ single: part > -1 }">
+  <div class="work-grid" :class="{ single: phone }">
     <!-- Lead story: the project carrying the deep study, with the biggest
          picture on the page. -->
-    <article v-if="lead && showLead" class="story lead-story">
+    <article v-if="lead" class="story lead-story">
       <p class="kicker red">{{ lead.tech.join(' · ') }}</p>
       <h3 class="hed xl">{{ lead.hed || lead.title }}</h3>
       <p class="dek">{{ lead.study?.tagline || lead.blurb }}</p>
@@ -69,8 +67,8 @@
       </div>
     </article>
 
-    <div v-if="sides.length" class="sides">
-      <article v-for="p in sides" :key="p.slug" class="story side-story">
+    <div v-if="sideStories.length" class="sides">
+      <article v-for="p in sideStories" :key="p.slug" class="story side-story">
         <PressPhoto class="side-fig" :project="p" variant="panel" :href="linkOf(p)?.href || ''" />
         <div class="side-text">
           <p class="kicker">{{ p.tech[0] }}</p>
@@ -102,8 +100,7 @@
 import { RouterLink } from 'vue-router'
 import SectionHead from '../components/paper/SectionHead.vue'
 import PressPhoto from '../components/paper/PressPhoto.vue'
-import { computed } from 'vue'
-import { WORK_PARTS, lead, sideStories, pageById, detailLine } from '../data/edition'
+import { lead, sideStories, pageById, detailLine } from '../data/edition'
 
 const leadPage = lead ? pageById(lead.slug) : null
 const linkOf = (p) => p.links?.find((l) => l.href) ?? null
@@ -114,13 +111,8 @@ const stackOf = (p) => {
   return stack || p.tech.join(' · ')
 }
 
-/* On a phone the page is split across sheets (data/edition.js →
-   PHONE_SHEETS) and each sheet prints one part of it; -1 is the whole page. */
-const props = defineProps({ part: { type: Number, default: -1 } })
-const showLead = computed(() => props.part === -1 || WORK_PARTS[props.part]?.includes(lead))
-const sides = computed(() =>
-  props.part === -1 ? sideStories : (WORK_PARTS[props.part] || []).filter((p) => p !== lead),
-)
+/* On a phone the page is set for the narrow measure (the `.single` styles). */
+defineProps({ phone: { type: Boolean, default: false } })
 </script>
 
 <style scoped>

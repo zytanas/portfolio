@@ -17,8 +17,8 @@ import { stack } from './stack'
 //   `proof`         "Where it shows": { slug, note } pointing at projects.js
 export const skills = [
   {
-    // `key`: the discipline's own sheet on a phone is #skills-<key>; the
-    // first discipline's sheet is #skills itself (data/edition.js).
+    // `key`: a short name for the discipline (once the id of its own phone
+    // sheet, #skills-<key>; old links of that form open What I Build).
     key: 'design',
     icon: 'palette',
     eyebrow: 'start · design',
