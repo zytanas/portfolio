@@ -28,6 +28,13 @@
   --margin-y: clamp(24px, 5vh, 72px);
   --gutter: clamp(16px, 2.2vw, 36px);
 
+  /* The type scale's two anchors. Section titles are poster-sized on a
+     broadsheet and capped by the measure on a phone; body copy never drops
+     under 16px. */
+  --section-size: min(clamp(48px, 9vw, 160px), 11.6vw);
+  --masthead-size: clamp(56px, 11vw, 200px);
+  --body-size: clamp(16px, 1.12vw, 18px);
+
   /* Oswald carries everything that shouts — masthead, headlines, section
      titles, kicker tabs, drop caps — always in caps. Newsreader carries the
      reading. JetBrains Mono carries the furniture: folios, bylines, stack
@@ -167,7 +174,7 @@ html[data-mode='dark'][data-ink='cool'] {
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-serif);
-    font-size: 15.5px;
+    font-size: var(--body-size);
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     /* Two declarations on purpose, and the order matters.

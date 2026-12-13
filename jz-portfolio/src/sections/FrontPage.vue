@@ -193,7 +193,7 @@ onMounted(() => {
   text-align: right;
 }
 .masthead {
-  font: 700 clamp(40px, 6.4vw, 92px) / 0.9 var(--font-display);
+  font: 700 var(--masthead-size) / 0.86 var(--font-display);
   text-align: center;
   text-transform: uppercase;
   white-space: nowrap;
