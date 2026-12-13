@@ -457,7 +457,7 @@ button {
 }
 
 /* ---- the phone edition (html.is-swipe) ----
-   Upright: nameplate · the section being read · Sections, and under the
+   Upright: nameplate · Sections, and under the
    bar a strip of page dots. On its side the dots move into the bar, so the
    sheet keeps the height. */
 html.is-swipe .section-bar {
@@ -474,6 +474,13 @@ html.is-swipe .section-bar .sb-now {
   font: 700 17px/1 var(--font-display);
   letter-spacing: 0.03em;
   text-transform: uppercase;
+}
+/* Upright on a phone the bar is too narrow for the page name: the dots
+   under it already say where the reader is. */
+@media (max-width: 767.98px) {
+  html.is-swipe .section-bar .sb-now {
+    display: none;
+  }
 }
 html.is-swipe .section-bar .sb-dots {
   display: flex;

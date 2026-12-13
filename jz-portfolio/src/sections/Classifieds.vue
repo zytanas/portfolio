@@ -358,7 +358,8 @@ async function send(e) {
     grid-column: 1 / -1;
   }
 }
-/* phone: the email panel first, then GitHub and LinkedIn side by side,
+/* phone: the email panel first, then GitHub and LinkedIn (side by side on
+   its side, stacked upright),
    each whole box a link, then the coupon */
 @media (max-width: 767.98px), (max-height: 500px) and (pointer: coarse) {
   .ad {
@@ -385,6 +386,13 @@ async function send(e) {
   }
   .ad-big-head {
     font-size: clamp(42px, 13vw, 60px);
+  }
+}
+/* upright phone: side by side the profile URLs break mid-word, so the two
+   ads stack, one full-width box each */
+@media (max-width: 767.98px) {
+  .cl-ads {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

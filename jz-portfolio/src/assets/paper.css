@@ -384,6 +384,14 @@ html.is-swipe .face.front {
   width: auto;
   height: 16px;
 }
+/* Upright on a phone the section bar sits right above with the nameplate
+   and the page dots, and the headline right below names the section: the
+   strip only repeats them and pushes the headline down. */
+@media (max-width: 767.98px) {
+  .folio-strip {
+    display: none;
+  }
+}
 /* The phone reading floor: body copy never under 16px, set ragged right,
    with the drop caps a size down so they do not eat the narrow measure. */
 html.is-swipe .body p,

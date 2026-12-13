@@ -11,7 +11,8 @@
           <!-- The phone's folio strip: every sheet is a printed page, so it
                carries the paper's name and its section at the top, the way
                an inside page does. Not on the front page, whose nameplate
-               is the masthead itself. Phone only, and only after mount. -->
+               is the masthead itself. Phone only, and only after mount; hidden
+               upright (<768px), where the section bar already says it. -->
           <header v-if="swipe && number > 1" class="folio-strip" aria-hidden="true">
             <img class="logo-ink" :src="logo" alt="" width="39" height="16" decoding="async" />
             <span
