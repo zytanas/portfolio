@@ -16,9 +16,27 @@
     # published to every visitor.
     SECRETS_SCAN_OMIT_KEYS = "VITE_SUPABASE_URL,VITE_SUPABASE_ANON_KEY"
 
-# The site is statically generated: /, /selected-work and /recommendation each
-# have a real index.html in dist. This rule is only the fallback for paths that
-# do not, so an unknown URL still boots the app instead of returning a bare 404.
+# The two supplement pages and the /about stub were folded into the homepage.
+# Permanent redirects to their anchors, listed before the fallback so they
+# match first. public/_redirects carries the same rules.
+[[redirects]]
+  from = "/selected-work"
+  to = "/#work"
+  status = 301
+
+[[redirects]]
+  from = "/recommendation"
+  to = "/#recs"
+  status = 301
+
+[[redirects]]
+  from = "/about"
+  to = "/#about"
+  status = 301
+
+# The site is statically generated: / and /work/vibeteams each have a real
+# index.html in dist. This rule is only the fallback for paths that do not, so
+# an unknown URL still boots the app instead of returning a bare 404.
 #
 # It must stay unforced. Netlify serves a matching static file in preference to
 # a non-forced redirect, which is what lets the prerendered pages win — adding

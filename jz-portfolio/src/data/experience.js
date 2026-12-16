@@ -10,9 +10,10 @@
  * row stops being a signal.
  *
  * `shipped` (optional) lists the slugs in projects.js that the role
- * produced. The Experience page prints each as a linked mention, so a role
- * points at the work instead of only naming it. Only projects that exist
- * in projects.js and that the description already names are listed.
+ * produced. Nothing renders it at the moment (the About section prints the
+ * description); it is kept as the link between a role and its projects.
+ * Only projects that exist in projects.js and that the description already
+ * names are listed.
  *
  * This list is final copy. Nothing here is a placeholder.
  */
@@ -24,7 +25,13 @@ export const experience = [
       'I take products from Figma to production. Led design and frontend on VibeTeams (live at vibeteams.ai), a multi-agent AI platform, and on client products — Synerpark, a smart-parking platform, Prestige Paper, an editorial e-commerce revamp, and My Shopping Box, an e-commerce storefront. Also supporting UI/dev on the CoreProc corporate site.',
     period: '2024 — present',
     now: true,
-    shipped: ['vibeteams', 'synerpark', 'prestige-paper-products', 'my-shopping-box', 'coreproc-website'],
+    shipped: [
+      'vibeteams',
+      'synerpark',
+      'prestige-paper-products',
+      'my-shopping-box',
+      'coreproc-website',
+    ],
   },
   {
     role: 'UI/UX Developer — Freelance',

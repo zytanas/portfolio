@@ -1,46 +1,46 @@
 # Project imagery
 
-Drop a file here named after a project's `slug` in `src/data/projects.js`:
+Each project in `src/data/projects.js` names its screenshot in `image.file`,
+with a comment beside it where the shot should be swapped:
 
+```js
+image: {
+  file: 'synerpark.webp', // a file in this folder
+  width: 2880,
+  height: 1800,
+  alt: 'What the shot actually shows',
+},
 ```
-src/assets/images/work/<slug>.webp
-```
 
-`ProjectThumb.vue` picks it up by convention — there is nothing to import or
-register. A project with no file here renders a typographic fallback tile, so
-the work grid stays composed while artwork is outstanding.
+`components/ProjectShot.vue` resolves the file from this folder. There is
+nothing else to import or register. A missing file leaves the project's tinted
+accent panel in its place.
 
-Current slugs:
-
-| Slug | Project |
-| --- | --- |
-| `coreproc-website` | CoreProc, Inc. Website |
-| `halden` | Halden Mobile Detailing |
-| `vibeteams` | VibeTeams |
-| `eme` | Eeny Meeny Eats |
-| `synerpark` | SynerPark |
-| `clowder` | Clowder |
-| `my-shopping-box` | My Shopping Box |
-| `prestige-paper-products` | Prestige Paper Products |
-| `adrians-portfolio` | Adrian's Portfolio |
-| `marlboro` | Marlboro.ph — Sustainability Page |
+To swap a screenshot, drop the new file here, then update `file`, `width`,
+`height` and `alt` on the project. `alt` describes what is in the image, not
+what the project is.
 
 ## Sizing
 
-Export at **1440×900** (16:10). Everything on the page crops to that ratio, and
-the largest painted size is the `/selected-work` card on a wide screen at
-roughly 350 CSS px — so 1440 covers retina with room to spare.
-
-`.webp` is preferred; `.png`, `.jpg` and `.avif` also resolve. Run
+Export at **1440×900** (16:10). The Work section and the case study crop to
+that ratio. `.webp` is preferred; `.png`, `.jpg` and `.avif` also resolve. Run
 `npm run optimize-images` after adding files.
 
-Images are cropped from the top (`object-position: top center`), which suits a
-full-page screenshot — the masthead and hero stay in frame. A shot composed
-around its middle (e.g. a row of phones) can set `imageFocus: 'center'` on its
-project entry to override that.
+Screenshots are cropped from the top (`object-position: top center`), which
+suits a full-page screenshot. Two overrides on `image`:
 
-## Alt text
+- `focus: 'center'` crops from the middle, for a shot composed around its
+  centre (Marlboro.ph's row of phones).
+- `fit: 'contain'` shows the image whole and centred on the project's accent
+  colours instead of cropping it, for a logo rather than a screenshot
+  (Clowder, for now).
 
-Alt text does **not** live here. It is the `imageAlt` field on the project in
-`src/data/projects.js`, so it can be written and reviewed before the file
-exists. Describe what the shot actually shows, not "screenshot of X".
+## Shots worth replacing
+
+| Project         | Now                        | Better                                                   |
+| --------------- | -------------------------- | -------------------------------------------------------- |
+| VibeTeams       | Marketing landing page     | A room: the agent rail and a "Consulting 2 agents" state |
+| SynerPark       | Desktop marketing homepage | The 3-step QR payment flow on a phone                    |
+| Clowder         | App logo                   | App screens from the Figma prototype                     |
+| My Shopping Box | Sign-up hero               | The product grid and cards                               |
+| Eeny Meeny Eats | 4146×2360, 570 KB          | The same shot re-exported at 1440×900                    |

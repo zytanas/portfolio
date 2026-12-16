@@ -1,66 +1,39 @@
-<!DOCTYPE html>
-<html lang="en" data-mode="light">
+<!doctype html>
+<html lang="en">
   <head>
-    <meta charset="UTF-8">
-    <link rel="icon" type="image/svg+xml" href="/src/assets/images/jzoa-favico.svg">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/src/assets/images/jzoa-favico.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Title, description, canonical and the OG / Twitter cards are not here.
          They are per-route and come from usePageMeta(), which vite-ssg writes
          into each prerendered page at build time. Duplicating them here would
          emit two of each. -->
-    <meta name="theme-color" content="#efe7d6" />
-    <!-- same opt-out as the CSS, but in effect before the stylesheet lands -->
-    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#08080a" />
+    <!-- The site is dark only. -->
+    <meta name="color-scheme" content="dark" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Oswald:wght@500;700&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
     <script>
-      /* Theme before first paint. Reading localStorage in onMounted paints the
-         wrong theme first and flashes; this runs blocking, ahead of #app, and
-         useTheme.js then syncs with whatever it finds on <html>. */
+      /* Before first paint: if motion is allowed, mark <html> so the hero can
+         start from its entrance state instead of flashing the finished layout
+         and then hiding it again. `ready` arrives from HomeView once fonts load;
+         the timeout is the fallback if the app never boots, so the hero is
+         never left hidden. Reduced motion skips all of it. */
       ;(function () {
-        /* One palette, light and dark. Keep in step with useTheme.js. Older
-           saves also carry an `ink`, from when there were three; only the
-           mode is read, so any of them lands on the right paper. */
-        var PAPER = { dark: '#282521', light: '#efe7d6' }
-        var mode = 'light'
         try {
-          var saved = JSON.parse(localStorage.getItem('julia.theme.v2') || 'null')
-          if (saved && PAPER[saved.mode]) {
-            mode = saved.mode
-          } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            mode = 'dark'
-          }
-        } catch (e) {}
-        var root = document.documentElement
-        // Script is running: the phone section bar can swap its scrolling
-        // row for the Sections index, which needs JavaScript to open.
-        root.classList.add('js')
-        root.dataset.mode = mode
-        var meta = document.querySelector('meta[name=theme-color]')
-        if (meta) meta.setAttribute('content', PAPER[mode])
-
-        /* Second visit in this session: the overlay still plays, but the
-           condensed variant. Stamping the class before paint means the first
-           frame is already the short animation — no full-length frames that
-           JS then has to correct. Keep the key in sync with Preloader's
-           storageKey prop. */
-        try {
-          if (sessionStorage.getItem('jz.preloader.v1'))
-            root.classList.add('jz-intro-short')
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+          var root = document.documentElement
+          root.classList.add('motion')
+          setTimeout(function () {
+            root.classList.add('ready')
+          }, 2500)
         } catch (e) {}
       })()
     </script>
-
-    <!-- The page is prerendered, so its content is in the HTML whether or not
-         JavaScript runs, and without JS it reads as a plain stacked newspaper.
-         The one thing JS would otherwise have to remove is the preloader
-         overlay, so it is hidden here in that case. -->
-    <noscript>
-      <style>
-        #jz-preloader { display: none !important; }
-      </style>
-    </noscript>
   </head>
   <body>
     <!-- Hidden form for Netlify Forms detection -->

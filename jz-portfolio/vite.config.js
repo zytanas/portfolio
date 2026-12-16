@@ -14,7 +14,7 @@ export default defineConfig(({ mode, isSsrBuild }) => ({
   ].filter(Boolean),
   resolve: {
     alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url))
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
   build: {
@@ -30,8 +30,8 @@ export default defineConfig(({ mode, isSsrBuild }) => ({
           output: {
             manualChunks: {
               'vue-vendor': ['vue', 'vue-router'],
-            }
-          }
+            },
+          },
         },
     // Increase chunk size warning limit for large assets
     chunkSizeWarningLimit: 1000,
@@ -40,13 +40,13 @@ export default defineConfig(({ mode, isSsrBuild }) => ({
     terserOptions: {
       compress: {
         drop_console: true,
-        drop_debugger: true
-      }
-    }
+        drop_debugger: true,
+      },
+    },
   },
   // Optimize dependencies
   optimizeDeps: {
-    include: ['vue', 'vue-router']
+    include: ['vue', 'vue-router'],
   },
 
   /* Static generation. vite-ssg reads this block.
@@ -76,7 +76,7 @@ export default defineConfig(({ mode, isSsrBuild }) => ({
        asserts the stylesheet stays in <head>. */
     beastiesOptions: false,
     formatting: 'minify',
-    /* /selected-work/index.html rather than /selected-work.html. The flat form
+    /* /work/vibeteams/index.html rather than /work/vibeteams.html. The flat form
        only resolves on hosts that map extensionless paths to .html files, and
        leans on that mapping winning over the SPA catch-all in netlify.toml. A
        real directory index is served correctly by every static host and cannot
@@ -84,13 +84,7 @@ export default defineConfig(({ mode, isSsrBuild }) => ({
     dirStyle: 'nested',
     /* Read from INDEXABLE_ROUTES so prerendering and the sitemap cannot
        disagree — a route listed in one and not the other is either an
-       uncrawled page or a 404 advertised to Google.
-
-       /about is deliberately absent from that list — it is still the "This is
-       an about page" stub from the project scaffold, and prerendering it would
-       publish a placeholder that crawlers can index. It carries a noindex tag
-       and a robots.txt disallow of its own for the same reason. Delete the
-       route and this comment once it is either written or dropped. */
+       uncrawled page or a 404 advertised to Google. */
     includedRoutes: () => INDEXABLE_ROUTES.map((r) => r.path),
   },
 }))

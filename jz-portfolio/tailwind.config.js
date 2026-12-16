@@ -1,38 +1,9 @@
 /** @type {import('tailwindcss').Config} */
+/* Tailwind supplies Preflight only (see src/assets/main.css). No utility
+   classes are used, so there is no theme to extend: the design tokens are
+   plain CSS custom properties in main.css. */
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{vue,js,ts,jsx,tsx}",
-  ],
-  theme: {
-    extend: {
-      fontFamily: {
-        // PT Sans carries body copy, so `sans` (Tailwind's default family)
-        // points at it too rather than at a face the page no longer loads.
-        sans: ['"PT Sans"', '"Helvetica Neue"', 'Arial', 'sans-serif'],
-        serif: ['"PT Sans"', '"Helvetica Neue"', 'Arial', 'sans-serif'],
-        display: ['Oswald', '"Arial Narrow"', 'Impact', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'ui-monospace', '"SF Mono"', 'monospace'],
-      },
-      // Variable-backed palette. The theme is a six-cell matrix
-      // (2 modes x 3 inks) held in CSS custom properties, so these
-      // utilities re-theme themselves — no `dark:` variants anywhere.
-      colors: {
-        bg: 'var(--bg)',
-        surface: 'var(--surface)',
-        'surface-2': 'var(--surface-2)',
-        card: 'var(--card)',
-        'card-hi': 'var(--card-hi)',
-        line: 'var(--rule)',
-        'line-soft': 'var(--rule-faint)',
-        ink: 'var(--text)',
-        dim: 'var(--text-dim)',
-        faint: 'var(--text-faint)',
-        plate: 'var(--plate)',
-        accent: 'var(--accent)',
-        desk: 'var(--desk)',
-      },
-    },
-  },
+  content: ['./index.html', './src/**/*.{vue,js}'],
+  theme: {},
   plugins: [],
 }

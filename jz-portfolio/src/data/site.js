@@ -30,9 +30,13 @@ export const FULL_NAME = 'Julia Almoite'
 export const NAME_VARIANTS = ['Julia Almoite', 'Julia Zyrene Almoite', 'Julia Z. Almoite']
 
 export const JOB_TITLE = 'UI/UX Engineer'
-export const SITE_TITLE = 'Julia Almoite — UI/UX Engineer & Frontend Developer'
+export const SITE_TITLE = 'Julia Almoite — UI/UX Engineer. I design it. I build it. I ship it.'
 export const SITE_DESCRIPTION =
-  'Portfolio of Julia Zyrene Almoite (Julia Almoite) — UI/UX engineer and frontend developer. Need a design? Done. Need it built? Also me. Design systems, Vue, React, Nuxt, Tailwind.'
+  'Portfolio of Julia Zyrene Almoite (Julia Almoite), UI/UX engineer and frontend developer working remote from the Philippines. Selected work: VibeTeams, SynerPark, Clowder and more. Need a design? Done. Need it built? Also me.'
+
+/* The hero's headline, one line per entry, and the tagline under the name. */
+export const HEADLINE = ['I design it.', 'I build it.', 'I ship it.']
+export const TAGLINE = 'Need a design? Done. Need it built? Also me.'
 
 /* sameAs is how a search engine reconciles two pages into one person. Without
    it the portfolio and the LinkedIn profile are unrelated documents that happen
@@ -47,34 +51,15 @@ export const PROFILES = [
 
 export const EMAIL = 'juliazyrene23@gmail.com'
 
-/* ------------------------------------------------------------------
-   The newspaper's furniture. The homepage is set as a broadsheet, and
-   these are its fixed lines: the nameplate on the front page and in every
-   folio bar, and the availability notice in the classifieds.
-   ------------------------------------------------------------------ */
-export const MASTHEAD = 'The Julia Daily'
-// The paper is published from Manila, so the front page's date is Manila's
-// date, wherever the reader is.
-export const EDITION_TIME_ZONE = 'Asia/Manila'
-
-// Was the `availability --now` line in the old contact terminal.
+// The availability line under the Contact heading.
 export const AVAILABILITY = 'open · frontend · ui/ux · design systems · freelance'
 
-/* ------------------------------------------------------------------
-   Front-page copy (round 2). Every sentence below is built from facts
-   already in this repo — experience.js, metrics.js — and is listed in
-   docs/copy-review.md for Julia to approve.
-   ------------------------------------------------------------------ */
-
-/* The lead story's body, under the claim: who she is, then
-   what she is doing now (the two current roles in experience.js). */
+/* The About bio, set word by word beside the portrait. The first paragraph
+   is the large statement; the second is the detail under it. */
 export const ABOUT = [
   'I design and I build. UI/UX engineer, working remote from the Philippines.',
   'At CoreProc I take products from Figma to production. I led design and frontend on VibeTeams, and on client products SynerPark and Prestige Paper. On the side I freelance on Clowder, an iOS app for a US-based client: Figma prototypes, design tokens, and checking each build against the spec.',
 ]
-
-// The front page's "Available for work" box, under the availability line.
-export const AVAILABLE_NOTE = 'Email me, or clip the coupon on the Contact page.'
 
 /* Regenerate with `npm run og-image`. The query string is a cache-buster:
    LinkedIn and Slack cache a preview image against its URL more or less
@@ -96,8 +81,7 @@ export const absolute = (path) => `${SITE_URL}${path.startsWith('/') ? path : `/
    the page a name search should land on. */
 export const INDEXABLE_ROUTES = [
   { path: '/', priority: '1.0', changefreq: 'monthly' },
-  { path: '/selected-work', priority: '0.8', changefreq: 'monthly' },
-  { path: '/recommendation', priority: '0.6', changefreq: 'yearly' },
+  { path: '/work/vibeteams', priority: '0.8', changefreq: 'yearly' },
 ]
 
 /* ------------------------------------------------------------------

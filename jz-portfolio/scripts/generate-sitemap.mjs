@@ -53,12 +53,9 @@ ${urls}
 
 const robots = isPreview
   ? `# Deploy preview — not the canonical site.\nUser-agent: *\nDisallow: /\n`
-  : `# Everything here is meant to be found. The only disallow is /about, which
-# is still the project scaffold's placeholder — it carries a noindex tag too,
-# but a crawler has to fetch the page to read that, and this saves the trip.
+  : `# Everything here is meant to be found.
 User-agent: *
 Allow: /
-Disallow: /about
 
 Sitemap: ${SITE_URL}/sitemap.xml
 `

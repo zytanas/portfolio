@@ -3,51 +3,55 @@
    a browser when prerendering breaks, and only crawlers and unfurlers — who
    never report back — see the empty document.
 
-   Run after `npm run build`, as `npm run verify`. */
+   Run after the build, as `npm run verify` (postbuild runs it). */
 
 import { readFileSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { projects } from '../src/data/projects.js'
 import { recommendations } from '../src/data/recommendations.js'
-import { SITE_URL, FULL_NAME, PROFILES, INDEXABLE_ROUTES } from '../src/data/site.js'
+import { stack } from '../src/data/stack.js'
+import {
+  SITE_URL,
+  FULL_NAME,
+  PROFILES,
+  EMAIL,
+  HEADLINE,
+  TAGLINE,
+  INDEXABLE_ROUTES,
+} from '../src/data/site.js'
 
 const dist = (p) => fileURLToPath(new URL(`../dist/${p}`, import.meta.url))
-
 const SITE = SITE_URL
+const study = projects.find((p) => p.study)
 
 const PAGES = [
   {
     file: 'index.html',
     url: `${SITE}/`,
-    // Front-page copy plus the project titles the Case Studies page prints.
     contains: [
-      'Julia Almoite',
-      // The full legal name has to appear in the body text, not only in the
-      // metadata — it is the query this site is trying to win.
       FULL_NAME,
-      'UI/UX engineer',
-      'Need it built?',
-      'View work',
-      // Three of the four in the homepage cut (data/edition.js) — the rest of
-      // the list is in the /selected-work supplement, not on this page.
-      ...projects.slice(0, 3).map((p) => p.title),
-      // Every recommendation, in full and signed, on the Letters page — read
-      // from the data rather than hardcoded, so adding or editing a letter
-      // cannot make this pass against text the page no longer shows.
-      ...recommendations.flatMap((r) => [r.quote, r.name]),
+      TAGLINE,
+      ...HEADLINE,
+      'The colours are hiding in the',
+      'Open a',
+      'pull request.',
+      EMAIL,
+      ...projects.flatMap((p) => [p.name, p.description]),
     ],
   },
   {
-    file: 'selected-work/index.html',
-    url: `${SITE}/selected-work`,
-    // Every project, not just the five featured on the homepage.
-    contains: ['All projects', ...projects.map((p) => p.title)],
-  },
-  {
-    file: 'recommendation/index.html',
-    url: `${SITE}/recommendation`,
-    // Every letter in full, not just the first and last signatures.
-    contains: ['Code reviews', ...recommendations.flatMap((r) => [r.quote, r.name])],
+    file: 'work/vibeteams/index.html',
+    url: `${SITE}/work/vibeteams`,
+    contains: [
+      study.name,
+      study.study.tagline,
+      study.outcome.body,
+      ...study.study.beats.flatMap((b) => [
+        b.label,
+        ...(b.body ? [b.body] : []),
+        ...(b.items || []).flatMap((it) => [it.lead, it.body]),
+      ]),
+    ],
   },
 ]
 
@@ -70,13 +74,21 @@ const fail = (msg) => {
   failures++
 }
 
-// Decode the entities the minifier emits so plain-text assertions still match.
+// Decode the entities the renderer emits so plain-text assertions still match.
 const decode = (s) =>
   s
     .replace(/&#39;|&apos;/g, "'")
     .replace(/&quot;/g, '"')
     .replace(/&hellip;|&#8230;/g, '…')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
     .replace(/&amp;/g, '&')
+
+// Text content of a fragment: tags and comments out, whitespace collapsed.
+const text = (s) =>
+  decode(s.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]*>/g, ''))
+    .replace(/\s+/g, ' ')
+    .trim()
 
 for (const page of PAGES) {
   console.log(`\n${page.file}`)
@@ -88,15 +100,14 @@ for (const page of PAGES) {
   }
   const raw = readFileSync(path, 'utf8')
   const html = decode(raw)
+  const body = raw.slice(raw.indexOf('<body'))
+  const bodyText = text(body.replace(/<script[\s\S]*?<\/script>/g, ''))
 
   // The bug being guarded against: a body containing nothing but the mount div.
-  const body = html.slice(html.indexOf('<body'))
-  if (body.replace(/<script[\s\S]*?<\/script>/g, '').length < 2000) {
-    fail('body is essentially empty — content is not in the HTML')
-  }
+  if (bodyText.length < 1500) fail('body is essentially empty — content is not in the HTML')
 
   for (const needle of page.contains) {
-    if (!html.includes(needle)) fail(`missing content: "${needle}"`)
+    if (!bodyText.includes(needle.replace(/\s+/g, ' '))) fail(`missing content: "${needle}"`)
   }
   for (const re of META) {
     if (!re.test(html)) fail(`missing meta: ${re}`)
@@ -110,31 +121,20 @@ for (const page of PAGES) {
   if (!ogUrl) fail('no og:url')
   else if (ogUrl[1] !== page.url) fail(`og:url is ${ogUrl[1]}, expected ${page.url}`)
 
-  /* The stylesheet has to be in <head>, as a real stylesheet.
-
-     vite-ssg turns beasties on by default whenever the package is installed,
-     and beasties' default preload mode demotes the head <link rel=stylesheet>
-     to a bare rel=preload hint and appends the real link at the end of <body>.
-     That is only safe when the critical CSS it extracts is inlined into <head>
-     — and it is not, because mergeStylesheets folds it into the first <style>
-     in the document, which here is the noscript fallback in index.html.
-     CSS inside <noscript> never applies in a browser with JS on.
-
-     The result is a fully prerendered page painted with no CSS at all until
-     the tail-of-body link lands: raw blue links, images at intrinsic size.
-     It looks fine locally, where the file is already warm. */
+  /* The stylesheet has to be in <head>, as a real stylesheet. vite-ssg turns
+     beasties on whenever the package is installed, and its default preload
+     mode moves the real link to the end of <body>: a fully prerendered page
+     painted with no CSS until that link lands. beastiesOptions: false in
+     vite.config.js prevents it; this keeps it prevented. */
   const head = raw.slice(0, raw.indexOf('</head>'))
   const tail = raw.slice(raw.indexOf('</head>'))
   if (!/<link[^>]+rel="stylesheet"[^>]+href="\/assets\/[^"]+\.css"/.test(head))
     fail('no app stylesheet in <head> — the page paints unstyled')
   if (/<link[^>]+rel="stylesheet"[^>]+href="\/assets\/[^"]+\.css"/.test(tail))
     fail('app stylesheet is linked after </head> — it cannot style first paint')
-  if (/<noscript>[\s\S]*?--tw-|<noscript>[\s\S]*?\.wrap\{/.test(raw))
-    fail('critical CSS was merged into the <noscript> block, where it is inert')
 
-  /* Structured data. A JSON-LD block with a syntax error is not partially
-     read — Google discards the whole thing silently — so parse it here rather
-     than trusting that it looks right. */
+  /* Structured data. A JSON-LD block with a syntax error is discarded whole,
+     so parse it here rather than trusting that it looks right. */
   const ld = raw.match(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)
   if (!ld) fail('no JSON-LD block')
   else {
@@ -149,8 +149,6 @@ for (const page of PAGES) {
       if (!person) fail('JSON-LD has no Person node')
       else {
         if (person.name !== FULL_NAME) fail(`Person.name is "${person.name}", expected FULL_NAME`)
-        // sameAs is the whole point: without it the site and the LinkedIn
-        // profile stay two unrelated pages that happen to share a name.
         for (const profile of PROFILES) {
           if (!person.sameAs?.includes(profile)) fail(`Person.sameAs is missing ${profile}`)
         }
@@ -163,27 +161,161 @@ for (const page of PAGES) {
   if (!/<meta[^>]+name="robots"[^>]+content="index, follow/.test(raw))
     fail('no indexable robots meta')
 
-  // A relative og:image is dropped by every unfurler that reads it.
   for (const m of html.matchAll(
     /<meta[^>]+(?:property|name)="(og:image|twitter:image)"[^>]+content="([^"]+)"/g,
   )) {
     if (!m[2].startsWith('http')) fail(`${m[1]} is not absolute: ${m[2]}`)
   }
 
-  // `failures` is cumulative, so compare against the count on entry — testing
-  // it directly would silence the tick for every page after the first failure.
+  /* Dark only, and nothing left of the newspaper, the theme switch, the
+     preloader or the live-viewers widget. */
+  if (/data-mode=/.test(raw)) fail('<html> still carries a light/dark data-mode')
+  if (!/<meta[^>]+name="theme-color"[^>]+content="#08080a"/.test(raw))
+    fail('theme-color is not the dark ground #08080a')
+  if (/julia\.theme|jz\.preloader|jz-preloader/.test(raw)) fail('theme or preloader code is back')
+  if (
+    /class="[^"]*\b(sheet|section-bar|masthead|coupon|folio|press|ad big|sb-live|live-viewers)\b/.test(
+      body,
+    )
+  )
+    fail('newspaper, section-bar or live-viewers markup is back')
+  if (
+    /The Julia Daily|Classifieds|Clip &amp; send|Clip & send|By the numbers|Page \d+ of/.test(html)
+  )
+    fail('newspaper copy is back')
+  if (/class="[^"]*\beyebrow\b/.test(body)) fail('a section eyebrow label is back')
+
+  /* Icons are SVGs now. A text arrow or tick at the end of a link or button is
+     the old text-as-icon pattern. */
+  if (/[→↗↑✓]\s*(<\/span>\s*)*<\/(a|button)>/.test(body))
+    fail('a text character is used as an icon in a link or button')
+
   if (failures === before) console.log('  ok')
 }
 
-// The card itself has to exist, at the exact size the tags advertise.
+/* ------------------------------------------------------------------
+   The homepage's structure.
+   ------------------------------------------------------------------ */
+console.log('\nhomepage structure')
+{
+  const before = failures
+  const raw = readFileSync(dist('index.html'), 'utf8')
+  const body = raw.slice(raw.indexOf('<body'))
+
+  // Hero: one h1, the three headline lines, the four pinned cards.
+  const h1 = [...body.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)]
+  if (h1.length !== 1) fail(`expected one <h1>, found ${h1.length}`)
+  else if (text(h1[0][1]) !== HEADLINE.join(' '))
+    fail(`hero headline reads "${text(h1[0][1])}", expected "${HEADLINE.join(' ')}"`)
+  const cards = (body.match(/<li class="[^"]*\bcard\b/g) || []).length
+  if (cards !== 4) fail(`hero has ${cards} project cards, expected 4`)
+
+  // Anchors that old links and the nav point at.
+  for (const id of ['top', 'about', 'experience', 'work', 'recs', 'recommendations', 'contact']) {
+    if (!new RegExp(`\\sid="${id}"`).test(body)) fail(`no element with id="${id}"`)
+  }
+
+  // Work: exactly one item per project, in order, each with its image.
+  const items = [...body.matchAll(/<li[^>]*\sid="work-([a-z0-9-]+)"[^>]*class="item"/g)].map(
+    (m) => m[1],
+  )
+  if (items.length !== projects.length)
+    fail(`Work has ${items.length} project items, expected ${projects.length}`)
+  else if (items.join() !== projects.map((p) => p.slug).join())
+    fail(`Work items are out of order: ${items.join(', ')}`)
+  const quotes = (body.match(/<blockquote class="quote/g) || []).length
+  const wantQuotes = projects.filter((p) => p.quote).length
+  if (quotes !== wantQuotes)
+    fail(`Work shows ${quotes} key-decision quotes, expected ${wantQuotes}`)
+  for (const p of projects) {
+    if (!body.includes(`alt="${p.image.alt.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`))
+      fail(`no image with the alt text for ${p.slug}`)
+    const href = p.link?.href
+    if (href && !body.includes(`href="${href.replace(/&/g, '&amp;')}"`))
+      fail(`no link to ${href} for ${p.slug}`)
+  }
+  for (const m of body.matchAll(/<div class="shot[^>]*>\s*<img[^>]*>/g)) {
+    const img = m[0]
+    if (!/loading="lazy"/.test(img)) fail(`project image without loading="lazy"`)
+    if (!/width="\d+"/.test(img) || !/height="\d+"/.test(img))
+      fail(`project image without intrinsic size`)
+  }
+
+  /* Kind words: one card per recommendation, each with the full quote as
+     written, the name, and title · company. */
+  const recs = [...body.matchAll(/<li class="rec glass"[\s\S]*?<\/li>/g)].map((m) => text(m[0]))
+  if (recs.length !== recommendations.length)
+    fail(`Kind words has ${recs.length} cards, expected ${recommendations.length}`)
+  for (const r of recommendations) {
+    const card = recs.find((c) => c.includes(r.name))
+    if (!card) fail(`no card signed by ${r.name}`)
+    else {
+      if (!card.includes(r.quote)) fail(`${r.name}'s card is not the quote as written`)
+      if (!card.includes(`${r.title} · ${r.company}`))
+        fail(`${r.name}'s card has no title · company`)
+    }
+  }
+
+  // Contact: the Netlify form, wired exactly as before.
+  const form = body.match(/<form[^>]*data-netlify="true"[^>]*>[\s\S]*?<\/form>/)
+  if (!form) fail('no <form data-netlify="true">')
+  else {
+    const f = form[0]
+    const open = f.slice(0, f.indexOf('>') + 1)
+    if (!/\sname="contact"/.test(open)) fail('the form is not name="contact"')
+    if (!/\snetlify-honeypot="bot-field"/.test(open)) fail('the form has no netlify-honeypot')
+    if (!/\smethod="POST"/i.test(open)) fail('the form does not POST')
+    if (!/<input[^>]*type="hidden"[^>]*name="form-name"[^>]*value="contact"/.test(f))
+      fail('no hidden form-name=contact input')
+    if (!/<input[^>]*name="bot-field"/.test(f)) fail('no bot-field honeypot input')
+    for (const name of ['name', 'email', 'message']) {
+      if (!new RegExp(`<(input|textarea)[^>]*\\sname="${name}"[^>]*required`).test(f))
+        fail(`no required "${name}" field`)
+    }
+  }
+  // The detection form Netlify parses at deploy time.
+  if (!/<form name="contact" netlify(="")? netlify-honeypot="bot-field" hidden(="")?>/.test(raw))
+    fail('the hidden Netlify detection form is gone from index.html')
+
+  // Contact links: email, LinkedIn, GitHub.
+  for (const href of [`mailto:${EMAIL}`, ...PROFILES]) {
+    if (!body.includes(`href="${href}"`)) fail(`no contact link to ${href}`)
+  }
+
+  /* Toolkit (in About): one panel per stack.js group, headed "<label> · <n>",
+     every tool's name as real text, every logo hidden from screen readers. */
+  const kit = body.match(/<div id="toolkit"[\s\S]*?(?=<div id="experience")/)
+  if (!kit) fail('no Toolkit block (id="toolkit") before the experience list')
+  else {
+    const k = kit[0]
+    const panels = (k.match(/class="kit-panel\b/g) || []).length
+    if (panels !== stack.length) fail(`Toolkit has ${panels} panels, expected ${stack.length}`)
+    const heads = [...k.matchAll(/<h4[^>]*>([\s\S]*?)<\/h4>/g)].map((m) => text(m[1]))
+    for (const g of stack) {
+      const want = `${g.label} · ${g.items.length} tools`
+      if (!heads.includes(want)) fail(`Toolkit has no heading "${want}" (found: ${heads.join(' | ')})`)
+    }
+    const names = [...k.matchAll(/<span class="tn"[^>]*>([\s\S]*?)<\/span>/g)].map((m) => text(m[1]))
+    const all = stack.flatMap((g) => g.items)
+    for (const t of all) if (!names.includes(t)) fail(`Toolkit has no chip for "${t}"`)
+    if (names.length !== all.length) fail(`Toolkit has ${names.length} chips, expected ${all.length}`)
+    const icos = (k.match(/<span class="ico"/g) || []).length
+    const hidden = (k.match(/<span class="ico" aria-hidden="true"/g) || []).length
+    if (icos !== all.length || hidden !== icos) fail('a Toolkit logo is not aria-hidden')
+    if (/<(a|button)\b|tabindex=/.test(k)) fail('a Toolkit chip is focusable')
+  }
+
+  // Removed sections stay removed.
+  if (/Shipping since|tools in stack|GMT\+8/.test(body)) fail('the stats row is back')
+
+  if (failures === before) console.log('  ok')
+}
+
 console.log('\nog-image')
 if (!existsSync(dist('og-image.png'))) fail('dist/og-image.png missing')
 else console.log('  ok')
 
-/* Crawl surface. Both files are generated by scripts/generate-sitemap.mjs; if
-   that step is dropped from postbuild the site still works perfectly and simply
-   stops being discoverable, which is exactly the kind of silence this file
-   exists to break. */
+/* Crawl surface. Both files are generated by scripts/generate-sitemap.mjs. */
 console.log('\nsitemap + robots')
 {
   const before = failures
@@ -194,8 +326,11 @@ console.log('\nsitemap + robots')
       const loc = `${SITE}${path === '/' ? '/' : path}`
       if (!xml.includes(`<loc>${loc}</loc>`)) fail(`sitemap is missing ${loc}`)
     }
-    if (xml.includes('/about')) fail('sitemap lists the /about placeholder')
+    for (const gone of ['/selected-work', '/recommendation', '/about'])
+      if (xml.includes(`${SITE}${gone}<`)) fail(`sitemap still lists ${gone}`)
   }
+  for (const gone of ['selected-work/index.html', 'recommendation/index.html', 'about/index.html'])
+    if (existsSync(dist(gone))) fail(`dist/${gone} still exists, so its 301 would never fire`)
 
   if (!existsSync(dist('robots.txt'))) fail('dist/robots.txt missing')
   else {
@@ -205,108 +340,17 @@ console.log('\nsitemap + robots')
     if (/^Disallow: \/$/m.test(txt)) fail('robots.txt blocks the whole site')
   }
 
-  if (failures === before) console.log('  ok')
-}
-
-/* ------------------------------------------------------------------
-   The rest of the change request, asserted against the built HTML.
-   These are the things that look fine in review and regress silently.
-   ------------------------------------------------------------------ */
-console.log('\nchange request')
-{
-  const before = failures
-  const home = decode(readFileSync(dist('index.html'), 'utf8'))
-  const work = decode(readFileSync(dist('selected-work/index.html'), 'utf8'))
-
-  // 06 — hero CTA hierarchy: three buttons, and the filled one is the work.
-  // `class="stats` without the closing quote: the row also carries the reveal
-  // classes now, and an exact match silently returned -1 and slurped the page.
-  const hero = home.slice(home.indexOf('<h1'), home.indexOf('class="stats'))
-  /* `class="[^"]*btn` rather than `class="btn`, and href checked separately from
-     class: the two section buttons are RouterLinks now, which emit href first
-     and prefix the class with router-link-active. */
-  const heroButtons = [
-    ...hero.matchAll(/<a[^>]*class="[^"]*\bbtn\b[^"]*"[^>]*>([\s\S]*?)<\/a>/g),
-  ].map((m) => m[1].replace(/<[^>]*>/g, '').trim())
-  if (heroButtons.length !== 3) fail(`hero has ${heroButtons.length} buttons, expected 3`)
-  // `/#work`, not `#work`: a bare hash resolves against the current path, so the
-  // nav and the hero both address home explicitly.
-  const heroAnchor = (hash) =>
-    new RegExp(`<a(?=[^>]*href="/${hash.replace('#', '\\#')}")[^>]*class="[^"]*\\bbtn solid\\b`)
-  if (!heroAnchor('#work').test(hero))
-    fail('the filled hero button is not "View work" pointing at /#work')
-  if (heroAnchor('#skills').test(hero)) fail('"What I build" is the filled button')
-
-  /* Links shared before the newspaper redesign point at the old section
-     anchors. Each must still be the id of a page in the book, so the link
-     opens that page rather than the front page. */
-  for (const id of ['top', 'skills', 'work', 'experience', 'stack', 'recommendations', 'contact']) {
-    if (!new RegExp(`<section(?=[^>]*\\sid="${id}")(?=[^>]*class="sheet\\b)`).test(home))
-      fail(`homepage has no page with id="${id}" — old #${id} links would not land`)
-  }
-
-  /* Round 3 — the front page's redundant furniture stays gone (the dateline,
-     the two ear boxes, the italic lede), and so does the T shortcut's hint.
-     The byline must still print the full name in the body (checked above). */
-  if (/class="dateline|class="ear\b|class="ears/.test(home)) fail('the dateline or an ear box is back')
-  if (home.includes('Most teams split that into two roles')) fail('the italic front-page lede is back')
-  if (/press\s*(<b>)?\s*T\b/i.test(home)) fail('a "press T" hint is back')
-
-  /* Round 4 — the date beside the nameplate is the reader's today, so the
-     build must not print one: the slot is there, holding only a no-break
-     space, and the browser fills it in. */
-  const dateSlot = home.match(/<time[^>]*class="fp-date"[^>]*>([\s\S]*?)<\/time>/)
-  if (!dateSlot) fail('the front page has no date slot beside the nameplate')
-  else if (dateSlot[1].replace(/&nbsp;|&#160;| |\s/g, '') !== '')
-    fail(`the prerendered front page froze a date: "${dateSlot[1]}"`)
-
-  // 08 — one term everywhere.
-  if (home.includes('>Praise<')) fail('nav still says "Praise"')
-
-  // 04 — the derived stack count reflects the curated list.
-  if (!/>16<\/dt>[\s\S]{0,240}tools in stack/.test(home))
-    fail('hero stat bar does not show the curated tool count of 16')
-
-  /* 05 — the Letters page prints every recommendation as written, each in its
-     own <blockquote>, so none is cut, merged or paraphrased. Counted against
-     the data: a dropped letter fails, and so does a duplicated one. */
-  const letters = [
-    ...home.matchAll(/<blockquote[^>]*class="letter[^"]*"[^>]*>([\s\S]*?)<\/blockquote>/g),
-  ]
-  if (letters.length !== recommendations.length)
-    fail(`Letters page sets ${letters.length} letters, expected ${recommendations.length}`)
-  for (const r of recommendations) {
-    const own = letters.find((m) => m[1].includes(r.name))
-    if (!own) fail(`no letter signed by ${r.name}`)
-    else if (!own[1].includes(r.quote)) fail(`${r.name}'s letter is not the quote as written`)
-  }
-  if (letters.some((m) => /…\s*<\/p>/.test(m[1]))) fail('a letter on the homepage trails off')
-
-  /* No navigation by code. The round-one folio codes (A1, C2…), the arrow
-     buttons, the dog-ears and the ticker are gone; a page number is written
-     out as "Page N", and every view has the section bar. */
-  for (const [label, html] of [
-    ['homepage', home],
-    ['/selected-work', work],
-  ]) {
-    const body = html.slice(html.indexOf('<body'))
-    if (/>\s*[A-GRS][1-9]\s*(?:<|·|,|\/)/.test(body)) fail(`${label} still prints a folio code`)
-    if (/aria-label="(Previous|Next) page"|class="corner/.test(body))
-      fail(`${label} still has page-turn arrows or dog-ears`)
-    if (!/class="section-bar/.test(body)) fail(`${label} has no section bar`)
-  }
-  if (/class="ticker|class="run"/.test(home)) fail('the front-page ticker is back')
-
-  // 01 — one thumbnail per card on the work grid, and images (once supplied)
-  // are lazy and described.
-  const thumbs = (work.match(/class="thumb /g) || []).length
-  if (thumbs !== projects.length)
-    fail(`work grid has ${thumbs} thumbnails for ${projects.length} projects`)
-  for (const m of work.matchAll(/<img[^>]*class="thumb-img"[^>]*>/g)) {
-    if (!/loading="lazy"/.test(m[0])) fail(`project image without loading="lazy": ${m[0]}`)
-    if (!/\salt="[^"]+"/.test(m[0])) fail(`project image without alt text: ${m[0]}`)
-    if (!/width="\d+"/.test(m[0]) || !/height="\d+"/.test(m[0]))
-      fail(`project image without intrinsic size: ${m[0]}`)
+  // The old routes' permanent redirects ship with the build.
+  if (!existsSync(dist('_redirects'))) fail('dist/_redirects missing')
+  else {
+    const r = readFileSync(dist('_redirects'), 'utf8')
+    for (const [from, to] of [
+      ['/selected-work', '/#work'],
+      ['/recommendation', '/#recs'],
+    ]) {
+      if (!new RegExp(`^${from}\\s+${to.replace('#', '\\#')}\\s+301\\s*$`, 'm').test(r))
+        fail(`_redirects has no 301 from ${from} to ${to}`)
+    }
   }
 
   if (failures === before) console.log('  ok')

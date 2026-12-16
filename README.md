@@ -14,28 +14,39 @@ Personal portfolio of Julia Almoite, UI/UX Engineer & QA.
 
 ## ■ Design System
 
-The site is set as a newspaper, and turning the page is the navigation:
+Dark only, one scrolling page, with glass surfaces over a fixed film grain.
 
-| Token | Value |
-| --- | --- |
-| Paper | Warm cream newsprint (`#efe7d6`; charcoal `#282521` in dark mode) with an SVG grain |
-| Night edition | Inverted press run: warm off-white on deep warm black |
-| Accent (only) | Press red (`#9a2b1d` by day) for kicker tabs and pressed states |
-| Typography | Oswald (headlines, caps), Newsreader (body), JetBrains Mono (folios, labels) |
-| Grammar | Column rules, folio bars, kicker tabs, drop caps, halftone photos |
+| Token      | Value                                                                                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Ground     | `#08080a`, text `#ededee`, muted `#8d8d94`, dim `#4c4c54`, hairline `rgba(255,255,255,.08)`                                                            |
+| Accent     | Blue `#3d82e8` / `#7db3f5` / `#2556b3`                                                                                                                 |
+| Typography | Inter Tight (UI and headings), Instrument Serif italic (occasional emphasis), JetBrains Mono (small labels)                                            |
+| Surfaces   | One `.glass` style in `src/assets/main.css`: translucent gradient, `backdrop-filter: blur(18px) saturate(150%)`, 1px light border, inner top highlight |
+| Icons      | `lucide-vue-next`                                                                                                                                      |
 
-**Day / night edition:** press `T` anywhere on the site.
-
-**Flip book:** every route is a `FlipBook` (`src/components/paper`) driven by `useFlipBook`. With JavaScript it turns 3D pages on wheel, keys, swipe, dog-ear corners or the section tabs; without it, the same prerendered HTML is a normal stacked newspaper.
+**Motion:** one `requestAnimationFrame` loop in `src/composables/useScrollScenes.js`. Each section registers a scene that writes CSS custom properties while it is on screen; the CSS animates transform, opacity, filter and clip-path only. Simple reveals use CSS scroll-driven animations (`animation-timeline: view()`) where supported. The prerendered page is a plain static layout: `html.scenes` switches the pinned, scroll-linked one on, and never with `prefers-reduced-motion: reduce`.
 
 ## ■ Sections
 
-- **Preloader** — "going to press": the logo prints in behind a scan line. Displays for a minimum of 1750ms on first visit; a `sessionStorage` flag triggers a condensed replay on same-session refresh.
-- **A1 Front Page** — masthead, the claim as lead headline, halftone portrait, By the numbers, stack ticker.
-- **B1 What I Do** · **C1 Case Studies** · **C2 The Long Read** (VibeTeams) · **D1 The Record** · **E1 The Toolbox** · **F1 Letters to the Editor** · **G1 Classifieds** (contact coupon on Netlify Forms).
-- **Supplements** — `/selected-work` (every project) and `/recommendation` (every letter), as their own books.
+- **Hero** (`#top`): a cursor-following spotlight on the headline, four pinned project cards that jump to their project, and an exit on scroll.
+- **About** (`#about`, `#experience`): portrait, the bio brightening word by word, and the experience list.
+- **Work** (`#work`): ten projects in a pinned scroll sequence, with a progress rail and counter.
+- **Kind words** (`#recs`): recommendations as glass cards that stack as you scroll.
+- **Contact** (`#contact`): email, LinkedIn and GitHub links, and the contact form on Netlify Forms.
+- **Case study:** `/work/vibeteams`.
 
-All copy comes from `src/data/*`; page order and the homepage cut live in `src/data/edition.js`.
+`/selected-work`, `/recommendation` and `/about` redirect (301) to `/#work`, `/#recs` and `/#about`.
+
+All copy comes from `src/data/*`. Project screenshots live in `src/assets/images/work/` (see the README there).
+
+## ■ Checks
+
+```bash
+cd jz-portfolio
+npx vite-ssg build            # build without the prebuild step, which rewrites the tracked logo and OG files
+npm run sitemap && npm run verify   # sitemap/robots, then the prerender check
+node scripts/audit-layout.mjs # overflow and fit at 1440/1024/768/390, with and without reduced motion (needs local Chrome or Edge)
+```
 
 ## ■ Getting Started
 
@@ -58,6 +69,7 @@ npm run preview
 The site deploys to Netlify. Pushes to `main` trigger a build, and the prerendered static output is published.
 
 <!-- Update these to match your Netlify settings -->
+
 - **Build command:** `npm run build`
 - **Publish directory:** `dist`
 
