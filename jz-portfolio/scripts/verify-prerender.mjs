@@ -16,7 +16,6 @@ import {
   PROFILES,
   EMAIL,
   HEADLINE,
-  TAGLINE,
   INDEXABLE_ROUTES,
 } from '../src/data/site.js'
 
@@ -30,7 +29,6 @@ const PAGES = [
     url: `${SITE}/`,
     contains: [
       FULL_NAME,
-      TAGLINE,
       ...HEADLINE,
       'The colours are hiding in the',
       'Open a',

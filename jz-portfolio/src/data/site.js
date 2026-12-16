@@ -32,11 +32,10 @@ export const NAME_VARIANTS = ['Julia Almoite', 'Julia Zyrene Almoite', 'Julia Z.
 export const JOB_TITLE = 'UI/UX Engineer'
 export const SITE_TITLE = 'Julia Almoite — UI/UX Engineer. I design it. I build it. I ship it.'
 export const SITE_DESCRIPTION =
-  'Portfolio of Julia Zyrene Almoite (Julia Almoite), UI/UX engineer and frontend developer working remote from the Philippines. Selected work: VibeTeams, SynerPark, Clowder and more. Need a design? Done. Need it built? Also me.'
+  'Portfolio of Julia Zyrene Almoite (Julia Almoite), UI/UX engineer and frontend developer working remote from the Philippines. Selected work: VibeTeams, SynerPark, Clowder and more.'
 
-/* The hero's headline, one line per entry, and the tagline under the name. */
+/* The hero's headline, one line per entry. */
 export const HEADLINE = ['I design it.', 'I build it.', 'I ship it.']
-export const TAGLINE = 'Need a design? Done. Need it built? Also me.'
 
 /* sameAs is how a search engine reconciles two pages into one person. Without
    it the portfolio and the LinkedIn profile are unrelated documents that happen
