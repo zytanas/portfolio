@@ -52,7 +52,7 @@ export const PROFILES = [
 export const EMAIL = 'juliazyrene23@gmail.com'
 
 // The availability line under the Contact heading.
-export const AVAILABILITY = 'open · frontend · ui/ux · design systems · freelance'
+export const AVAILABILITY = ' frontend · ui/ux · design systems · freelance'
 
 /* The About bio, set word by word beside the portrait. The first paragraph
    is the large statement; the second is the detail under it. */

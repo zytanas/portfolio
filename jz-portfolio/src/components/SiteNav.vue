@@ -4,7 +4,7 @@
   <nav class="nav glass" aria-label="Primary">
     <a href="/#top" class="brand">
       <img class="mark" :src="logo" alt="" width="390" height="160" decoding="async" />
-      <span class="name">{{ SITE_NAME }}</span>
+      
     </a>
     <ul>
       <li v-for="l in LINKS" :key="l.id">
@@ -16,7 +16,6 @@
 
 <script setup>
 import logo from '../assets/images/jzoa-logo.webp'
-import { SITE_NAME } from '../data/site'
 
 /* Plain links to /#id rather than RouterLinks. On the homepage they are
    same-document fragment links, which the browser scrolls natively (smoothly,

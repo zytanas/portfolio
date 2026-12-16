@@ -30,10 +30,9 @@ Screenshots are cropped from the top (`object-position: top center`), which
 suits a full-page screenshot. Two overrides on `image`:
 
 - `focus: 'center'` crops from the middle, for a shot composed around its
-  centre (Marlboro.ph's row of phones).
+  centre (the rows of phones on Marlboro.ph and Clowder Chat).
 - `fit: 'contain'` shows the image whole and centred on the project's accent
-  colours instead of cropping it, for a logo rather than a screenshot
-  (Clowder, for now).
+  colours instead of cropping it, for a logo rather than a screenshot.
 
 ## Shots worth replacing
 
@@ -41,6 +40,5 @@ suits a full-page screenshot. Two overrides on `image`:
 | --------------- | -------------------------- | -------------------------------------------------------- |
 | VibeTeams       | Marketing landing page     | A room: the agent rail and a "Consulting 2 agents" state |
 | SynerPark       | Desktop marketing homepage | The 3-step QR payment flow on a phone                    |
-| Clowder         | App logo                   | App screens from the Figma prototype                     |
 | My Shopping Box | Sign-up hero               | The product grid and cards                               |
 | Eeny Meeny Eats | 4146×2360, 570 KB          | The same shot re-exported at 1440×900                    |

@@ -19,10 +19,6 @@
             decoding="async"
           />
         </div>
-        <figcaption class="cap">
-          <span>{{ FULL_NAME }}</span
-          ><span>{{ JOB_TITLE }}</span>
-        </figcaption>
       </figure>
 
       <!-- Word by word, so each word can brighten as the paragraph scrolls
@@ -89,7 +85,7 @@
         <li v-for="x in experience" :key="x.role" class="xp-row rv">
           <span class="yr">{{ x.period }}</span>
           <div>
-            <p class="rl">{{ x.role }}</p>
+            <p class="rl" :class="{ now: /present$/i.test(x.period) }">{{ x.role }}</p>
             <p class="org">{{ x.org }}</p>
             <p class="ds">{{ x.description }}</p>
           </div>
@@ -118,7 +114,7 @@ import {
   siGithubcopilot,
 } from 'simple-icons'
 import portrait from '../assets/images/hero-avatar-bnw.webp'
-import { ABOUT, FULL_NAME, JOB_TITLE } from '../data/site'
+import { ABOUT, FULL_NAME} from '../data/site'
 import { experience } from '../data/experience'
 import { stack } from '../data/stack'
 import { useScrollScene, clamp } from '../composables/useScrollScenes'
@@ -270,21 +266,6 @@ useScrollScene(() => {
   max-width: 620px;
   height: auto;
   filter: contrast(1.05);
-}
-.cap {
-  position: absolute;
-  left: 22px;
-  right: 22px;
-  top: 20px;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font-family: var(--mono);
-  font-size: 10.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #d6d6db;
-  z-index: 2;
 }
 
 /* ---------- bio ---------- */
@@ -440,6 +421,9 @@ useScrollScene(() => {
   font-size: clamp(17px, 1.6vw, 22px);
   font-weight: 700;
   letter-spacing: -0.025em;
+}
+.rl.now {
+  color: var(--blue-2);
 }
 .org {
   margin-top: 4px !important;

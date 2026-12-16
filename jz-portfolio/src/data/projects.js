@@ -162,29 +162,26 @@ export const projects = [
   },
   {
     slug: 'clowder',
-    name: 'Clowder',
+    name: 'Clowder Chat',
     category: 'iOS app · freelance',
-    tags: ['Mobile', 'Figma'],
+    tags: ['Mobile', 'iOS', 'Figma'],
     role: 'UI/UX and design QA',
     client: 'US-based client',
     year: '2026 – present',
-    // From experience.js, which describes the engagement in more detail than
-    // the old one-line project entry.
+    status: 'Live on the App Store',
     description:
-      'UI/UX and design QA on Clowder, an iOS app for a US-based client: Figma prototypes, design tokens, and QA of builds against design specs.',
-    blurb: 'Mobile app — interactive prototype. Tap through the real flows.',
+      'Live chat rooms that open for an hour, built around topics, voice and illustrated cat avatars. UI/UX and design QA for a US-based client: Figma prototypes, design tokens, and QA of builds against design specs, through to the App Store launch.',
+    blurb: 'Live chat rooms that open for an hour. Now on the App Store.',
     link: {
-      label: 'Open the prototype',
-      href: 'https://www.figma.com/proto/c57h2VKgCZVVJzEPejFn1c/clowder?node-id=4-3138',
+      label: 'View on the App Store',
+      href: 'https://apps.apple.com/ph/app/clowder-chat/id6792443677',
     },
     image: {
-      // SWAP: this is the app's logo, not a screen. It is shown centred on a
-      // tinted panel (fit: 'contain') until real app screens replace it.
       file: 'clowder.webp',
       width: 1440,
       height: 900,
-      alt: 'Clowder logo — a green cat-shaped mascot above the Clowder wordmark, on pale green.',
-      fit: 'contain',
+      alt: 'Three iPhones on pale green showing Clowder Chat — the home feed of trending and active rooms, a live “Sunday Gouache Club” room chat, and the room search screen.',
+      focus: 'center',
     },
     accent: ['#0b9054', '#2fd06d'],
   },

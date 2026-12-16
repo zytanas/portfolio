@@ -37,7 +37,7 @@ export const experience = [
     role: 'UI/UX Developer — Freelance',
     org: 'Independent clients · US-based',
     description:
-      'UI/UX and design QA on Clowder, an iOS app for a US-based client: Figma prototypes, design tokens, and QA of builds against design specs. Plus a personal portfolio build for a client in Makati. Design and frontend, end to end.',
+      'UI/UX and design QA on Clowder Chat, an iOS app for a US-based client, now live on the App Store: Figma prototypes, design tokens, and QA of builds against design specs. Plus a personal portfolio build for a client in Makati. Design and frontend, end to end.',
     period: '2026 — present',
     now: true,
     shipped: ['clowder'],

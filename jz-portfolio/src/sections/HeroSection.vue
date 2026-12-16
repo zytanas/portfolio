@@ -58,18 +58,14 @@
         </li>
       </ul>
 
-      <div class="aside">
-        <p class="who">{{ FULL_NAME }}</p>
-        <p class="role">{{ JOB_TITLE }}</p>
-        <p class="tagline serif">{{ TAGLINE }}</p>
-      </div>
+   
     </div>
   </section>
 </template>
 
 <script setup>
 import { onMounted, onBeforeUnmount, ref } from 'vue'
-import { FULL_NAME, JOB_TITLE, HEADLINE, TAGLINE } from '../data/site'
+import { HEADLINE, } from '../data/site'
 import { projects, HERO_PICKS } from '../data/projects'
 import { useScrollScene, scenesOn, workNav, clamp } from '../composables/useScrollScenes'
 
@@ -461,35 +457,6 @@ useScrollScene(() => {
     0 0 22px rgba(61, 130, 232, 0.55);
 }
 
-/* ---------- bottom left ---------- */
-.aside {
-  position: absolute;
-  left: var(--pad);
-  bottom: 5vh;
-  opacity: calc(1 - var(--hp) * 3);
-}
-.aside p {
-  margin: 0;
-}
-.who {
-  font-size: clamp(15px, 1.3vw, 19px);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.role {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--mute);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin-top: 6px !important;
-}
-.tagline {
-  font-size: clamp(18px, 1.6vw, 24px);
-  color: #cfcfd5;
-  margin-top: 10px !important;
-}
-
 /* ---------- entrance (motion only) ----------
    The inline script marks html.motion before paint, so these start hidden
    rather than flashing in finished. html.ready (fonts loaded, or a fallback
@@ -578,9 +545,6 @@ useScrollScene(() => {
   .c4 {
     --l: 52%;
     --t: 62%;
-  }
-  .aside {
-    bottom: 3vh;
   }
 }
 </style>
