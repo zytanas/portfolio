@@ -36,8 +36,8 @@ export const projects = [
     name: 'VibeTeams',
     category: 'SaaS · AI platform',
     tags: ['UI/UX', 'SaaS', 'Vue'],
-    role: 'Lead UI/UX + frontend',
-    client: 'CoreProc, Inc.',
+    role: 'Lead UI/UX & frontend',
+    client: 'CoreProc, Inc. (internal)',
     year: 'Oct 2025 – Jan 2026',
     stack: 'Figma → Vue 3',
     status: 'Live in production',
@@ -64,7 +64,7 @@ export const projects = [
     study: {
       tagline: 'a chat platform where you consult a team, not a chatbot',
       meta: [
-        { label: 'Role', value: 'lead ui/ux + frontend' },
+        { label: 'Role', value: 'lead ui/ux & frontend' },
         { label: 'Stack', value: 'figma → vue 3' },
         { label: 'Timeframe', value: '~3 months' },
         { label: 'Year', value: 'oct 2025 – jan 2026' },
@@ -139,38 +139,16 @@ export const projects = [
     site: 'https://vibeteams.ai/',
   },
   {
-    slug: 'synerpark',
-    name: 'SynerPark',
-    category: 'Smart-parking platform',
-    tags: ['Landing Page', 'UX', 'Nuxt'],
-    role: 'Lead UI/UX + frontend',
-    client: 'via CoreProc, Inc.',
-    status: 'Live in production',
-    description:
-      'Smart parking payment platform. Designed the mobile-first UX down to a 3-step QR flow and built the Nuxt frontend, tuned for low-end Android devices.',
-    blurb: 'Smart parking payments — a mobile-first UX down to a 3-step QR flow.',
-    link: { label: 'Visit site', href: 'https://synerpark.com/' },
-    image: {
-      // SWAP: shows the desktop marketing homepage, not the 3-step QR flow the
-      // description is about. A phone shot of the payment flow would fit better.
-      file: 'synerpark.webp',
-      width: 2880,
-      height: 1800,
-      alt: 'SynerPark marketing homepage — “The future of parking is here” in white on deep indigo beside parking illustrations, above a “Why choose SynerPark?” feature grid.',
-    },
-    accent: ['#35338c', '#464cae'],
-  },
-  {
     slug: 'clowder',
     name: 'Clowder Chat',
     category: 'iOS app · freelance',
     tags: ['Mobile', 'iOS', 'Figma'],
-    role: 'UI/UX and design QA',
+    role: 'Frontend developer & QA',
     client: 'US-based client',
     year: '2026 – present',
     status: 'Live on the App Store',
     description:
-      'Live chat rooms that open for an hour, built around topics, voice and illustrated cat avatars. UI/UX and design QA for a US-based client: Figma prototypes, design tokens, and QA of builds against design specs, through to the App Store launch.',
+      'Live chat rooms that open for an hour, built around topics, voice and illustrated cat avatars. Frontend development and QA for a US-based client, from building screens to testing each release, through to the App Store launch.',
     blurb: 'Live chat rooms that open for an hour. Now on the App Store.',
     link: {
       label: 'View on the App Store',
@@ -186,10 +164,30 @@ export const projects = [
     accent: ['#0b9054', '#2fd06d'],
   },
   {
+    slug: 'coreproc-website',
+    name: 'CoreProc website',
+    category: 'Company website',
+    tags: ['Web', 'Corporate'],
+    role: 'Supporting UI & dev',
+    client: 'CoreProc, Inc. (internal)',
+    description:
+      'Corporate site for a B2B SaaS company. Supporting UI and frontend development — contributed design work in Figma and helped build the site against a cohesive visual language and dev-ready specs.',
+    link: { label: 'Visit site', href: 'https://coreproc.com/' },
+    image: {
+      file: 'coreproc-website.webp',
+      width: 2880,
+      height: 1800,
+      alt: 'CoreProc homepage — “Anyone can build software. We stay to run it.” in white and lime on black, over a red and teal particle field.',
+    },
+    accent: ['#51691d', '#9fe234'],
+  },
+  {
     slug: 'marlboro',
     name: 'Marlboro.ph',
     category: 'Campaign page',
     tags: ['Consumer', 'Rewards', 'Campaign', 'Figma'],
+    role: 'Lead UI (Figma)',
+    client: 'via CoreProc, Inc.',
     description:
       'Campaign page for Marlboro.ph pairing store-code entry with an environmental pledge. Designed mobile-first in Figma, with every module mapped across its states — the layout became the template for the brand’s 2027 promo pages.',
     link: { label: 'Visit site', href: 'https://marlboro.ph/' },
@@ -208,6 +206,7 @@ export const projects = [
     name: 'Prestige Paper',
     category: 'Editorial e-commerce',
     tags: ['Revamp', 'E-commerce', 'Vue'],
+    role: 'Lead UI/UX & dev',
     client: 'via CoreProc, Inc.',
     description:
       'Full frontend revamp of an outdated storefront into an editorial-style site for a paper goods brand, including a responsive product gallery and a reusable layout system.',
@@ -221,29 +220,33 @@ export const projects = [
     accent: ['#af2f1b', '#fcf4b8'],
   },
   {
-    slug: 'coreproc-website',
-    name: 'CoreProc website',
-    category: 'Company website',
-    tags: ['Web', 'Corporate'],
-    role: 'Supporting UI + dev',
-    client: 'CoreProc, Inc.',
+    slug: 'synerpark',
+    name: 'SynerPark',
+    category: 'Smart-parking platform',
+    tags: ['Landing Page', 'UX', 'Nuxt'],
+    role: 'Lead UI/UX & frontend',
+    client: 'via CoreProc, Inc.',
+    status: 'Live in production',
     description:
-      'Corporate site for a B2B SaaS company. Supporting UI and frontend development — contributed design work in Figma and helped build the site against a cohesive visual language and dev-ready specs.',
-    link: { label: 'Visit site', href: 'https://coreproc.com/' },
+      'Smart parking payment platform. Designed the mobile-first UX down to a 3-step QR flow and built the Nuxt frontend, tuned for low-end Android devices.',
+    blurb: 'Smart parking payments — a mobile-first UX down to a 3-step QR flow.',
+    link: { label: 'Visit site', href: 'https://synerpark.com/' },
     image: {
-      file: 'coreproc-website.webp',
+      // SWAP: shows the desktop marketing homepage, not the 3-step QR flow the
+      // description is about. A phone shot of the payment flow would fit better.
+      file: 'synerpark.webp',
       width: 2880,
       height: 1800,
-      alt: 'CoreProc homepage — “Anyone can build software. We stay to run it.” in white and lime on black, over a red and teal particle field.',
+      alt: 'SynerPark marketing homepage — “The future of parking is here” in white on deep indigo beside parking illustrations, above a “Why choose SynerPark?” feature grid.',
     },
-    accent: ['#51691d', '#9fe234'],
+    accent: ['#35338c', '#464cae'],
   },
   {
     slug: 'eme',
     name: 'Eeny Meeny Eats',
     category: 'Self-initiated web app',
     tags: ['Web App', 'Self-initiated', 'Vue'],
-    role: 'Design + build',
+    role: 'Design & build',
     client: 'Personal project',
     description:
       'Self-initiated food discovery app for “kahit saan” eaters — browse nearby restaurants and cafes, then let the randomizer pick. Fast food is left out on purpose; the neo-brutalist UI uses my own retro food illustrations.',
@@ -263,7 +266,7 @@ export const projects = [
     name: 'Halden',
     category: 'Concept site · Astro',
     tags: ['Concept', 'Landing Page', 'Astro'],
-    role: 'Design + build',
+    role: 'Design & build',
     client: 'Personal concept',
     stack: 'Astro',
     description:
@@ -282,6 +285,7 @@ export const projects = [
     name: 'My Shopping Box',
     category: 'E-commerce storefront',
     tags: ['E-commerce', 'Blade'],
+    role: 'Lead UI/UX & dev',
     client: 'via CoreProc, Inc.',
     description:
       'E-commerce product showcase with an editorial layout and brand-forward identity. Blade templates, reusable product cards, and an image pipeline that keeps a growing SKU catalog fast.',
@@ -302,7 +306,7 @@ export const projects = [
     name: "Adrian's Portfolio",
     category: 'Client portfolio',
     tags: ['Portfolio', 'TSX', 'Tailwind'],
-    stack: 'TSX + Tailwind',
+    stack: 'TSX & Tailwind',
     description:
       'A fully custom portfolio — no template — designed in Figma and shipped solo. TSX and Tailwind with scroll-based animation, deployed on Vercel.',
     link: { label: 'Visit site', href: 'https://lemonadezzz.vercel.app/' },

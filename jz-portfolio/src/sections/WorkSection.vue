@@ -2,7 +2,7 @@
   <section id="work" class="work" aria-labelledby="work-title">
     <div class="work-head">
       <h2 id="work-title" class="h2 rv">
-        The colours are hiding in the <span class="serif">case studies.</span>
+        The colors are hiding in the <span class="serif">case studies.</span>
       </h2>
     </div>
 

@@ -30,7 +30,7 @@ const PAGES = [
     contains: [
       FULL_NAME,
       ...HEADLINE,
-      'The colours are hiding in the',
+      'The colors are hiding in the',
       'Open a',
       'pull request.',
       EMAIL,

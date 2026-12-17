@@ -30,12 +30,12 @@ export const FULL_NAME = 'Julia Almoite'
 export const NAME_VARIANTS = ['Julia Almoite', 'Julia Zyrene Almoite', 'Julia Z. Almoite']
 
 export const JOB_TITLE = 'UI/UX Engineer'
-export const SITE_TITLE = 'Julia Almoite — UI/UX Engineer. I design it. I build it. I ship it.'
+export const SITE_TITLE = 'Julia Almoite — UI/UX Engineer. I design it. I build it.'
 export const SITE_DESCRIPTION =
   'Portfolio of Julia Zyrene Almoite (Julia Almoite), UI/UX engineer and frontend developer working remote from the Philippines. Selected work: VibeTeams, SynerPark, Clowder and more.'
 
 /* The hero's headline, one line per entry. */
-export const HEADLINE = ['I design it.', 'I build it.', 'I ship it.']
+export const HEADLINE = ['I design it.', 'I build it.']
 
 /* sameAs is how a search engine reconciles two pages into one person. Without
    it the portfolio and the LinkedIn profile are unrelated documents that happen
@@ -57,14 +57,14 @@ export const AVAILABILITY = ' frontend · ui/ux · design systems · freelance'
    is the large statement; the second is the detail under it. */
 export const ABOUT = [
   'I design and I build. UI/UX engineer, working remote from the Philippines.',
-  'At CoreProc I take products from Figma to production. I led design and frontend on VibeTeams, and on client products SynerPark and Prestige Paper. On the side I freelance on Clowder, an iOS app for a US-based client: Figma prototypes, design tokens, and checking each build against the spec.',
+  'At CoreProc I take products from Figma to production. I led design and frontend on VibeTeams, and on client products SynerPark and Prestige Paper. On the side I freelance on Clowder, an iOS app for a US-based client, as frontend developer and QA.',
 ]
 
 /* Regenerate with `npm run og-image`. The query string is a cache-buster:
    LinkedIn and Slack cache a preview image against its URL more or less
    forever, so a redesigned card at the same path never reaches anyone who has
    already unfurled the link. Bump it when the artwork changes. */
-export const OG_IMAGE = '/og-image.png?v=1'
+export const OG_IMAGE = '/og-image.png?v=2'
 export const OG_IMAGE_WIDTH = 1200
 export const OG_IMAGE_HEIGHT = 630
 export const OG_IMAGE_ALT = 'Julia Almoite — UI/UX Engineer'

@@ -64,9 +64,8 @@
   <circle cx="792" cy="-50.4" r="156" fill="url(#glare)" filter="url(#glareBlur)"/>
 
   <g font-family="'Inter Tight', 'Arial Black', 'Segoe UI Black', 'DejaVu Sans', sans-serif" font-size="106" font-weight="900" letter-spacing="-5.8" text-anchor="middle" fill="url(#hl)">
-    <text x="600" y="256.2">I DESIGN IT.</text>
-    <text x="600" y="346.3">I BUILD IT.</text>
-    <text x="600" y="436.4">I SHIP IT.</text>
+    <text x="600" y="301.2">I DESIGN IT.</text>
+    <text x="600" y="391.3">I BUILD IT.</text>
   </g>
 
   
@@ -94,7 +93,7 @@
     <text font-family="'Inter Tight', 'Segoe UI', Arial, 'DejaVu Sans', sans-serif" font-size="13" fill="#c6c6cc"><tspan x="15" y="30">Live chat rooms that open</tspan><tspan x="15" y="47.5">for an hour. Now on the App</tspan><tspan x="15" y="65">Store.</tspan></text>
     <circle cx="184" cy="16" r="9" fill="#2fd06d" opacity="0.35" filter="url(#soft)"/>
     <circle cx="184" cy="16" r="4" fill="#2fd06d"/>
-    <text x="15" y="173" font-family="'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="10" fill="#8d8d94">/03</text>
+    <text x="15" y="173" font-family="'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="10" fill="#8d8d94">/02</text>
     <text x="185" y="173" text-anchor="end" font-family="'Inter Tight', 'Arial Black', 'Segoe UI Black', 'DejaVu Sans', sans-serif" font-size="21" font-weight="800" letter-spacing="-0.6" fill="#ededee">Clowder Chat</text>
     <circle cx="100" cy="2" r="16" fill="#3d82e8" opacity="0.4" filter="url(#soft)"/>
     <circle cx="100" cy="2" r="10" fill="url(#pin)"/>
