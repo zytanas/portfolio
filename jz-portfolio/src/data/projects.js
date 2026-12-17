@@ -49,12 +49,12 @@ export const projects = [
       'I chose to expose the intermediate steps — more states to design and build — because that legibility IS the value proposition.',
     link: { label: 'Read the case study', href: '/work/vibeteams' },
     image: {
-      // SWAP: shows the marketing landing page. A shot of a real room (the agent
-      // rail plus a "Consulting 2 agents" state) would match the case study.
-      file: 'vibeteams.webp',
-      width: 2880,
-      height: 1800,
-      alt: 'VibeTeams landing page — “Make smarter decisions now” over a dark gradient, beside a demo video card.',
+      // A real room. The Work frame crops it to 16:10 from the top, which keeps
+      // the thinking and consulting states and drops the message box.
+      file: 'vibeteams-teamchat.webp',
+      width: 1440,
+      height: 1024,
+      alt: 'A VibeTeams room for the “Innovative Thinkers Team” (5 agents): DIVA shows “Thinking…” under the user’s question while a Creative Catalyst card reads “We are consulting Creative Catalyst for expert advice.”',
     },
     accent: ['#2a1fa8', '#8e4b91'],
 
@@ -64,11 +64,42 @@ export const projects = [
     study: {
       tagline: 'a chat platform where you consult a team, not a chatbot',
       meta: [
-        { label: 'Role', value: 'lead ui/ux & frontend' },
-        { label: 'Stack', value: 'figma → vue 3' },
-        { label: 'Timeframe', value: '~3 months' },
-        { label: 'Year', value: 'oct 2025 – jan 2026' },
+        { label: 'Role', value: 'Lead UI/UX & frontend' },
+        { label: 'Stack', value: 'Figma → Vue 3' },
+        { label: 'Timeline', value: '~3 months' },
+        { label: 'Year', value: 'Oct 2025 – Jan 2026' },
+        { label: 'Status', value: 'Live in production' },
       ],
+      /* Screenshots, each placed beside the part of the story it shows.
+         Sizes are the files' real pixel dimensions. `crop` on the zoom is
+         [x, y, width, height] in those pixels: a CSS crop of the same file. */
+      shots: {
+        room: {
+          file: 'vibeteams-teamchat.webp',
+          width: 1440,
+          height: 1024,
+          alt: 'A VibeTeams room for the “Innovative Thinkers Team” (5 agents). DIVA greets the user, then shows “Thinking…” under their question, while a Creative Catalyst card reads “We are consulting Creative Catalyst for expert advice.” A VERA Review toggle, set to Active, sits above the message box, and a sidebar on the left lists navigation and past chats.',
+        },
+        roomZoom: {
+          file: 'vibeteams-teamchat.webp',
+          width: 1440,
+          height: 1024,
+          crop: [318, 494, 1104, 262],
+          alt: 'Close-up of the same room: DIVA’s “Thinking…” state above Creative Catalyst’s green avatar and the line “We are consulting Creative Catalyst for expert advice. Please hold on while they analyze your request.”',
+        },
+        creator: {
+          file: 'vibeteams-team-creator.webp',
+          width: 1440,
+          height: 921,
+          alt: 'The VibeTeams Create Team screen: “Build an AI team to solve your problem.” above a single prompt box asking “What are you trying to solve?”, with three example teams below (AI Boardroom, Content & Marketing, Business Strategy), each with a “Use this example” button.',
+        },
+        dashboard: {
+          file: 'vibeteams-dashboard.webp',
+          width: 1440,
+          height: 1273,
+          alt: 'The VibeTeams dashboard: a banner reading “Describe your perfect AI team, and we’ll build it for you” with Create Your Team and View All Teams buttons, three example teams (Philosophy Pages Club, Comfort Food Circle, Office Plant Care Committee), two recently accessed 5-agent teams, and a Plan Overview card showing the Plus plan at $9/month.',
+        },
+      },
       beats: [
         {
           label: 'Problem',
@@ -114,7 +145,7 @@ export const projects = [
             {
               lead: 'DIVA over a config form',
               body:
-                'building a team could have been a setup form. I made it conversational — ' +
+                'Building a team could have been a setup form. I made it conversational — ' +
                 'describe the team, DIVA returns a structured, editable 5-agent team. Lower ' +
                 'barrier for non-technical users, at the cost of a slower path for power ' +
                 'users. Right trade for the audience.',
@@ -122,7 +153,7 @@ export const projects = [
             {
               lead: 'One system, three scales',
               body:
-                'the same room concept holds for a solo user, a family, and an enterprise ' +
+                'The same room concept holds for a solo user, a family, and an enterprise ' +
                 'sharing credits under one group plan — without bloating the interface.',
             },
           ],

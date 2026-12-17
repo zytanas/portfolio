@@ -22,17 +22,7 @@
 
 <script setup>
 import { computed } from 'vue'
-
-/* Files resolve by name from src/assets/images/work/, so projects.js stays
-   plain data that Node scripts can import too. */
-const FILES = import.meta.glob('../assets/images/work/*.{webp,png,jpg,jpeg,avif}', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-})
-const BY_NAME = Object.fromEntries(
-  Object.entries(FILES).map(([path, url]) => [path.split('/').pop(), url]),
-)
+import { workImage } from '../lib/workImages'
 
 const props = defineProps({
   image: { type: Object, required: true },
@@ -40,7 +30,7 @@ const props = defineProps({
   eager: { type: Boolean, default: false },
 })
 
-const src = computed(() => BY_NAME[props.image.file] || null)
+const src = computed(() => workImage(props.image.file))
 </script>
 
 <style scoped>

@@ -309,6 +309,50 @@ console.log('\nhomepage structure')
   if (failures === before) console.log('  ok')
 }
 
+/* ------------------------------------------------------------------
+   The case study's screenshots and lightbox.
+   ------------------------------------------------------------------ */
+console.log('\ncase study structure')
+if (existsSync(dist('work/vibeteams/index.html'))) {
+  const before = failures
+  const raw = readFileSync(dist('work/vibeteams/index.html'), 'utf8')
+  const body = raw.slice(raw.indexOf('<body'))
+  // Images in <main> only: the nav logo is decorative and rightly has alt="".
+  const main = body.match(/<main\b[\s\S]*?<\/main>/)?.[0] || ''
+  const imgs = [...main.matchAll(/<img\b[^>]*>/g)].map((m) => m[0])
+  const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1]
+
+  // Every screenshot the study names is on the page, with alt text and its size.
+  const { room, creator, dashboard } = study.study.shots
+  for (const shot of [room, creator, dashboard]) {
+    const base = shot.file.replace(/\.\w+$/, '')
+    const tag = imgs.find((t) => new RegExp(`src="[^"]*/${base}[-.][^"]*"`).test(t))
+    if (!tag) fail(`no <img> for ${shot.file}`)
+    else {
+      if (!attr(tag, 'alt')?.trim()) fail(`${shot.file} has no alt text`)
+      if (attr(tag, 'width') !== String(shot.width) || attr(tag, 'height') !== String(shot.height))
+        fail(`${shot.file} is not sized ${shot.width}×${shot.height}`)
+    }
+  }
+  for (const tag of imgs) if (!attr(tag, 'alt')?.trim()) fail(`an <img> has empty alt: ${tag}`)
+
+  // The lead image loads first; the rest wait.
+  const lead = imgs.find((t) => t.includes('vibeteams-teamchat'))
+  if (lead && !(/loading="eager"/.test(lead) && /fetchpriority="high"/.test(lead)))
+    fail('the lead image is not loading="eager" fetchpriority="high"')
+
+  // The lightbox: a <dialog> with a labelled close button.
+  const dialog = body.match(/<dialog\b[\s\S]*?<\/dialog>/)
+  if (!dialog) fail('no lightbox <dialog>')
+  else if (!/<button[^>]*aria-label="Close"/.test(dialog[0])) fail('the lightbox has no Close button')
+
+  if (!/href="\/#work"/.test(body)) fail('no back link to /#work')
+  const next = projects[projects.indexOf(study) + 1]
+  if (next && !body.includes(`href="/#work-${next.slug}"`)) fail(`no next-project link to ${next.slug}`)
+
+  if (failures === before) console.log('  ok')
+}
+
 console.log('\nog-image')
 if (!existsSync(dist('og-image.png'))) fail('dist/og-image.png missing')
 else console.log('  ok')

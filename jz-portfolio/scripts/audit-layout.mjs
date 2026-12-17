@@ -197,10 +197,61 @@ console.log('\n/work/vibeteams')
   for (const { width, height } of sizes) {
     const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 })
     const page = await ctx.newPage()
+    const errors = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
     await page.goto(`${url}work/vibeteams`, { waitUntil: 'networkidle' })
-    const sw = await page.evaluate(() => document.documentElement.scrollWidth)
-    if (sw > width) fail(`case study is ${sw}px wide at ${width}`)
     if (SHOTS) await page.screenshot({ path: join(SHOTS, `${width}x${height}-case.png`) })
+
+    // Overflow at every step, since the image reveals move as they scroll in.
+    const total = await page.evaluate(() => document.documentElement.scrollHeight)
+    for (let y = 0; y < total; y += Math.round(height * 0.6)) {
+      await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), y)
+      await wait(40)
+      const sw = await page.evaluate(() => document.documentElement.scrollWidth)
+      if (sw > width) {
+        fail(`case study is ${sw}px wide at ${width}, scroll ${y}`)
+        break
+      }
+    }
+    if (SHOTS) await page.screenshot({ path: join(SHOTS, `${width}x${height}-case-full.png`), fullPage: true })
+
+    // Lightbox: opens from the lead image, steps with the arrow keys, closes on
+    // Esc and on the backdrop, and hands focus back to the image that opened it.
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+    const opener = page.locator('.lead button.open')
+    await opener.click()
+    await wait(400)
+    const lb = () =>
+      page.evaluate(() => {
+        const d = document.querySelector('dialog.lb')
+        return { open: d.open, src: d.querySelector('img')?.getAttribute('src') || '' }
+      })
+    let s = await lb()
+    if (!s.open || !s.src.includes('vibeteams-teamchat')) fail(`lightbox did not open on the room shot at ${width}`)
+    if (SHOTS) await page.screenshot({ path: join(SHOTS, `${width}x${height}-case-lightbox.png`) })
+    await page.keyboard.press('ArrowRight')
+    await wait(200)
+    s = await lb()
+    if (!s.src.includes('vibeteams-team-creator')) fail(`ArrowRight did not move to the team creator at ${width}`)
+    await page.keyboard.press('ArrowLeft')
+    await page.keyboard.press('ArrowLeft')
+    await wait(200)
+    s = await lb()
+    if (!s.src.includes('vibeteams-dashboard')) fail(`ArrowLeft did not wrap to the dashboard at ${width}`)
+    await page.keyboard.press('Escape')
+    await wait(200)
+    s = await lb()
+    if (s.open) fail(`Esc did not close the lightbox at ${width}`)
+    const back = await page.evaluate(() => document.activeElement?.closest('.lead') !== null)
+    if (!back) fail(`focus did not return to the lead image at ${width}`)
+    await opener.click()
+    await wait(300)
+    await page.mouse.click(4, Math.round(height / 3))
+    await wait(200)
+    if ((await lb()).open) fail(`a backdrop click did not close the lightbox at ${width}`)
+
+    if (errors.length) fail(`case study console errors at ${width}: ${[...new Set(errors)].join(' | ')}`)
     await ctx.close()
   }
   if (failures === before) console.log('  ok')
